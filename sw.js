@@ -1,5 +1,5 @@
 // Hex & Hearth offline cache. Bump VERSION to push an update.
-const VERSION = "hh-57092788";
+const VERSION = "hh-2612042122";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-64.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
