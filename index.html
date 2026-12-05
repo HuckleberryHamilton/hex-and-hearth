@@ -15977,12 +15977,76 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     for (let C of HW.list) C.wh && hhWheatDay(C);
   }
 
+
+  // ---------- the athame in her free hand, and the slash when she cuts ----------
+  var hh5Sig = "";
+  function hhAthModel() {
+    let U = E.obj && E.obj.userData;
+    if (!U || !U.body) return null;
+    if (!U.armL) {
+      let old = U.body.children.find((m) => m.isMesh && Math.abs(m.position.x + 0.32) < 0.02 && Math.abs(m.position.y - 0.78) < 0.02);
+      old && (old.visible = !1);
+      let g = new ie.Group(),
+        arm = D(b.cyl(0.07, 0.1, 0.45, 5), K((I.M.look && I.M.look.robe) || "#3d2552"), -0.04, -0.2, 0, 0, 0, 0.2),
+        hand = D(b.ico(0.08, 0), K("#f0d2b5"), -0.08, -0.43, 0.03),
+        kn2 = new ie.Group();
+      ((arm.userData.lk = "robe"), g.position.set(-0.27, 0.98, 0.05), kn2.position.set(-0.08, -0.45, 0.05), g.add(arm, hand, kn2), U.body.add(g), (U.armL = g), (U.ath = kn2));
+    }
+    let T = hhTS().athame || {},
+      P = (p, d) => {
+        let k = T[p];
+        return k ? HH_TOOLS.athame.parts[p].o.find((o) => o.id === k).c : d;
+      },
+      sig = ["blade", "hilt", "pommel"].map((p) => T[p] || "").join();
+    if (sig !== hh5Sig || !U.ath.children.length) {
+      hh5Sig = sig;
+      U.ath.clear();
+      U.ath.add(
+        D(b.box(0.05, 0.1, 0.05), K(P("hilt", "#3a2418")), 0, -0.02, 0),
+        D(b.box(0.13, 0.025, 0.04), K("#8a7a60"), 0, -0.08, 0),
+        D(b.cone(0.055, 0.46, 4), new ie.MeshLambertMaterial({ color: P("blade", "#d8dce8"), emissive: "#3a3a4a" }), 0, -0.32, 0, Math.PI, 0, 0, 1, 1, 0.4),
+        D(b.ico(0.035, 0), K(P("pommel", "#5a3a24")), 0, 0.05, 0),
+      );
+    }
+    return U;
+  }
+  var hh5Swing = 0,
+    hh5Arc = null,
+    hh5ArcG = null;
+  function hhSlash(reach) {
+    hh5ArcG || (hh5ArcG = new ie.RingGeometry(0.55, 1, 20, 1, -Math.PI / 2 - 1.25, 2.5).rotateX(-Math.PI / 2));
+    hh5Arc && N.scene.remove(hh5Arc.m);
+    let m = new ie.Mesh(hh5ArcG, new ie.MeshBasicMaterial({ color: "#f4f0ff", transparent: !0, opacity: 0.75, side: ie.DoubleSide, depthWrite: !1 }));
+    (m.position.set(E.x, 0.7, E.z), (m.rotation.y = E.face), m.scale.set(reach + 0.2, 1, reach + 0.2), N.scene.add(m), (hh5Arc = { m, t: 0.24 }));
+  }
+  function hhAthAnim(dt) {
+    if (hh5Arc) {
+      hh5Arc.t -= dt;
+      hh5Arc.m.material.opacity = Math.max(0, hh5Arc.t / 0.24) * 0.75;
+      (hh5Arc.m.position.set(E.x, 0.7, E.z), hh5Arc.t <= 0 && (N.scene.remove(hh5Arc.m), hh5Arc.m.material.dispose(), (hh5Arc = null)));
+    }
+    let U = hhAthModel();
+    if (!U) return;
+    let A = U.armL;
+    if (hh5Swing > 0) {
+      hh5Swing = Math.max(0, hh5Swing - dt);
+      let p = 1 - hh5Swing / 0.26,
+        e2 = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      ((A.rotation.x = -1.35), (A.rotation.y = 1.3 - e2 * 2.6), (A.rotation.z = -0.25));
+    } else {
+      let k = 1 - Math.exp(-dt * 10);
+      ((A.rotation.x += (-0.25 - A.rotation.x) * k), (A.rotation.y += (0 - A.rotation.y) * k), (A.rotation.z += (0 - A.rotation.z) * k));
+    }
+  }
+
   // ---------- cutting as you walk ----------
   var hh5Sw = 0,
     hh5Cut = 0;
   function hhWheatTick(dt) {
     let S = I.S;
-    if (!S || !HW.built || I.mode !== "home") return;
+    if (!S) return;
+    hhAthAnim(dt);
+    if (!HW.built || I.mode !== "home") return;
     hh5Sw = Math.max(0, hh5Sw - dt);
     let moving = Math.hypot(E.vx, E.vz) > 0.8 || E.dashT > 0;
     if (!moving) return;
@@ -16008,7 +16072,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (any) {
       ((S.stats.cut = (S.stats.cut || 0) + any), (hh5Cut += any), hh5Cut >= 6 && ((hh5Cut -= 6), hhXP(1)), hhEv("cut", any));
       if (!hh5Sw) {
-        hh5Sw = 0.16;
+        ((hh5Sw = 0.24), (hh5Swing = 0.26), hhSlash(A.reach));
         for (let k = -3; k <= 3; k++) {
           let a = E.face + k * 0.32;
           at({ p: [E.x + Math.sin(a) * A.reach, 0.7, E.z + Math.cos(a) * A.reach], c: "#f0f0ff", n: 1, sp: 0.2, up: 0.1, s: 0.14, life: 0.22, a: 0.9 });
