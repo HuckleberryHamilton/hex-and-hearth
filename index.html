@@ -758,6 +758,32 @@ body[data-mode=none] #hhframe{opacity:.55}
 .mjj::after{content:"";position:absolute;left:5px;top:8px;width:4px;height:22px;border-radius:2px;background:rgba(255,255,255,.35)}
 .mjpic{box-shadow:0 0 0 1px rgba(191,170,247,.35),0 0 24px rgba(191,170,247,.12),inset 0 0 18px rgba(0,0,0,.6)!important}
 
+/* mote jars v2: tinted empty jars that show the colour they want, single-file wisps, glowing motes */
+.mjj{border-color:color-mix(in srgb,var(--c) 70%,#fff 15%)!important;background:linear-gradient(to top,var(--c) calc(var(--f)*100%),color-mix(in srgb,var(--c) 24%,rgba(255,255,255,.03)) 0)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent),inset 6px 0 0 -3px rgba(255,255,255,.25),0 3px 6px rgba(0,0,0,.4),0 0 calc(4px + var(--f)*16px) color-mix(in srgb,var(--c) calc(20% + var(--f)*60%),transparent)!important;transition:--f .2s}
+.mjj::before{background:var(--c)!important;box-shadow:0 0 6px var(--c)}
+.mjj .orb{position:absolute;left:50%;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--c) 60%);box-shadow:0 0 8px 2px var(--c);opacity:0;transition:opacity .25s}
+.mjj.mt .orb{opacity:1;animation:mjorb 1.6s ease-in-out infinite}
+.mjj{place-items:end center!important}.mjj span{margin-bottom:5px}.mjj .orb{top:8px}
+.mjj.mt span{opacity:.75}
+@keyframes mjorb{0%,100%{transform:translateY(0) scale(.9)}50%{transform:translateY(-3px) scale(1.1)}}
+.mjj.full{animation:mjfull2 .5s ease-in forwards!important}
+@keyframes mjfull2{0%{transform:none;filter:brightness(1)}30%{transform:scale(1.15);filter:brightness(1.8)}100%{transform:translateY(-34px) scale(.8);opacity:0;filter:brightness(2)}}
+.mjpic i{box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2),0 0 5px color-mix(in srgb,var(--c) 55%,transparent)!important;animation:mjglow 3s ease-in-out infinite}
+.mjpic i:nth-child(3n){animation-delay:-1s}.mjpic i:nth-child(3n+1){animation-delay:-2s}
+@keyframes mjglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.mjpic i.gone{animation:mjpop .28s ease-out forwards!important}
+@keyframes mjpop{0%{transform:scale(1);filter:brightness(2)}100%{transform:scale(.1);opacity:0}}
+.mjwisp{position:fixed;z-index:99;width:11px;height:11px;margin:-5.5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,#dff4ff 35%,rgba(191,232,255,.35) 60%,transparent 72%);box-shadow:0 0 8px 2px rgba(191,232,255,.55)}
+.mjwisp::after{content:"";position:absolute;left:3px;top:9px;width:5px;height:8px;border-radius:50%;background:rgba(220,240,255,.35);filter:blur(1px)}
+.mjwisp.got{background:radial-gradient(circle,#fff 0,var(--c) 40%,color-mix(in srgb,var(--c) 40%,transparent) 62%,transparent 74%);box-shadow:0 0 10px 3px var(--c)}
+/* skeins v2: one clump per run of a colour, shrink and grow along a thread */
+.spool b{height:var(--h,27px)!important;transform-origin:50% 100%}
+.spool b.new{animation:skgrow .3s cubic-bezier(.3,1.4,.5,1) both!important}
+@keyframes skgrow{from{transform:scaleY(var(--s0,0));filter:brightness(1.5)}}
+.spool b.leave{animation:skleave .24s ease-in forwards!important}
+@keyframes skleave{to{transform:scaleY(0);opacity:.4}}
+.spool b[style*="--n:2"],.spool b[style*="--n:3"],.spool b[style*="--n:4"]{border-radius:14px!important}
+.skthread{position:fixed;z-index:99;height:3px;margin-top:-1.5px;border-radius:2px;transform-origin:0 50%;pointer-events:none;box-shadow:0 0 6px var(--c);background:repeating-linear-gradient(90deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 70%,#fff) 6px 8px)}
 /* the children's game: a little timer chip */
 #hhkid{position:absolute;z-index:11;left:50%;top:calc(var(--sat) + 116px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(10,14,12,.82);border:1px solid rgba(243,208,122,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);font-weight:800;color:var(--bone);pointer-events:none}
 #hhkid[hidden]{display:none}
@@ -15326,12 +15352,15 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         seen.add(k);
         for (let a = 0; a < s.length; a++) {
           if (!s[a].length) continue;
-          let c = s[a][s[a].length - 1];
+          let c = s[a][s[a].length - 1],
+            run = 0;
+          for (let q = s[a].length - 1; q >= 0 && s[a][q] === c; q--) run++;
           for (let b2 = 0; b2 < s.length; b2++) {
-            if (a === b2 || s[b2].length >= cap || (s[b2].length && s[b2][s[b2].length - 1] !== c)) continue;
+            // a run of one colour is one clump: it moves whole or not at all
+            if (a === b2 || s[b2].length + run > cap || (s[b2].length && s[b2][s[b2].length - 1] !== c)) continue;
             if (!s[b2].length && s[a].every((x) => x === c)) continue;
             let t = s.map((x) => x.slice());
-            t[b2].push(t[a].pop());
+            for (let k = 0; k < run; k++) t[b2].push(t[a].pop());
             if (go(t, depth + 1)) return !0;
           }
         }
@@ -15361,11 +15390,15 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     I.pause = !0;
     let solved = P.sp.every((x) => !x.length || (x.length === P.cap && x.every((c) => c === x[0])));
     ci(
-      `<p class="kick">A basket of tangled skeins on the porch</p><h2>Untangle the thread</h2><p class="dim">Tap a spool, then another: the top thread moves across if the colours match or the spool is empty. Finish with one colour to a spool.</p><div class="spools ${solved ? "solved" : ""}">${P.sp
+      `<p class="kick">A basket of tangled skeins on the porch</p><h2>Untangle the thread</h2><p class="dim">Tap a spool, then another: the top clump of thread winds across whole, if it fits and the colours match or the spool is empty. Once wound together, a clump never splits. Finish with one colour to a spool.</p><div class="spools ${solved ? "solved" : ""}">${P.sp
         .map(
           (x, i) =>
-            `<button class="spool ${P.sel === i ? "sel" : ""} ${x.length === P.cap && x.every((c) => c === x[0]) ? "full" : ""}" data-a="sk" data-v="${i}"><i class="rod"></i>${x
-              .map((c, k) => `<b class="${P.lastTo === i && k >= x.length - (P.lastN || 0) ? "new" : ""}" style="background-color:${SK_COL[c]}"></b>`)
+            `<button class="spool ${P.sel === i ? "sel" : ""} ${x.length === P.cap && x.every((c) => c === x[0]) ? "full" : ""}" data-a="sk" data-v="${i}"><i class="rod"></i>${skRuns(x)
+              .map((r, k, R) => {
+                let nw = P.lastTo === i && k === R.length - 1,
+                  s0 = nw ? Math.max(0, r.n - (P.lastN || 0)) : 0;
+                return `<b class="${nw ? "new" : ""}" style="background-color:${SK_COL[r.c]};--h:${30 * r.n - 3}px;--n:${r.n};--s0:${s0 ? ((30 * s0 - 3) / (30 * r.n - 3)).toFixed(3) : 0}"></b>`;
+              })
               .join("")}</button>`,
         )
         .join("")}</div>${((P.lastTo = -1), (P.lastN = 0), "")}${solved ? '<p class="mmmsg">Every skein wound neat. Lovely work.</p>' : ""}<div class="row">${solved ? '<button class="go" data-a="skdone">Done</button>' : '<button class="ghost" data-a="skundo">Undo</button><button class="ghost" data-a="skreset">Start over</button><button class="ghost" data-a="skx">Later</button>'}</div>`,
@@ -15373,19 +15406,70 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       "low",
     );
   }
+  // runs of one colour on a spool, bottom to top: each run is drawn as one clump
+  function skRuns(x) {
+    let R = [];
+    for (let c of x) {
+      let L = R[R.length - 1];
+      L && L.c === c ? L.n++ : R.push({ c, n: 1 });
+    }
+    return R;
+  }
   Ye.sk = (v) => {
     let P = HW.skein,
       i = +v;
-    if (!P) return;
+    if (!P || P.busy) return;
     if (P.sel < 0) return P.sp[i].length && ((P.sel = i), Pe.ui(), skShow());
     let a = P.sel,
       s = P.sp;
     P.sel = -1;
     if (a === i) return skShow();
     let c = s[a][s[a].length - 1],
-      moved = 0;
-    for (; s[a].length && s[a][s[a].length - 1] === c && s[i].length < P.cap && (!s[i].length || s[i][s[i].length - 1] === c); ) (s[i].push(s[a].pop()), moved++);
-    (moved ? (P.hist.push([a, i, moved]), (P.lastTo = i), (P.lastN = moved), Pe.drop()) : Pe.fail(), skShow());
+      run = 0;
+    for (let q = s[a].length - 1; q >= 0 && s[a][q] === c; q--) run++;
+    let A = Oe(`#card .spool[data-v="${a}"]`),
+      B = Oe(`#card .spool[data-v="${i}"]`);
+    if (s[i].length + run > P.cap || (s[i].length && s[i][s[i].length - 1] !== c)) {
+      // no room for the whole clump, or the wrong colour on top: it will not go
+      Pe.fail();
+      B && B.animate([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 320 });
+      A && A.classList.remove("sel");
+      return;
+    }
+    Pe.drop();
+    let top = A && A.querySelector("b:last-of-type");
+    if (top && B) {
+      // the clump unwinds off its spool along a thread and winds onto the other
+      P.busy = 1;
+      (A.classList.remove("sel"), top.classList.add("leave"));
+      let ra = top.getBoundingClientRect(),
+        rb = B.getBoundingClientRect(),
+        x1 = ra.left + ra.width / 2,
+        y1 = ra.top + 6,
+        x2 = rb.left + rb.width / 2,
+        y2 = rb.bottom - 12 - s[i].length * 30 - Math.min(run * 30, 40) / 2,
+        L = Math.hypot(x2 - x1, y2 - y1),
+        th = document.createElement("i");
+      ((th.className = "skthread"), th.style.setProperty("--c", SK_COL[c]), (th.style.cssText += `;left:${x1}px;top:${y1}px;width:${L}px`), document.body.appendChild(th));
+      let ang = Math.atan2(y2 - y1, x2 - x1);
+      th.animate(
+        [
+          { transform: `rotate(${ang}rad) scaleX(0)`, opacity: 1 },
+          { transform: `rotate(${ang}rad) scaleX(1)`, opacity: 1, offset: 0.55 },
+          { transform: `rotate(${ang}rad) scaleX(1)`, opacity: 0 },
+        ],
+        { duration: 420, easing: "ease-out", fill: "forwards" },
+      );
+      setTimeout(() => th.remove(), 440);
+    }
+    setTimeout(
+      () => {
+        if (HW.skein !== P) return;
+        for (let k = 0; k < run; k++) s[i].push(s[a].pop());
+        (P.hist.push([a, i, run]), (P.lastTo = i), (P.lastN = run), (P.busy = 0), skShow());
+      },
+      top && B ? 230 : 0,
+    );
   };
   Ye.skundo = () => {
     let P = HW.skein,
@@ -15788,19 +15872,99 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       i = +v;
     if (!P || P.busy || P.sparks <= 0 || P.g[i] < 0) return;
     let d = P.g[i],
-      blk = wsPath(P, i, d).find((j) => P.g[j] >= 0);
+      path = wsPath(P, i, d),
+      bi = path.findIndex((j) => P.g[j] >= 0),
+      blk = bi < 0 ? null : path[bi],
+      el = Oe(`#card .wst[data-v="${i}"]`),
+      stp = (P.n === 7 ? 40 : 33) + 3,
+      [dr, dc] = WS_D[d];
+    P.busy = 1;
     if (blk == null) {
-      ((P.busy = 1), (P.anim = i), Pe.drop(), wsShow());
-      setTimeout(() => {
-        HW.ward === P && ((P.g[i] = -1), (P.anim = null), (P.busy = 0), Wa() && wsShow());
-      }, 320);
+      // the wisp lifts the stone, it rocks back a hair, then shoots off the screen the way its rune points
+      Pe.drop();
+      if (el) {
+        let r = el.getBoundingClientRect(),
+          cl = el.cloneNode(!0),
+          far = Math.max(innerWidth, innerHeight) * 1.15;
+        ((cl.className = el.className + " wsgo"), (cl.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:99;pointer-events:none`), document.body.appendChild(cl), (el.style.visibility = "hidden"));
+        cl.animate(
+          [
+            { transform: "translate(0,0) scale(1)", filter: "brightness(1)" },
+            { transform: `translate(${-dc * 5}px,${-dr * 5}px) scale(1.14)`, filter: "brightness(1.4)", offset: 0.22 },
+            { transform: `translate(${dc * far}px,${dr * far}px) scale(.75)`, filter: "brightness(1.9)" },
+          ],
+          { duration: 700, easing: "cubic-bezier(.55,0,.85,.55)", fill: "forwards" },
+        );
+        for (let k = 0; k < 7; k++)
+          setTimeout(() => {
+            let q = cl.getBoundingClientRect();
+            q.width && hhBurst(q.left + q.width / 2, q.top + q.height / 2, ["#9cfff0", "#d8ccff", "#ffffff"], 3, 30);
+          }, 170 + k * 55);
+        setTimeout(() => cl.remove(), 760);
+      }
+      setTimeout(
+        () => {
+          HW.ward === P && ((P.g[i] = -1), (P.busy = 0), Wa() && wsShow());
+        },
+        el ? 430 : 0,
+      );
     } else {
-      ((P.sparks--, (P.bad = [i, blk]), (P.busy = 1)), Pe.fail(), wsShow());
-      setTimeout(() => {
-        HW.ward === P && ((P.bad = null), (P.busy = 0), Wa() && wsShow());
-      }, 450);
+      // it slides until it knocks the stone in its way, both shake, the circle sparks, and it slides home
+      (P.sparks--, Pe.fail());
+      let go = bi * stp,
+        be = Oe(`#card .wst[data-v="${blk}"]`),
+        at0 = (x) => `translate(${dc * go + dr * x}px,${dr * go + dc * x}px)`;
+      el &&
+        el.animate(
+          [
+            { transform: "translate(0,0)" },
+            { transform: at0(0), offset: 0.3, easing: "ease-out" },
+            { transform: `translate(${dc * (go - 6)}px,${dr * (go - 6)}px)`, offset: 0.4 },
+            { transform: at0(4), offset: 0.48 },
+            { transform: at0(-4), offset: 0.56 },
+            { transform: at0(3), offset: 0.63 },
+            { transform: at0(0), offset: 0.7 },
+            { transform: "translate(0,0)" },
+          ],
+          { duration: go ? 820 : 620, easing: "ease-in-out" },
+        );
+      setTimeout(
+        () => {
+          if (!be) return;
+          (be.classList.add("blk"),
+            be.animate(
+              [{ transform: "translate(0,0)" }, { transform: `translate(${dc * 4}px,${dr * 4}px) rotate(5deg)` }, { transform: `translate(${-dc * 3}px,${-dr * 3}px) rotate(-5deg)` }, { transform: "translate(0,0)" }],
+              { duration: 300 },
+            ));
+          let q = be.getBoundingClientRect();
+          hhBurst(q.left + q.width / 2 - (dc * q.width) / 2, q.top + q.height / 2 - (dr * q.height) / 2, ["#ff6a5a", "#ffd27a", "#ffffff"], 12, 60);
+          let ws = Oe("#card .wsbar span");
+          ws && ws.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)", color: "#ff6a5a" }, { transform: "scale(1)" }], { duration: 400 });
+        },
+        go ? 250 : 120,
+      );
+      setTimeout(
+        () => {
+          HW.ward === P && ((P.busy = 0), Wa() && wsShow());
+        },
+        go ? 840 : 640,
+      );
     }
   };
+  // a little burst of sparks at a point on the screen
+  function hhBurst(x, y, cols, n, spread) {
+    for (let t = 0; t < n; t++) {
+      let i = document.createElement("i");
+      ((i.className = "spark"),
+        (i.style.left = x + "px"),
+        (i.style.top = y + "px"),
+        i.style.setProperty("--dx", (Math.random() - 0.5) * spread * 2 + "px"),
+        i.style.setProperty("--dy", (Math.random() - 0.5) * spread * 2 + "px"),
+        (i.style.background = cols[t % cols.length]),
+        document.body.appendChild(i),
+        setTimeout(() => i.remove(), 900));
+    }
+  }
   Ye.wsreset = () => {
     let P = HW.ward;
     P && ((P.g = P.start.slice()), (P.sparks = 3), (P.bad = null), (P.anim = null), (P.busy = 0), Pe.ui(), wsShow());
@@ -16993,7 +17157,10 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       sh = Oe("#mjshelf"),
       co = Oe("#mjcols");
     if (!P || !sh) return;
-    let jar = (J, extra = "") => `<b class="mjj ${extra}" style="--c:${MJ_COL[J.c]};--f:${((J.n || 0) / J.cap).toFixed(2)}"><span>${J.n || 0}/${J.cap}</span></b>`;
+    let jar = (J, extra = "") => {
+      let v = J.vn ?? J.n ?? 0;
+      return `<b class="mjj ${extra} ${v ? "" : "mt"}" style="--c:${MJ_COL[J.c]};--f:${(v / J.cap).toFixed(2)}"><i class="orb"></i><span>${v}/${J.cap}</span></b>`;
+    };
     sh.innerHTML = Array.from({ length: MJ_SHELF }, (_, k) => (P.shelf[k] ? `<div class="mjslot" data-k="${k}">${jar(P.shelf[k], P.shelf[k].full ? "full" : "")}<small>${MJ_NAME[P.shelf[k].c]}</small></div>` : '<div class="mjslot empty"></div>')).join("");
     co.innerHTML = P.cols
       .map((q, k) => `<div class="mjcol">${q[0] ? `<button data-a="mjtake" data-v="${k}" ${P.done || P.jam ? "disabled" : ""}>${jar(q[0])}<small>${MJ_NAME[q[0].c]}</small></button>` : '<span class="mjempty"></span>'}${q[1] ? `<div class="mjnext">${jar(q[1])}</div>` : ""}${q.length > 2 ? `<em>+${q.length - 2}</em>` : ""}</div>`)
@@ -17018,38 +17185,89 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       if (!cand.length) continue;
       let i = cand[Math.floor(ye() * cand.length)];
       ((P.g[i] = ""), J.n++, (moved = 1), (ex = mjExposed(P.g)));
-      let cell = pic.querySelector(`[data-i="${i}"]`),
-        slot = Oe(`#mjshelf [data-k="${k}"]`);
-      if (cell) {
-        if (slot) {
-          let a = cell.getBoundingClientRect(),
-            b2 = slot.getBoundingClientRect(),
-            f = document.createElement("u");
-          ((f.className = "mjfly"), f.style.setProperty("--c", MJ_COL[J.c]), (f.style.left = a.left + "px"), (f.style.top = a.top + "px"), document.body.appendChild(f));
-          (requestAnimationFrame(() => (f.style.transform = `translate(${b2.left + b2.width / 2 - a.left - 6}px,${b2.top + 10 - a.top}px) scale(.6)`)), setTimeout(() => f.remove(), 380));
-        }
-        cell.className = "gone";
-      }
-      J.n >= J.cap && ((J.full = 1), Pe.drop());
+      // the mote is spoken for now; a wisp goes out to fetch it, and the jar fills when it gets back
+      ((P.fly = (P.fly || 0) + 1), mjWisp(P, J, i));
+      J.n >= J.cap && (J.full = 1);
     }
-    let full = P.shelf.filter((J) => J.full);
-    full.length && ((P.shelf = P.shelf.filter((J) => !J.full)), (P.filled = (P.filled || 0) + full.length), Pe.coin());
-    if (!P.g.some(Boolean)) ((P.done = 1), Pe.bless());
-    else if (!moved && !full.length) {
+    if (P.fly || P.leaving) return;
+    if (!P.g.some(Boolean)) ((P.done = 1), Pe.bless(), mjDraw());
+    else if (!moved) {
       let canAdd = P.shelf.length < MJ_SHELF && P.cols.some((q) => q.length);
-      canAdd || (P.shelf.length && ((P.jam = 1), Pe.fail()));
+      canAdd || (P.shelf.length && ((P.jam = 1), Pe.fail(), mjDraw()));
     }
-    (moved || full.length || P.done || P.jam) && mjDraw();
+  }
+  // one wisp: out of the jar, through the gap at the bottom of the sigil, to the mote, and back the same way
+  function mjWisp(P, J, i) {
+    let pic = Oe(".mjpic"),
+      cell = pic && pic.querySelector(`[data-i="${i}"]`),
+      jarEl = () => Oe(`#mjshelf [data-k="${P.shelf.indexOf(J)}"] .mjj`),
+      back = () => {
+        (P.fly--, (J.vn = (J.vn || 0) + 1), mjJarTick(P, J));
+      },
+      j0 = jarEl();
+    if (!cell || !j0) return (cell && (cell.className = "gone"), back());
+    let b = j0.getBoundingClientRect(),
+      pr = pic.getBoundingClientRect(),
+      a = cell.getBoundingClientRect(),
+      jx = b.left + b.width / 2,
+      jy = b.top + 6,
+      cx = a.left + a.width / 2,
+      cy = a.top + a.height / 2,
+      gx = Dt(jx, pr.left + 10, pr.right - 10),
+      gy = pr.bottom + 8,
+      w = document.createElement("u");
+    ((w.className = "mjwisp"), w.style.setProperty("--c", MJ_COL[J.c]), (w.style.left = jx + "px"), (w.style.top = jy + "px"), document.body.appendChild(w));
+    let T = (x, y, s = 1) => `translate(${(x - jx).toFixed(1)}px,${(y - jy).toFixed(1)}px) scale(${s})`,
+      out = w.animate(
+        [
+          { transform: T(jx, jy, 0.3), opacity: 0 },
+          { transform: T(gx, gy, 0.8), opacity: 1, offset: 0.4 },
+          { transform: T(cx, cy, 1), opacity: 1 },
+        ],
+        { duration: 460, easing: "ease-in-out", fill: "forwards" },
+      );
+    out.onfinish = () => {
+      ((cell.className = "gone"), w.classList.add("got"));
+      let j1 = jarEl(),
+        q = j1 ? j1.getBoundingClientRect() : b,
+        kx = q.left + q.width / 2,
+        ky = q.top + q.height * 0.4,
+        bk = w.animate(
+          [
+            { transform: T(cx, cy, 1.25) },
+            { transform: T(Dt(kx, pr.left + 10, pr.right - 10), gy, 1), offset: 0.55 },
+            { transform: T(kx, ky, 0.5), opacity: 0.85 },
+          ],
+          { duration: 480, easing: "ease-in-out", fill: "forwards" },
+        );
+      bk.onfinish = () => (w.remove(), back());
+    };
+  }
+  // a wisp is home: the jar rises a notch; a full jar glows and floats off the shelf
+  function mjJarTick(P, J) {
+    if (HW.mj !== P) return;
+    let el = Oe(`#mjshelf [data-k="${P.shelf.indexOf(J)}"] .mjj`);
+    if (el) {
+      (el.style.setProperty("--f", (J.vn / J.cap).toFixed(2)), el.classList.remove("mt"));
+      let sp = el.querySelector("span");
+      (sp && (sp.textContent = `${J.vn}/${J.cap}`), el.animate([{ transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 180 }));
+    }
+    if (J.vn < J.cap || J.leaving) return;
+    ((J.leaving = 1), (P.leaving = (P.leaving || 0) + 1), Pe.drop(), el && el.classList.add("full"));
+    setTimeout(() => {
+      if (HW.mj !== P) return;
+      ((P.shelf = P.shelf.filter((x) => x !== J)), P.leaving--, (P.filled = (P.filled || 0) + 1), Pe.coin(), mjDraw());
+    }, 520);
   }
   Ye.mjtake = (v) => {
     let P = HW.mj,
       q = P && P.cols[+v];
     if (!q || !q.length || P.shelf.length >= MJ_SHELF || P.done || P.jam) return Pe.fail();
-    (P.shelf.push(Object.assign({ n: 0 }, q.shift())), Pe.ui(), mjDraw());
+    (P.shelf.push(Object.assign({ n: 0, vn: 0 }, q.shift())), Pe.ui(), mjDraw());
   };
   Ye.mjreset = () => {
     let P = HW.mj;
-    P && ((P.g = P.start.slice()), (P.cols = P.start2.map((q) => q.map((J) => Object.assign({}, J)))), (P.shelf = []), (P.done = P.jam = 0), Pe.ui(), mjShow());
+    P && !P.fly && !P.leaving && ((P.g = P.start.slice()), (P.cols = P.start2.map((q) => q.map((J) => Object.assign({}, J)))), (P.shelf = []), (P.done = P.jam = 0), Pe.ui(), mjShow());
   };
   Ye.mjx = () => {
     clearInterval(mjTimer);
@@ -17087,7 +17305,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     mjReady() && D0.push({ id: "jars", x: HH_JARS.x, z: HH_JARS.z + 0.9, r: 1.1, kind: "tap", name: "Mote jars" });
   }
   HH_P5ST.jars = "Sort";
-  var HH_BUILD = "hh-2612051551";
+  var HH_BUILD = "hh-2612051715";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
