@@ -10612,7 +10612,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function D2() {
     let n = I.S,
       pn = xn.reduce((a, k) => a + (n.inv[k] || 0), 0),
-      sh = [...Ut, "sludge"].filter((i) => n.pot[i] > 0),
+      sh = [...Ut, "sludge", ...HH_BREADK].filter((i) => n.pot[i] > 0),
       shn = sh.reduce((a, k) => a + n.pot[k], 0),
       e = `<div class="seg"><button data-a="stab" data-v="pantry" aria-pressed="${z.stab !== "shelf"}">Pantry <small>${pn}</small></button><button data-a="stab" data-v="shelf" aria-pressed="${z.stab === "shelf"}">Shelf <small>${shn}</small></button><button data-a="stab" data-v="bag" aria-pressed="${z.stab === "bag"}">Bag <small>${Pi()}</small></button></div>`;
     if (z.stab === "bag") return e + hhBagTab();
@@ -10941,6 +10941,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     return (i && t.push(i), t.join(" \xB7 "));
   }
   z.visitor = (n, e, k) => {
+    n = hhBreadCh(n);
     ci(
       `${e ? `<p class="last">${Bs(e)}</p>` : ""}<p class="kick">${k || "At your door"}</p><h2>${n.who}</h2><p class="dim">${n.line}</p>${n.say ? `<blockquote>${n.say}</blockquote>` : ""}<div class="choices">${n.ch.map((t, i) => `<button class="choice" data-a="vis" data-v="${i}" ${Sr(t) ? "" : "disabled"}><span>${t.t}</span><small>${Cy(t)}</small></button>`).join("")}</div><div class="row"><button class="ghost" data-a="visx">Not now</button></div>`,
       () => Ye.visx(),
@@ -11268,6 +11269,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       else if (n.id === "craft") t = "Craft";
       else if (n.id === "skein") t = "Untangle";
       else if (HH_P4ST[n.id]) t = HH_P4ST[n.id];
+      else if (HH_P5ST[n.id]) t = HH_P5ST[n.id];
       else if (n.id === "board") t = "Read";
       else if (n.id === "visitor") ((t = "Answer"), (i = "talk"));
       else if (n.id === "enc") ((t = n.q.def.act || "Approach"), (i = n.q.def.cat === "angry" ? "angry" : "talk"));
@@ -11283,7 +11285,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let e = I.S;
     switch (n.id) {
       case "stall":
-        return [...Ut, "sludge"].some((t) => e.pot[t] > 0 && Mr(t));
+        return [...Ut, "sludge", ...HH_BREADK].some((t) => e.pot[t] > 0 && Mr(t));
       case "bench":
         return !!hhBenchTarget();
       case "way":
@@ -11303,7 +11305,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let t = I.S;
     switch (n.id) {
       case "stall": {
-        let s = [...Ut, "sludge"].filter((a) => t.pot[a] > 0 && Mr(a)).sort((a, o) => Ia(o) - Ia(a))[0];
+        let s = [...Ut, "sludge", ...HH_BREADK].filter((a) => t.pot[a] > 0 && Mr(a)).sort((a, o) => Ia(o) - Ia(a))[0];
         if (!s) {
           e && z.toast("The stall only buys healing and trade potions. Wards, tonics and dark brews you keep.");
           return;
@@ -11358,6 +11360,9 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       case "wardrobe":
         hhLookOpen();
         break;
+      case "bake":
+        hhHearth();
+        break;
       case "craft":
         ((I.pause = !0), hhDismount(), z.craft());
         break;
@@ -11403,7 +11408,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     t && t.id === "ring" && !I.S.world.rings[t.C.sk] && ((I.S.world.rings[t.C.sk] = 1), z.toast("The stones wake as you step among them. You can travel here from any Wayring now.", 3600), Pe.bless());
     vt.act &&
       ((vt.act = !1),
-      t && (Ly(t) || ["bed", "way", "bench", "pad", "stall", "sleep", "visitor", "enc", "block", "ring", "furnish", "craft", "board", "skein", "ward", "wardrobe"].includes(t.id)) && Iy(t, !0));
+      t && (Ly(t) || ["bed", "way", "bench", "pad", "stall", "sleep", "visitor", "enc", "block", "ring", "furnish", "craft", "board", "skein", "ward", "wardrobe", "bake"].includes(t.id)) && Iy(t, !0));
     let i = E.spd < 0.9;
     if (t && (t.kind === "hold" || t.kind === "rep") && i && Ly(t) && !G.done && !I.pause) {
       G.hold += n;
@@ -12429,6 +12434,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   // morning: herbs regrow, night things fade, chests reappear, beasts return
   function hhDaily() {
+    hhWheatDaily();
     for (let C of HW.list) {
       if (C.sk === "H") {
         for (let m of C.mobs) C.g.remove(m.o);
@@ -12489,7 +12495,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     }
     HW.walls = [];
     for (let C of HW.list) HW.walls.push(...hhCellWalls(C.ox, C.oz, C.sides));
-    (hhMakeBlocks(), (HW.built = !0), (HW.cur = H), (re = H), (HW.buildMs = performance.now() - t0));
+    (hhMakeBlocks(), (HW.built = !0), (HW.cur = H), (re = H), hhWheatBuild(), (HW.buildMs = performance.now() - t0));
   }
   function hhDisposeWorld() {
     for (let C of HW.list) {
@@ -12566,7 +12572,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     HW.vis && HW.vis.st === "wait" && D0.push({ id: "visitor", x: HW.vis.x, z: HW.vis.z, r: 2.3, kind: "tap", name: HW.vis.v.who });
     for (let q of HW.enc) q.st === "idle" && D0.push({ id: "enc", q, x: q.x, z: q.z, r: q.def.r || 2.4, kind: "tap", name: q.def.who });
     for (let bl of HW.blocks) nt(E.x, E.z, bl.x, bl.z) < 10 && D0.push({ id: "block", bl, x: bl.x, z: bl.z, r: 4.8, kind: "tap", name: HH_BLOCKS[bl.e.kind].n });
-    (G.skB && (G.skB.visible = skReady()), skReady() && D0.push({ id: "skein", x: HH_SKEIN.x, z: HH_SKEIN.z, r: 1.2, kind: "tap", name: "Tangled skeins" }), hhP4Stations(D0));
+    (G.skB && (G.skB.visible = skReady()), skReady() && D0.push({ id: "skein", x: HH_SKEIN.x, z: HH_SKEIN.z, r: 1.2, kind: "tap", name: "Tangled skeins" }), hhP4Stations(D0), hhP5Stations(D0));
     for (let C of HW.active) C.sk !== "H" && D0.push({ id: "ring", C, x: C.gate.x, z: C.gate.z, r: 2.4, kind: "tap", name: "Wayring" });
   }
   function hhEnter(c) {
@@ -13767,7 +13773,10 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       },
     },
   };
-  var hhTS = () => (I.S.tools || (I.S.tools = { wand: {}, staff: {}, broom: {}, hold: "old" }));
+  var hhTS = () => {
+    let T = I.S.tools || (I.S.tools = { wand: {}, staff: {}, broom: {}, hold: "old" });
+    return (T.athame || (T.athame = {}), T);
+  };
   var hhPart = (t, p) => {
     let k = hhTS()[t][p];
     return k ? HH_TOOLS[t].parts[p].o.find((o) => o.id === k) : null;
@@ -13910,6 +13919,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       .join(" + ");
   var hhCanPay = (c) => Object.entries(c).every(([k, v]) => (k === "gold" ? I.S.gold >= v : (I.S.inv[k] || 0) >= v));
   function hhSvg(t) {
+    if (t === "athame") return hhAthSvg();
     let P = (p) => (hhTS()[t][p] ? hhPart(t, p).c : "#3a4a42"),
       ks = Object.keys(HH_TOOLS[t].parts),
       dash = (p) => (hhTS()[t][p] ? "" : 'stroke-dasharray="3 3"');
@@ -13920,6 +13930,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     return `<svg viewBox="0 0 120 120"><line x1="12" y1="30" x2="76" y2="76" stroke="${P("handle")}" stroke-width="7" stroke-linecap="round" ${dash("handle")}/><path d="M74 70 L112 104 L100 112 L66 82 Z" fill="${P("bristles")}"/><path d="M74 70 L112 96 M72 76 L106 110" stroke="${P("bristles")}" stroke-width="3"/><rect x="66" y="66" width="14" height="14" rx="3" transform="rotate(36 73 73)" fill="${P("binding")}"/></svg>`;
   }
   function hhToolStats(t) {
+    if (t === "athame") return hhAthTxt();
     if (!hhBuilt(t)) return `<span class="dim">${Object.keys(HH_TOOLS[t].parts).filter((p) => hhTS()[t][p]).length} of 3 parts fitted</span>`;
     if (t === "wand") return `Bolts ${Math.round(hhStat("wand", "rate") * 100)}% faster \xB7 ${Math.round((0.85 + hhStat("wand", "dmg")) * 100)}% damage${hhStat("wand", "range") ? ` \xB7 +${hhStat("wand", "range")} reach` : ""}`;
     if (t === "staff") return `Bolts hit ${Math.round(hhStat("staff", "dmg") * 100)}% harder \xB7 a little slower${hhStat("staff", "range") ? ` \xB7 +${hhStat("staff", "range")} reach` : ""}`;
@@ -13935,7 +13946,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       `<p class="kick">The workbench</p><div class="seg">${Object.keys(HH_TOOLS)
         .map((k) => `<button data-a="ctab" data-v="${k}" aria-pressed="${k === t}">${HH_TOOLS[k].n}${hhBuilt(k) ? " ✓" : ""}</button>`)
         .join("")}</div><div class="toolhead"><div class="tsvg">${hhSvg(t)}</div><div><h2>${D0.n}</h2><p class="dim">${D0.d}</p><p class="tstat">${hhToolStats(t)}</p>${
-        t !== "broom" && hhBuilt(t)
+        t !== "broom" && t !== "athame" && hhBuilt(t)
           ? `<button class="go sm" data-a="chold" data-v="${held === t ? "old" : t}">${held === t ? "Put it down (old staff)" : "Hold this one"}</button>`
           : t === "broom" && hhBuilt(t)
             ? '<p class="hint">Run in one direction to fly.</p>'
@@ -13968,7 +13979,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let was = hhBuilt(t);
     ((hhTS()[t][p] = id), Pe.buy(), at({ p: [-7.2, 1.4, 6.8], c: [o.c, "#ffffff"], n: 30, sp: 2, up: 3, s: 0.25, life: 0.9 }));
     !was && hhBuilt(t)
-      ? (t !== "broom" && (hhTS().hold = t), z.banner(`Your ${HH_TOOLS[t].n.toLowerCase()} is finished`, t === "broom" ? "Run in one direction for a moment and you will be off the ground." : `You are holding it now. ${HH_TOOLS[t].d}`), Ds(`Built a ${HH_TOOLS[t].n.toLowerCase()}.`))
+      ? (t !== "broom" && t !== "athame" && (hhTS().hold = t), z.banner(`Your ${HH_TOOLS[t].n.toLowerCase()} is finished`, t === "broom" ? "Run in one direction for a moment and you will be off the ground." : t === "athame" ? "It cuts wider now, and finds more of what hides in the stalks." : `You are holding it now. ${HH_TOOLS[t].d}`), Ds(`Built a ${HH_TOOLS[t].n.toLowerCase()}.`))
       : z.toast(`${o.n} fitted.`);
     (hhApplyHeld(), wn(), z.hud(), z.craft());
   };
@@ -15196,7 +15207,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   // a special choice starts its game instead of the usual result
   function hhMiniChoice(t, T) {
     if (!t.sp || !HH_MINI[t.sp]) return !1;
-    (vn(), (HW.talk = null), (I.pause = !1), HH_MINI[t.sp](T));
+    (vn(), (HW.talk = null), (I.pause = !1), HH_MINI[t.sp](T, t));
     return !0;
   }
 
@@ -15722,6 +15733,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     S.mp == null && (S.mp = hhMpMax());
     let mx = hhMpMax();
     S.mp = Math.min(mx, S.mp + dt * (hhInWild() ? 0.3 : 0.6) * (hhPart("staff", "charm") && hhPart("staff", "charm").id === "mistlec" ? 1.5 : 1));
+    hhWheatTick(dt);
     HW.glamT && !hhGlam() && ((HW.glamT = 0), z.toast("Your feet feel like your own again."));
     if ((hh4T -= dt) > 0) return;
     hh4T = 0.5;
@@ -15749,6 +15761,419 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let L = I.M.look;
     L && L.wn && (m.title = L.wn + " \xB7 " + m.title + ` \xB7 mana ${Math.floor(n.mp ?? mx)}/${mx}`);
   }
+
+  // =====================================================================
+  //  WHEAT, THE ATHAME AND THE HEARTH: wild wheat grows everywhere and
+  //  your athame cuts it as you walk. Things hide in the stalks. Wheat
+  //  bakes into bread to sell, to give away, or to lace with a potion.
+  // =====================================================================
+  (function hh5Herbs() {
+    et.wheat = { n: "Wheat", b: "home", r: 0, c: "#e8c860", c2: "#a07a30", shape: "reed", src: "Cut from wild wheat with your athame" };
+    et.moonear = { n: "Moon-ear", b: "home", r: 2, c: "#e0e8ff", c2: "#9aa8ff", shape: "reed", src: "Silver wheat, here and there in the stalks" };
+    xn.push("wheat", "moonear");
+  })();
+
+  // ---------- the athame: a fourth tool, always in your belt ----------
+  HH_TOOLS.athame = {
+    n: "Athame",
+    d: "Your ritual knife, always at your belt. Walk through wheat and it cuts as you go. Better blades reach further and turn up more of what hides in the stalks.",
+    parts: {
+      blade: {
+        n: "Blade",
+        o: [
+          { id: "flintb", n: "Flint blade", c: "#e8e4d8", cost: { gold: 8, wheat: 4 }, reach: 0.3, d: "Knapped by hand. Older than iron." },
+          { id: "boneb", n: "Bone blade", c: "#efe5cf", cost: { bone: 2 }, reach: 0.35, sheaf: 0.25, d: "Pale and thin. It sings through straw." },
+          { id: "ironb", n: "Cold-iron blade", c: "#9aa6b2", cost: { iron: 1, gold: 14 }, reach: 0.5, luck: 0.1, d: "The fair folk hate it. Wheat does not care." },
+          { id: "silverb", n: "Moon-silver blade", c: "#e0e8ff", cost: { moonear: 2, silk: 1 }, reach: 0.6, luck: 0.3, d: "Whatever is hidden in the field wants to be found by it." },
+        ],
+      },
+      hilt: {
+        n: "Hilt",
+        o: [
+          { id: "ashh", n: "Twine-wrapped ash", c: "#c8a070", cost: { gold: 6, wheat: 5 }, reach: 0.1, sheaf: 0.2, d: "Plain, and fits the hand." },
+          { id: "antler", n: "Antler hilt", c: "#d8c8a8", cost: { bone: 1, thorn: 1 }, reach: 0.25, d: "A long reach and a steady grip." },
+          { id: "gildh", n: "Gilded hilt", c: "#f3d07a", cost: { gold: 30 }, luck: 0.25, d: "Showy. Coins seem to turn up near it." },
+        ],
+      },
+      pommel: {
+        n: "Pommel",
+        o: [
+          { id: "hag", n: "Hagstone", c: "#8a8680", cost: { flint: 1, dew: 1 }, luck: 0.2, d: "A stone with a hole worn through. Look through it and you see what is hidden." },
+          { id: "moonp", n: "Moonstone", c: "#e8f0ff", cost: { moonear: 1, moon: 2 }, luck: 0.3, reach: 0.1, d: "Cool to the touch, even by the fire." },
+          { id: "dolly", n: "Corn-dolly knot", c: "#e8c860", cost: { wheat: 8 }, sheaf: 0.5, d: "Plaited from the last sheaf. The field gives more to whoever carries it." },
+        ],
+      },
+    },
+  };
+  function hhAth() {
+    let T = hhTS().athame || {},
+      o = { reach: 1.25, luck: 1, sheaf: 0 };
+    for (let p in HH_TOOLS.athame.parts) {
+      let q = T[p] && HH_TOOLS.athame.parts[p].o.find((x) => x.id === T[p]);
+      q && ((o.reach += q.reach || 0), (o.luck += q.luck || 0), (o.sheaf += q.sheaf || 0));
+    }
+    return o;
+  }
+  var hhAthTxt = () => {
+    let a = hhAth();
+    return `Cuts ${a.reach.toFixed(1)} paces round you \xB7 ${Math.round((a.luck - 1) * 100)}% more finds \xB7 ${Math.round(a.sheaf * 100)}% extra wheat`;
+  };
+  var hhAthSvg = () => {
+    let P = (p) => {
+      let k = (hhTS().athame || {})[p];
+      return k ? HH_TOOLS.athame.parts[p].o.find((o) => o.id === k).c : "#3a4a42";
+    };
+    return `<svg viewBox="0 0 120 120"><path d="M30 92 L78 30 L86 36 L40 98 Z" fill="${P("blade")}"/><line x1="40" y1="98" x2="24" y2="112" stroke="${P("hilt")}" stroke-width="9" stroke-linecap="round"/><line x1="28" y1="88" x2="46" y2="104" stroke="#5a3a24" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="116" r="7" fill="${P("pommel")}"/></svg>`;
+  };
+
+  // ---------- the clump: a few stalks merged into one shape, drawn in batches ----------
+  var HH_CLUMP = null;
+  function hhClumpGeo() {
+    if (HH_CLUMP) return HH_CLUMP;
+    let pos = [],
+      nor = [],
+      col = [],
+      M = new ie.Matrix4(),
+      Q = new ie.Quaternion(),
+      add = (g, c, m) => {
+        g = g.toNonIndexed();
+        g.applyMatrix4(m);
+        let p = g.attributes.position,
+          n = g.attributes.normal,
+          C = new ie.Color(c);
+        for (let i = 0; i < p.count; i++) (pos.push(p.getX(i), p.getY(i), p.getZ(i)), nor.push(n.getX(i), n.getY(i), n.getZ(i)), col.push(C.r, C.g, C.b));
+      };
+    for (let k = 0; k < 9; k++) {
+      let a = (k / 9) * 6.283 + 0.4,
+        r = k ? 0.12 + (k % 3) * 0.04 : 0,
+        h = 0.8 + ((k * 37) % 10) * 0.03,
+        lean = 0.12 + (k % 2) * 0.08,
+        x = Math.cos(a) * r,
+        z2 = Math.sin(a) * r;
+      Q.setFromEuler(new ie.Euler(Math.sin(a) * lean, 0, -Math.cos(a) * lean));
+      (M.compose(new ie.Vector3(x, h / 2, z2), Q, new ie.Vector3(1, 1, 1)), add(new ie.ConeGeometry(0.034, h, 3), "#d8b860", M));
+      let top = new ie.Vector3(0, h / 2 + 0.05, 0).applyQuaternion(Q).add(new ie.Vector3(x, h / 2, z2));
+      (M.compose(top, Q, new ie.Vector3(1, 2.4, 1)), add(new ie.IcosahedronGeometry(0.055, 0), "#c89a40", M));
+    }
+    let g = new ie.BufferGeometry();
+    (g.setAttribute("position", new ie.Float32BufferAttribute(pos, 3)), g.setAttribute("normal", new ie.Float32BufferAttribute(nor, 3)), g.setAttribute("color", new ie.Float32BufferAttribute(col, 3)));
+    return (HH_CLUMP = g);
+  }
+  var hh5M = new ie.Matrix4(),
+    hh5Q = new ie.Quaternion(),
+    hh5V = new ie.Vector3(),
+    hh5S = new ie.Vector3();
+  function hhClumpSet(W, w) {
+    let IM = w.silver ? W.ms : W.m,
+      idx = w.silver ? w.si : w.mi;
+    (hh5Q.setFromAxisAngle(new ie.Vector3(0, 1, 0), w.rot), hh5V.set(w.x, 0, w.z), hh5S.set(w.s, w.cut ? 0.16 : w.s * (w.silver ? 1.15 : 1), w.s));
+    (hh5M.compose(hh5V, hh5Q, hh5S), IM.setMatrixAt(idx, hh5M), (IM.instanceMatrix.needsUpdate = !0));
+  }
+
+  // ---------- growing the fields ----------
+  function hhHomeOkW(x, z) {
+    if (!HW.home || !HW.home.ok(x, z, 0.4)) return !1;
+    for (let s of G.stations || []) if (nt(x, z, s.x, s.z) < 2.4) return !1;
+    for (let a of ay) if (nt(x, z, a[0], a[1]) < a[2] + 1.2) return !1;
+    for (let [fx, fz] of Fs) if (Math.abs(x - fx) < 2 && Math.abs(z - fz) < 2) return !1;
+    return nt(x, z, Tt.x, Tt.z) > 5 && nt(x, z, HH_WARD.x, HH_WARD.z) > 2.6 && nt(x, z, 9, 5.5) > 3;
+  }
+  function hhWheatCell(C) {
+    let R = hhRand((I.S.world.seed >>> 0) + (C.bi + 3) * 7919 + 13),
+      home = C.sk === "H",
+      ok = home ? (x, z) => hhHomeOkW(x, z) : (x, z) => C.ok(x - C.ox, z - C.oz, 0.3),
+      L = [],
+      put = (x, z) => ok(x, z) && L.push({ x, z, s: 0.9 + R() * 0.55, rot: R() * 6.28 });
+    let np = home ? 9 : 8 + Math.floor(R() * 4);
+    for (let p = 0; p < np && L.length < 150; p++) {
+      let cx = C.ox + (R() - 0.5) * 52,
+        cz = C.oz + (R() - 0.5) * 52,
+        n = 9 + Math.floor(R() * 12),
+        rad = 2 + R() * 2.2;
+      for (let k = 0; k < n; k++) {
+        let a = R() * 6.28,
+          r = Math.sqrt(R()) * rad;
+        put(cx + Math.cos(a) * r, cz + Math.sin(a) * r);
+      }
+    }
+    for (let k = 0; k < 14; k++) put(C.ox + (R() - 0.5) * 54, C.oz + (R() - 0.5) * 54);
+    return L.slice(0, 160);
+  }
+  function hhWheatDay(C) {
+    let W = C.wh,
+      S = I.S,
+      R = hhRand((S.world.seed >>> 0) + S.day * 131 + (C.bi + 3) * 17),
+      cut = (S.wcut && S.wcut.d === S.day && S.wcut.c[C.sk]) || [],
+      ns = 0;
+    W.list.forEach((w, i) => {
+      let r = R();
+      ((w.cut = cut.includes(i) ? 1 : 0), (w.glint = r < 0.035 ? 1 : 0), (w.silver = r > 0.97 && ns < W.ms.count ? 1 : 0));
+      w.silver && (w.si = ns++);
+    });
+    let mi = 0;
+    W.list.forEach((w) => w.silver || (w.mi = mi++));
+    ((W.m.count = mi), (W.ms.count = ns));
+    W.list.forEach((w) => hhClumpSet(W, w));
+    for (let g of W.gl) W.g.remove(g);
+    W.gl = [];
+    for (let w of W.list)
+      if (w.glint && !w.cut) {
+        let s = D(b.oct(0.07), ke("#fff1b0", 3), w.x, 0.95, w.z);
+        ((s.userData.w = w), (w.gm = s), W.g.add(s), W.gl.push(s));
+      }
+  }
+  function hhWheatBuild() {
+    let S = I.S;
+    if (!S || !S.world) return;
+    let geo = hhClumpGeo();
+    G.whHome && (G.group.remove(G.whHome), (G.whHome = null));
+    for (let C of HW.list) {
+      let list = hhWheatCell(C),
+        g = new ie.Group(),
+        m = new ie.InstancedMesh(geo, new ie.MeshLambertMaterial({ vertexColors: !0 }), list.length),
+        ms = new ie.InstancedMesh(geo, new ie.MeshLambertMaterial({ color: "#dfe8ff", emissive: "#5a68a0", vertexColors: !0 }), 8);
+      ((m.castShadow = !0), (m.receiveShadow = !0), (ms.castShadow = !0), (m.frustumCulled = !1), (ms.frustumCulled = !1), g.add(m, ms), C.g.add(g), C.sk === "H" && (G.whHome = g));
+      ((C.wh = { list, m, ms, g, gl: [] }), hhWheatDay(C));
+    }
+  }
+  function hhWheatDaily() {
+    let S = I.S;
+    if (!S) return;
+    S.wcut = { d: S.day, c: {} };
+    for (let C of HW.list) C.wh && hhWheatDay(C);
+  }
+
+  // ---------- cutting as you walk ----------
+  var hh5Sw = 0,
+    hh5Cut = 0;
+  function hhWheatTick(dt) {
+    let S = I.S;
+    if (!S || !HW.built || I.mode !== "home") return;
+    hh5Sw = Math.max(0, hh5Sw - dt);
+    let moving = Math.hypot(E.vx, E.vz) > 0.8 || E.dashT > 0;
+    if (!moving) return;
+    let A = hhAth(),
+      R2 = A.reach * A.reach,
+      any = 0;
+    for (let C of HW.list) {
+      if (!C.wh || Math.abs(E.x - C.ox) > 38 || Math.abs(E.z - C.oz) > 38) continue;
+      let W = C.wh;
+      W.list.forEach((w, i) => {
+        if (w.cut) return;
+        let dx = w.x - E.x,
+          dz = w.z - E.z;
+        if (dx * dx + dz * dz > R2) return;
+        ((w.cut = 1), hhClumpSet(W, w), any++);
+        S.wcut && S.wcut.d === S.day ? 0 : (S.wcut = { d: S.day, c: {} });
+        (S.wcut.c[C.sk] || (S.wcut.c[C.sk] = [])).push(i);
+        at({ p: [w.x, 0.55, w.z], c: w.silver ? ["#e0e8ff", "#ffffff"] : ["#e8c860", "#c89a40", "#f4e0a0"], n: 7, sp: 1.6, up: 2.2, grav: 6, s: 0.12, life: 0.7 });
+        w.gm && (W.g.remove(w.gm), (w.gm = null));
+        hhWheatLoot(w, A, C);
+      });
+    }
+    if (any) {
+      ((S.stats.cut = (S.stats.cut || 0) + any), (hh5Cut += any), hh5Cut >= 6 && ((hh5Cut -= 6), hhXP(1)), hhEv("cut", any));
+      if (!hh5Sw) {
+        hh5Sw = 0.16;
+        for (let k = -3; k <= 3; k++) {
+          let a = E.face + k * 0.32;
+          at({ p: [E.x + Math.sin(a) * A.reach, 0.7, E.z + Math.cos(a) * A.reach], c: "#f0f0ff", n: 1, sp: 0.2, up: 0.1, s: 0.14, life: 0.22, a: 0.9 });
+        }
+        Pe.ui();
+      }
+    }
+  }
+  function hhDrop(k, x, z) {
+    Va(k, x, z);
+    let o = re.plants[re.plants.length - 1];
+    o && ((o.fall = 1), (o.cool = 0.35));
+  }
+  function hhWheatLoot(w, A, C) {
+    let S = I.S,
+      L = A.luck,
+      B = C.B && C.B.items ? C.B : null,
+      coin = (g) => ((S.gold += g), hhEv("earn", g), Pe.coin(), tn(Me(w.x, 1.8, w.z), `+${g}g`, "#f3d07a", !0));
+    if (w.silver) {
+      (hhDrop("moonear", w.x, w.z), ye() < 0.4 && hhDrop("wheat", w.x + 0.3, w.z), tn(Me(w.x, 1.8, w.z), "Moon-ear!", "#e0e8ff", !0), Pe.chest());
+      return;
+    }
+    if (w.glint) {
+      let r = ye();
+      if (r < 0.34) coin(5 + Math.floor(ye() * 16 * L));
+      else if (r < 0.62) {
+        let pool = B ? xn.filter((k) => et[k].b === B.id && et[k].r >= 1 && !et[k].night) : ["dew", "thorn"];
+        (hhDrop(At(pool.length ? pool : ["dew"]), w.x, w.z), tn(Me(w.x, 1.8, w.z), "Something hidden!", "#fff1b0", !0));
+      } else if (r < 0.74 && hhFindBag && hhFindBag("in the wheat"));
+      else if (r < 0.86) ((I.M.shards += 1), bi(), tn(Me(w.x, 1.8, w.z), "+1 moonshard", "#bfaaf7", !0), Pe.bless());
+      else {
+        let k = At(["heal", "fever", "salve", "luck"]);
+        ((S.pot[k] = (S.pot[k] || 0) + 1), tn(Me(w.x, 1.8, w.z), `A lost ${Re[k].n}!`, Re[k].c, !0), Pe.chest());
+      }
+      return;
+    }
+    let r = ye();
+    if (r < 0.55 + A.sheaf * 0.3) (hhDrop("wheat", w.x, w.z), ye() < A.sheaf * 0.5 && hhDrop("wheat", w.x + 0.25, w.z - 0.2));
+    else if (r < 0.55 + A.sheaf * 0.3 + 0.06 * L && B) hhDrop(Lp(B.items), w.x, w.z);
+    else if (ye() < 0.05 * L) coin(1 + Math.floor(ye() * 4));
+  }
+
+  // ---------- the hearth: bake, and fold potions into loaves ----------
+  var HH_BREAD = {
+    loaf: { n: "Cottage loaf", w: 3, x: {}, v: 9, c: "#d8a860", d: "Brown, round, honest." },
+    seedl: { n: "Thornseed bread", w: 3, x: { thorn: 1 }, v: 13, c: "#a07a50", d: "Crusty, nutty, keeps a week." },
+    honeyl: { n: "Moonpetal honey loaf", w: 3, x: { moon: 1 }, v: 16, c: "#f3d07a", d: "Sweet and faintly glowing." },
+    emberb: { n: "Emberleaf spice bun", w: 2, x: { ember: 1 }, v: 20, c: "#e8823a", d: "Hot all the way through, even cold." },
+    applec: { n: "Windfall apple cake", w: 2, x: { windfall: 2 }, v: 22, c: "#c8502a", d: "Sticky and sharp. Children follow it home." },
+    sunb: { n: "Sunpetal saffron braid", w: 3, x: { sunpetal: 1 }, v: 24, c: "#ffd23a", d: "Golden as noon." },
+    faecake: { n: "Fae-dust fairy cake", w: 2, x: { fae: 1, dream: 1 }, v: 30, c: "#ff9fe6", d: "Tiny, iced, and a little bit dangerous." },
+    silverl: { n: "Silver loaf", w: 2, x: { moonear: 1 }, v: 42, c: "#e0e8ff", d: "Baked from moon-ears. The rich buy it to look rich." },
+  };
+  var HH_BREADK = Object.keys(HH_BREAD);
+  for (let k of HH_BREADK) Re[k] = { n: HH_BREAD[k].n, cat: "trade", r: [], v: HH_BREAD[k].v, c: HH_BREAD[k].c, bread: 1, tags: ["bread"], d: HH_BREAD[k].d };
+  var hhNeedTxt = (B) => [`${B.w} Wheat`, ...Object.entries(B.x).map(([k, n]) => `${n} ${et[k].n}`)].join(" + ");
+  var hhCanBake = (B) => (I.S.inv.wheat || 0) >= B.w && Object.entries(B.x).every(([k, n]) => (I.S.inv[k] || 0) >= n);
+  var hhBreadHave = () => HH_BREADK.filter((k) => (I.S.pot[k] || 0) > 0);
+  var hhSpikeable = () => Ut.filter((k) => (I.S.pot[k] || 0) > 0 && !Re[k].bread);
+  function hhHearth() {
+    let S = I.S,
+      sp = S.spk || {},
+      have = hhBreadHave(),
+      spk = Object.keys(sp).filter((k) => sp[k] > 0);
+    I.pause = !0;
+    ci(
+      `<p class="kick">The hearth</p><h2>Bake</h2><p class="dim">You have <b>${S.inv.wheat || 0} wheat</b> in the pantry. Wheat you are carrying needs to go in the pantry crate first.${zt("oven") ? " Your oven bakes two of everything." : ""}</p><div class="choices">${HH_BREADK.map((k) => {
+        let B = HH_BREAD[k],
+          ok = hhCanBake(B);
+        return `<button class="choice" data-a="bake" data-v="${k}" ${ok ? "" : "disabled"}><span>${B.n} <em class="dim">\xB7 sells ~${Ia(k)}g \xB7 have ${S.pot[k] || 0}</em></span><small>${hhNeedTxt(B)}. ${B.d}</small></button>`;
+      }).join("")}</div><h3>Lace a loaf</h3>${
+        have.length
+          ? `<p class="hint">Fold a potion into a loaf to give to someone at the door. What happens depends on the potion, and on them.</p><div class="choices">${
+              hhSpikeable()
+                .slice(0, 10)
+                .map((k) => `<button class="choice" data-a="spike" data-v="${k}"><span>Fold in ${Re[k].n} <em class="dim">\xB7 have ${S.pot[k]}</em></span></button>`)
+                .join("") || '<p class="hint">You have no potions to fold in.</p>'
+            }</div>`
+          : '<p class="hint">Bake a loaf first, then you can fold a potion into it.</p>'
+      }${spk.length ? `<p class="hint">Laced loaves in the bread bin: ${spk.map((k) => `${sp[k]} with ${Re[k].n}`).join(", ")}.</p>` : ""}<p class="hint">Sell loaves at the market stall. Give them to people who knock: a plain loaf wins a little Trust.</p><div class="row"><button class="go" data-a="hearthx">Done</button></div>`,
+      () => Ye.hearthx(),
+      "low",
+    );
+  }
+  Ye.hearthx = () => (vn(), (I.pause = !1));
+  Ye.bake = (k) => {
+    let S = I.S,
+      B = HH_BREAD[k];
+    if (!B || !hhCanBake(B)) return;
+    S.inv.wheat -= B.w;
+    for (let [h, n] of Object.entries(B.x)) S.inv[h] -= n;
+    let n = zt("oven") ? 2 : 1;
+    ((S.pot[k] = (S.pot[k] || 0) + n), (S.stats.baked = (S.stats.baked || 0) + n), hhXP(2), hhEv("bake"), Pe.brew(), at({ p: [-3.6, 1.2, 0.2], c: [B.c, "#fff1d8"], n: 18, sp: 1, up: 2, s: 0.2, life: 0.8 }), z.toast(`${n > 1 ? "Two" : "A"} ${B.n}${n > 1 ? "s" : ""}, hot from the hearth.`), hhHearth());
+  };
+  Ye.spike = (p) => {
+    let S = I.S,
+      have = hhBreadHave().sort((a, b2) => Re[a].v - Re[b2].v);
+    if (!have.length || !(S.pot[p] > 0)) return;
+    ((S.pot[have[0]] -= 1), hhQTake("pot", p, 1), (S.pot[p] -= 1), (S.spk = S.spk || {}), (S.spk[p] = (S.spk[p] || 0) + 1), Pe.brew(), z.toast(`You fold the ${Re[p].n} into a ${Re[have[0]].n}. It smells perfectly ordinary.`), hhHearth());
+  };
+
+  // ---------- giving bread to whoever knocks ----------
+  var HH_MEAN = { boys: 1, brannoc: 1, adv: 1, ambrose: 1, agathe: 1, oswin: 1 },
+    hhIsMean = (d) => !!HH_MEAN[d.id] || /Varn|hunter|zealot/i.test(d.who || ""),
+    hhIsRich = (d) => /Mayor|Ser |adventurer|peddler|Captain/i.test(d.who || "");
+  function hhBreadCh(n) {
+    let T = HW.talk,
+      S = I.S;
+    if (!S || !T || T.kind !== "vis") return n;
+    let base = n._base || n,
+      ch = base.ch.slice(),
+      have = hhBreadHave().sort((a, b2) => Re[b2].v - Re[a].v),
+      sp = S.spk || {};
+    have.length && ch.push({ t: `Offer a ${Re[have[0]].n}`, sp: "bread", bk: have[0], fx: {} });
+    Object.keys(sp)
+      .filter((k) => sp[k] > 0)
+      .slice(0, 3)
+      .forEach((k) => ch.push({ t: `Offer a loaf laced with ${Re[k].n}`, sp: "spike", pk: k, fx: {} }));
+    if (ch.length === base.ch.length) return base;
+    let c = Object.assign({}, base, { _base: base, ch });
+    return ((T.def = c), c);
+  }
+  var HH_FAM = {
+    sleep: ["sleep", "dreamd", "fog"],
+    fear: ["fearb", "dread", "shriek", "soul", "wraithw", "bell"],
+    love: ["love", "rouge", "kiss", "harep", "mothp", "suncord"],
+    harm: ["poison", "blight", "oil", "flame", "hellf", "freeze", "thunderh", "stormj", "mire", "fireb", "unmake"],
+    luck: ["luck", "merch", "tongue", "cider", "goldelix", "rainphil"],
+  };
+  function hhBreadGive(T, t) {
+    let S = I.S,
+      d = T.def,
+      who = /^(A|The|Three|Four|Two) /.test(d.who) ? "One of " + d.who.replace(/^(A|The) /, "the ").replace(/^(Three|Four|Two) /, (m) => "the " + m.toLowerCase()) : d.who,
+      mean = hhIsMean(d),
+      fx = {},
+      msg = "",
+      log = "";
+    if (t.sp === "bread") {
+      let k = t.bk;
+      if (!(S.pot[k] > 0)) return;
+      S.pot[k]--;
+      let v = Re[k].v;
+      mean
+        ? ((fx = { trust: 1 }), (msg = `${who} takes the ${Re[k].n} without a word of thanks, and eats half of it on your step.`))
+        : ((fx = { trust: v >= 20 ? 3 : 2, fear: -1, gold: v >= 20 ? Math.round(v * 0.5) : 0 }), (msg = `${who} breaks the ${Re[k].n} right there and closes their eyes. "Oh, that's good." ${fx.gold ? `They press ${fx.gold} coins on you, and will not hear a no.` : "They go off smiling."}`));
+      log = `Gave ${d.who} a ${Re[k].n}.`;
+    } else {
+      let p = t.pk,
+        sp = S.spk || {};
+      if (!(sp[p] > 0)) return;
+      sp[p]--;
+      let fam = Object.keys(HH_FAM).find((f) => HH_FAM[f].includes(p)) || (Re[p].cat === "heal" ? "heal" : Re[p].cat === "tonic" ? "tonic" : "odd"),
+        P = Re[p].n,
+        rich = hhIsRich(d);
+      if (fam === "sleep") {
+        let g = rich ? 12 + Math.floor(ye() * 14) : 4 + Math.floor(ye() * 7);
+        fx = mean ? { fear: 2, gold: g } : { fear: 3, trust: -2, gold: g };
+        msg = `${who} yawns, sits down on your step, and is snoring inside a minute. You lift ${g} coins from their purse${mean ? ". Serves them right." : ", and feel a little bad about it."} They wake at dusk, confused, and wander home.`;
+      } else if (fam === "fear") {
+        fx = mean ? { fear: 9, trust: 1 } : { fear: 6, trust: -3 };
+        msg = `Halfway through the loaf, ${who} stops chewing. Their eyes go wide at something over your shoulder that is not there. They run all the way down the hill${mean ? ", and the whole village hears about it. Nobody much minds." : ", screaming. You feel rotten."}`;
+      } else if (fam === "love") {
+        let g = 6 + Math.floor(ye() * 10);
+        fx = mean ? { trust: 6, fear: -2, gold: g } : { trust: 5, gold: g };
+        msg = mean ? `${who}, of all people, goes pink to the ears, stammers something about your eyes, and leaves ${g} coins on the step as if that were romantic.` : `${who} looks at you as though you hung the moon, and leaves ${g} coins and a promise to come back. You will have to be careful with that one.`;
+      } else if (fam === "harm") {
+        fx = mean ? { fear: 12, trust: -2 } : { fear: 10, trust: -8 };
+        msg = mean ? `${who} is sick for three days. By the time they are on their feet the whole valley knows exactly whose bread it was. Some of them are glad.` : `${who} falls ill on the road home. They will mend, slowly, but the village is not stupid. The bread was yours.`;
+      } else if (fam === "luck") {
+        let g = 5 + Math.floor(ye() * 9);
+        fx = { trust: 3, gold: g };
+        msg = `${who} trips over a purse on the way down the hill, and comes back up to give you a cut of ${g} coins "for the lucky bread". They are telling everyone.`;
+      } else if (fam === "heal") {
+        fx = mean ? { trust: 2, fear: -1 } : { trust: 4 };
+        msg = mean ? `${who} came in a temper and leaves without the cough they have had all winter. They do not say thank you. They do stop scowling.` : `${who} had not told you about the pain in their side. After your bread, there is nothing to tell. They hug you, hard.`;
+      } else if (fam === "tonic") {
+        let tn2 = Re[p].tn;
+        fx = { fear: 2, trust: 1 };
+        msg =
+          tn2 === "speed"
+            ? `${who} takes one bite and is off down the hill like a hare. They are back from the village before you have shut the door, still running, and very confused.`
+            : tn2 === "skin"
+              ? `${who}'s skin goes grey and hard as chalk. They tap their own cheek, appalled, and walk home very stiffly.`
+              : tn2 === "stack"
+                ? `${who} floats a hand's breadth off your step and drifts down the hill like a lost bubble.`
+                : `${who} goes a strange colour, laughs at nothing for a while, and wanders off.`;
+      } else ((fx = { fear: 3 }), (msg = `${who} eats the loaf, hiccups a puff of green smoke, and leaves faster than they came.`));
+      log = `${mean ? "Tricked" : "Gave"} ${d.who} a loaf laced with ${P}.`;
+      (hhEv("spike"), hhXP(4));
+    }
+    let s = Ua(fx);
+    (s.gold > 0 && (Pe.coin(), tn(Me(E.x, 2.6, E.z), `+${s.gold}g`, "#f3d07a", !0)), hhEv("visitor"), (S.stats.visitors = (S.stats.visitors || 0) + 1), d.id && (S.f[d.id] = S.f[d.id] || S.day));
+    (Ds(log), z.hud(), wn(), z.toast(msg, 7000), HW.vis && (HW.vis.st = "leave"));
+  }
+  var HH_P5ST = { bake: "Bake" };
+  function hhP5Stations(D0) {
+    D0.push({ id: "bake", x: -3.0, z: 0.2, r: 0.85, kind: "tap", name: "Hearth" });
+  }
+  HH_MINI.bread = HH_MINI.spike = hhBreadGive;
   window.__HH = {
     G: I,
     go: _n,
