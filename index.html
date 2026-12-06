@@ -11335,7 +11335,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     I.mode !== "title" &&
       ((I.pause = !0),
       ci(
-        `<h2>Paused</h2><div class="choices"><button class="choice" data-a="resume"><span>Back to the game</span></button><button class="choice" data-a="help"><span>How to play</span></button><button class="choice" data-a="snd"><span>Sound: ${De.muted ? "off" : "on"}</span></button><button class="choice" data-a="mus"><span>Music: ${De.musOn ? "on" : "off"}</span></button>${hhFsOk() ? `<button class="choice" data-a="fs"><span>Fullscreen: ${hhFsEl() ? "on" : "off"}</span><small>Hides the browser bars. Remembered for next time.</small></button>` : '<p class="hint">For true fullscreen on iPhone: Share, then Add to Home Screen, and play from the icon.</p>'}<button class="choice" data-a="frame"><span>Disposition frame: ${HH_FR.on ? "on" : "off"}</span><small>Vines, mist, fae dust and runes round the edge of the screen, grown from how you live.</small></button><button class="choice" data-a="qual"><span>Graphics: ${N.q === "high" ? "High" : N.q === "med" ? "Medium" : "Low"}</span><small>Lower this if your phone runs warm. Reloads the page; your run is saved each morning.</small></button><button class="choice warn" data-a="abandon"><span>Abandon this run</span><small>You keep the moonshards it has earned so far.</small></button></div><p class="dim small" style="text-align:center;opacity:.6">Build ${HH_BUILD}</p>${I.lastErr ? `<div class="errbox"><b>Something went wrong${I.lastErr.n > 1 ? ` (${I.lastErr.n} times)` : ""}</b><code>${Bs(I.lastErr.m)}</code><small>${Bs(I.lastErr.s)} \u00B7 day ${I.lastErr.day} ${I.lastErr.clock} \u00B7 ${I.lastErr.mode}</small><p class="hint">Screenshot this for whoever is fixing the game. Play carries on.</p></div>` : ""}`,
+        `<h2>Paused</h2><div class="choices"><button class="choice" data-a="resume"><span>Back to the game</span></button><button class="choice" data-a="help"><span>How to play</span></button><button class="choice" data-a="path"><span>The Moon Path and daily gift</span><small>${hhPathSummary()}</small></button><button class="choice" data-a="snd"><span>Sound: ${De.muted ? "off" : "on"}</span></button><button class="choice" data-a="mus"><span>Music: ${De.musOn ? "on" : "off"}</span></button>${hhFsOk() ? `<button class="choice" data-a="fs"><span>Fullscreen: ${hhFsEl() ? "on" : "off"}</span><small>Hides the browser bars. Remembered for next time.</small></button>` : '<p class="hint">For true fullscreen on iPhone: Share, then Add to Home Screen, and play from the icon.</p>'}<button class="choice" data-a="frame"><span>Disposition frame: ${HH_FR.on ? "on" : "off"}</span><small>Vines, mist, fae dust and runes round the edge of the screen, grown from how you live.</small></button><button class="choice" data-a="qual"><span>Graphics: ${N.q === "high" ? "High" : N.q === "med" ? "Medium" : "Low"}</span><small>Lower this if your phone runs warm. Reloads the page; your run is saved each morning.</small></button><button class="choice warn" data-a="abandon"><span>Abandon this run</span><small>You keep the moonshards it has earned so far.</small></button></div><p class="dim small" style="text-align:center;opacity:.6">Build ${HH_BUILD}</p>${I.lastErr ? `<div class="errbox"><b>Something went wrong${I.lastErr.n > 1 ? ` (${I.lastErr.n} times)` : ""}</b><code>${Bs(I.lastErr.m)}</code><small>${Bs(I.lastErr.s)} \u00B7 day ${I.lastErr.day} ${I.lastErr.clock} \u00B7 ${I.lastErr.mode}</small><p class="hint">Screenshot this for whoever is fixing the game. Play carries on.</p></div>` : ""}`,
         () => Ye.resume(),
       ));
   };
@@ -11467,7 +11467,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let n = I.M,
       e = I.go.hasSave();
     ci(
-      `<div class="title"><p class="kick">A roguelite of herbs, hexes and torches</p><h1>Hex <span>&amp;</span> Hearth</h1><p class="tag">Cozy by day. Uneasy by night.</p><div class="choices">${e ? `<button class="go" data-a="cont">Continue: day ${e.day}${e.resume || (e.raidTonight && !e.raidDone) ? `, ${hhFmt(e.clock)}` : ""}</button>` : ""}<button class="${e ? "choice" : "go"}" data-a="newrun"><span>${e ? "Begin a new run" : "Begin"}</span></button><button class="choice" data-a="wheel"><span>The Witch's Wheel</span><small>${n.shards} moonshards to spend on lasting unlocks</small></button>${hhEvTitle()}<button class="choice" data-a="caltasks"><span>Daily, weekly and monthly tasks</span><small>${["d", "w", "m"].reduce((a, p) => a + hhCal(p).ids.filter((id) => !hhCal(p).done[id]).length, 0)} open \u00B7 they pay moonshards</small></button><button class="choice" data-a="help"><span>How to play</span></button></div><p class="dim small">${n.runs ? `Runs ${n.runs} \u00B7 Best night ${n.bestDay} \u00B7 Recipes ${Ut.filter(Da).length}/${Ut.length}` : "Sound helps. Headphones help more."}</p>${hhInstallTip()}</div>`,
+      `<div class="title"><p class="kick">A roguelite of herbs, hexes and torches</p><h1>Hex <span>&amp;</span> Hearth</h1><p class="tag">Cozy by day. Uneasy by night.</p><div class="choices">${e ? `<button class="go" data-a="cont">Continue: day ${e.day}${e.resume || (e.raidTonight && !e.raidDone) ? `, ${hhFmt(e.clock)}` : ""}</button>` : ""}<button class="${e ? "choice" : "go"}" data-a="newrun"><span>${e ? "Begin a new run" : "Begin"}</span></button><button class="choice" data-a="wheel"><span>The Witch's Wheel</span><small>${n.shards} moonshards to spend on lasting unlocks</small></button>${hhPathBtn()}${hhEvTitle()}<button class="choice" data-a="caltasks"><span>Daily, weekly and monthly tasks</span><small>${["d", "w", "m"].reduce((a, p) => a + hhCal(p).ids.filter((id) => !hhCal(p).done[id]).length, 0)} open \u00B7 they pay moonshards</small></button><button class="choice" data-a="help"><span>How to play</span></button></div><p class="dim small">${n.runs ? `Runs ${n.runs} \u00B7 Best night ${n.bestDay} \u00B7 Recipes ${Ut.filter(Da).length}/${Ut.length}` : "Sound helps. Headphones help more."}</p>${hhInstallTip()}</div>`,
       null,
       "title",
     );
@@ -12927,6 +12927,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   // morning: herbs regrow, night things fade, chests reappear, beasts return
   function hhDaily() {
+    hhVaultFlush();
     hhWheatDaily();
     for (let C of HW.list) {
       if (C.sk === "H") {
@@ -14136,9 +14137,9 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         .map((k) => {
           let w = wt[k],
             mine = !!S.own[k],
-            cost = w.p - (own && !mine ? Math.floor(wt[own].p / 2) : 0),
+            cost = hhFCost(k, own && !mine ? own : null),
             sw = (w.pal || [_i[w.st].c]).slice(0, 3).map((c) => `<i style="background:${c}"></i>`).join("");
-          return `<div class="dcard ${mine ? "own" : ""}" style="--sc:${_i[w.st].c}"><div class="sw">${sw}</div><b>${w.n}</b><em>${_i[w.st].n}</em><small>${Bs(w.d)}</small><button class="go sm" data-a="decobuy" data-v="${k}" ${mine || S.gold < cost ? "disabled" : ""}>${mine ? "In place" : `${own ? "Swap" : "Buy"} ${Math.max(0, cost)}g`}</button></div>`;
+          return `<div class="dcard ${mine ? "own" : ""}" style="--sc:${_i[w.st].c}"><div class="sw">${sw}</div><b>${w.n}</b><em>${_i[w.st].n}</em><small>${Bs(w.d)}</small><button class="go sm" data-a="decobuy" data-v="${k}" ${mine || S.gold < cost ? "disabled" : ""}>${mine ? "In place" : `${own ? "Swap" : "Buy"} ${I.M.fcoup && I.M.fcoup[k] ? "free voucher" : Math.max(0, cost) + "g"}`}</button></div>`;
         })
         .join("")}</div><p class="hint">${own ? `Swapping sells the ${wt[own].n} back for half its price. ` : ""}Two of a style unlock its first bonus, four its second. You have ${S.gold} gold.</p><div class="row"><button class="ghost" data-a="decox">Close</button></div>`,
       () => Ye.decox(),
@@ -14154,11 +14155,11 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       sl = w.slot,
       own = hhSlotOwned(sl);
     if (S.own[k]) return;
-    let cost = w.p - (own ? Math.floor(wt[own].p / 2) : 0);
+    let cost = hhFCost(k, own);
     if (S.gold < cost) return;
     let hadDoor = zt("door"),
       hadQuilt = zt("quilt");
-    (own && delete S.own[own], (S.gold -= cost), (S.own[k] = 1), w.fx === "door" && !hadDoor && (S.hp += 5), w.fx === "quilt" && !hadQuilt && (S.hp += 3), Pe.buy(), wn(), bu(), Ds(`${own ? "Swapped in" : "Bought"} ${w.n}.`), vn(), (I.pause = !1));
+    (own && delete S.own[own], (S.gold -= cost), hhFUse(k), (S.own[k] = 1), w.fx === "door" && !hadDoor && (S.hp += 5), w.fx === "quilt" && !hadQuilt && (S.hp += 3), Pe.buy(), wn(), bu(), Ds(`${own ? "Swapped in" : "Bought"} ${w.n}.`), vn(), (I.pause = !1));
     let p = G.pads[sl].position;
     (at({ p: [p.x, 0.6, p.z], c: ["#ffe29a", "#ffffff", _i[w.st].c], n: 60, sp: 2, up: 5, grav: 6, s: 0.25, life: 1.2 }), z.toast(`${w.n}. ${w.d}`));
     let a = Object.keys(S.own).filter((o) => wt[o].st === w.st).length;
@@ -14475,9 +14476,9 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
             `<h4 class="lab">${P.n} <small>${T[t][p] ? hhPart(t, p).n : "not fitted"}</small></h4><div class="hs parts">${P.o
               .map((o) => {
                 let on = T[t][p] === o.id,
-                  ok = hhCanPay(o.cost),
+                  ok = hhCanPay(hhPartCost(t, p, o)),
                   st = [o.rate ? `+${Math.round(o.rate * 100)}% speed` : "", o.dmg ? `+${Math.round(o.dmg * 100)}% power` : "", o.spd ? `+${Math.round(o.spd * 100)}% flight` : "", o.mount ? `mount −${o.mount}s` : "", o.turn ? "steadier" : "", o.range ? `+${o.range} reach` : "", o.mana ? `+${o.mana} mana` : "", o.fx === "double" ? "double casts" : o.fx === "chain" ? "chain bolts" : o.fx === "slow" ? "slows" : o.fx === "crit" ? "crits" : ""].filter(Boolean).join(" \u00B7 ");
-                return `<div class="tpart ${on ? "on" : ""}" style="--pc:${o.c}"><i class="sw"></i><b>${o.n}</b><em>${st}</em><small>${o.d}</small><button class="mini" data-a="cfit" data-v="${t}:${p}:${o.id}" ${on || !ok ? "disabled" : ""}>${on ? "Fitted" : hhCostTxt(o.cost)}</button></div>`;
+                return `<div class="tpart ${on ? "on" : ""}" style="--pc:${o.c}"><i class="sw"></i><b>${o.n}</b><em>${st}</em><small>${o.d}</small><button class="mini" data-a="cfit" data-v="${t}:${p}:${o.id}" ${on || !ok ? "disabled" : ""}>${on ? "Fitted" : hhPartTxt(t, p, o)}</button></div>`;
               })
               .join("")}</div>`,
         )
@@ -14492,8 +14493,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let [t, p, id] = v.split(":"),
       o = HH_TOOLS[t].parts[p].o.find((q) => q.id === id),
       S = I.S;
-    if (!hhCanPay(o.cost)) return;
-    for (let [k, n] of Object.entries(o.cost)) k === "gold" ? (S.gold -= n) : (S.inv[k] -= n);
+    if (!hhPartPay(t, p, o)) return;
     let was = hhBuilt(t);
     ((hhTS()[t][p] = id), Pe.buy(), at({ p: [-7.2, 1.4, 6.8], c: [o.c, "#ffffff"], n: 30, sp: 2, up: 3, s: 0.25, life: 0.9 }));
     !was && hhBuilt(t)
@@ -15210,6 +15210,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   hhEvGo = (k, n = 1) => {
     if (!I.M) return;
+    hhPathXP(k, n);
     let any = !1;
     for (let p of ["d", "w", "m"]) {
       let C = hhCal(p);
@@ -15219,7 +15220,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         ((C.prog[id] = T[5] ? Math.max(C.prog[id] || 0, n) : (C.prog[id] || 0) + n), (any = !0));
         if (C.prog[id] >= T[2]) {
           ((C.done[id] = 1), (I.M.shards += T[4]), (I.M.total += T[4]));
-          (z.toast(`${HH_CALN[p]}'s task done: ${T[3]}. +${T[4]} moonshards.`, 5e3), Pe.bless(), bi());
+          (z.toast(`${HH_CALN[p]}'s task done: ${T[3]}. +${T[4]} moonshards.`, 5e3), Pe.bless(), bi(), hhPathXP("task_" + p, 1));
         }
       }
     }
@@ -16564,6 +16565,396 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       },
     },
   };
+
+  // =====================================================================
+  //  DAILY GIFT CHAIN, THE MOON PATH, MASTER PARTS AND VALLEY PRICES
+  //  Persistent state lives on I.M (login, path, coup, fcoup, vault).
+  //  Gifts that need a run (gold, herbs) wait in I.M.vault and are
+  //  delivered to the pantry each morning. Part and furnishing gifts are
+  //  vouchers: the workbench / easel will fit them for free once.
+  // =====================================================================
+  // ---------- master-wrought parts: a tier above the old best ----------
+  (function hhMasterParts() {
+    for (let T of Object.values(HH_TOOLS))
+      for (let P of Object.values(T.parts)) {
+        if (P.o.some((o) => o.master)) continue;
+        let score = (o) => Object.entries(o).reduce((a, [k, v]) => a + (typeof v === "number" && k !== "mount" ? v : 0), 0),
+          base = P.o.reduce((a, b) => (score(b) >= score(a) ? b : a), P.o[0]),
+          m = { id: "m_" + base.id, n: "Master " + base.n.charAt(0).toLowerCase() + base.n.slice(1), c: base.c, master: 1, d: "Master-wrought. " + base.d },
+          cost = { gold: 240 + P.o.length * 40 };
+        for (let [k, v] of Object.entries(base)) if (typeof v === "number") m[k] = Math.round(v * 1.4 * 100) / 100;
+        else if (k === "fx" || k === "turn") m[k] = v;
+        for (let [k, v] of Object.entries(base.cost)) if (k !== "gold") cost[k] = Math.max(2, v * 2);
+        m.cost = cost;
+        P.o.push(m);
+      }
+  })();
+
+  // ---------- valley prices: gold things cost more the further you get ----------
+  function hhScale(g) {
+    let d = (I.S && I.S.day) || 1;
+    return Math.round(g * (1 + Math.min(1.5, (d - 1) * 0.06)));
+  }
+  function hhM2() {
+    let M = I.M;
+    M.coup = M.coup || {};
+    M.fcoup = M.fcoup || {};
+    M.vault = M.vault || { gold: 0, inv: {} };
+    M.login = M.login || { last: "", n: 0 };
+    return M;
+  }
+  function hhPartCost(t, p, o) {
+    let M = hhM2();
+    if (M.coup[t + ":" + p + ":" + o.id] > 0) return {};
+    let c = Object.assign({}, o.cost);
+    c.gold && (c.gold = hhScale(c.gold));
+    return c;
+  }
+  function hhPartTxt(t, p, o) {
+    return hhM2().coup[t + ":" + p + ":" + o.id] > 0 ? "Free voucher" : hhCostTxt(hhPartCost(t, p, o));
+  }
+  function hhPartPay(t, p, o) {
+    let M = hhM2(),
+      S = I.S,
+      key = t + ":" + p + ":" + o.id;
+    if (M.coup[key] > 0) {
+      (M.coup[key]--, M.coup[key] <= 0 && delete M.coup[key], bi());
+      return true;
+    }
+    let c = hhPartCost(t, p, o);
+    if (!hhCanPay(c)) return false;
+    for (let [k, n] of Object.entries(c)) k === "gold" ? (S.gold -= n) : (S.inv[k] -= n);
+    return true;
+  }
+  function hhFCost(k, own) {
+    if (hhM2().fcoup[k]) return 0;
+    return Math.max(0, hhScale(wt[k].p) - (own ? Math.floor(wt[own].p / 2) : 0));
+  }
+  function hhFUse(k) {
+    let M = hhM2();
+    M.fcoup[k] && (delete M.fcoup[k], bi());
+  }
+
+  // ---------- gifts ----------
+  var HH_RN = { gold: "gold", shard: "moonshards" };
+  function hhSeed(s) {
+    return [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17);
+  }
+  function hhHerbIds(rare) {
+    return Object.keys(et).filter((k) => et[k].b !== "home" && (rare ? et[k].r === 2 : et[k].r < 2 && !et[k].night));
+  }
+  function hhPartIds(master) {
+    let L = [];
+    for (let [t, T] of Object.entries(HH_TOOLS)) for (let [p, P] of Object.entries(T.parts)) for (let o of P.o) !!o.master === !!master && L.push(t + ":" + p + ":" + o.id);
+    return L;
+  }
+  function hhFurnIds(premium) {
+    let L = Object.keys(wt)
+      .filter((k) => !wt[k].lock)
+      .sort((a, b) => wt[a].p - wt[b].p);
+    let cut = Math.floor(L.length * 0.5);
+    return premium ? L.slice(cut) : L.slice(0, cut);
+  }
+  // one gift, chosen from a seed so it reads the same before and after you open it
+  function hhRw(k, n, seed) {
+    let R = hhRand(hhSeed(seed)),
+      pick = (L) => L[Math.floor(R() * L.length)];
+    if (k === "herb") return { k, n, id: pick(hhHerbIds(false)) };
+    if (k === "rare") return { k, n, id: pick(hhHerbIds(true)) };
+    if (k === "part") return { k, id: pick(hhPartIds(false)) };
+    if (k === "mpart") return { k, id: pick(hhPartIds(true)) };
+    if (k === "furn") return { k, id: pick(hhFurnIds(false)) };
+    if (k === "pfurn") return { k: "furn", id: pick(hhFurnIds(true)) };
+    return { k, n };
+  }
+  function hhRwTxt(r) {
+    if (r.k === "gold") return `${r.n} gold`;
+    if (r.k === "shard") return `${r.n} moonshards`;
+    if (r.k === "herb" || r.k === "rare") return `${r.n} × ${et[r.id].n}`;
+    if (r.k === "part" || r.k === "mpart") {
+      let [t, p, id] = r.id.split(":"),
+        o = HH_TOOLS[t].parts[p].o.find((q) => q.id === id);
+      return `${o.n}: free ${HH_TOOLS[t].n.toLowerCase()} ${HH_TOOLS[t].parts[p].n.toLowerCase()}`;
+    }
+    return `${wt[r.id].n} (free furnishing)`;
+  }
+  function hhGrant(r) {
+    let M = hhM2(),
+      V = M.vault;
+    if (r.k === "shard") ((M.shards += r.n), (M.total += r.n));
+    else if (r.k === "gold") V.gold += r.n;
+    else if (r.k === "herb" || r.k === "rare") V.inv[r.id] = (V.inv[r.id] || 0) + r.n;
+    else if (r.k === "part" || r.k === "mpart") M.coup[r.id] = (M.coup[r.id] || 0) + 1;
+    else if (r.k === "furn") M.fcoup[r.id] = 1;
+  }
+  function hhVaultFlush() {
+    let S = I.S,
+      M = I.M,
+      V = M && M.vault;
+    if (!S || !V) return;
+    let any = V.gold > 0 || Object.values(V.inv).some((n) => n > 0);
+    if (!any) return;
+    ((S.gold += V.gold || 0), (V.gold = 0));
+    for (let k in V.inv) V.inv[k] > 0 && ((S.inv[k] = (S.inv[k] || 0) + V.inv[k]), (M.seen[k] = 1));
+    V.inv = {};
+    bi();
+    setTimeout(() => z.toast("Gifts from the Moon Path and the daily chain have been left in your pantry and purse.", 4200), 1500);
+  }
+
+  // ---------- the daily gift chain: a missed day only pauses it ----------
+  var HH_DBL_SHARDS = 6,
+    HH_DBL_GOLD = 250;
+  function hhLoginRw(n, alt) {
+    let w = Math.floor((n % 28) / 7),
+      d = n % 7,
+      s = (x) => `login:${n}:${alt}:${x}`;
+    switch (d) {
+      case 0:
+        return [hhRw("herb", 6 + w * 3, s(0))];
+      case 1:
+        return [hhRw("gold", 80 + w * 60, s(1))];
+      case 2:
+        return [hhRw("part", 1, s(2))];
+      case 3:
+        return [hhRw("rare", 2 + w, s(3))];
+      case 4:
+        return [hhRw(w < 2 ? "furn" : "pfurn", 1, s(4))];
+      case 5:
+        return [hhRw("shard", 5 + w * 2, s(5))];
+      default:
+        return [hhRw("mpart", 1, s(6)), hhRw("shard", 10 + w * 5, s(7))];
+    }
+  }
+  function hhLoginNow() {
+    let L = hhM2().login;
+    return { L, can: L.last !== hhCalKey("d"), n: L.n };
+  }
+  Ye.gclaim = (v) => {
+    let st = hhLoginNow(),
+      M = hhM2();
+    if (!st.can) return;
+    let dbl = v === "s" || v === "g";
+    if (v === "s") {
+      if (M.shards < HH_DBL_SHARDS) return;
+      M.shards -= HH_DBL_SHARDS;
+    } else if (v === "g") {
+      if (!I.S || I.S.gold < hhScale(HH_DBL_GOLD)) return;
+      I.S.gold -= hhScale(HH_DBL_GOLD);
+    }
+    let got = hhLoginRw(st.n, 0);
+    dbl && (got = got.concat(hhLoginRw(st.n, 1)));
+    got.forEach(hhGrant);
+    M.login.last = hhCalKey("d");
+    M.login.n = st.n + 1;
+    hhPathXP("login", 1);
+    hhVaultFlush();
+    bi();
+    Pe.bless();
+    z.toast("Gift taken: " + got.map(hhRwTxt).join(", "), 5200);
+    Ye.gift();
+  };
+  Ye.gift = () => {
+    let st = hhLoginNow(),
+      M = hhM2(),
+      cur = st.can ? st.n : Math.max(0, st.n - 1),
+      w = Math.floor((cur % 28) / 7),
+      d = cur % 7,
+      cells = [0, 1, 2, 3, 4, 5, 6]
+        .map((i) => {
+          let n = cur - d + i,
+            rw = hhLoginRw(n, 0),
+            done = i < d || (i === d && !st.can);
+          return `<div class="gc ${done ? "done" : ""} ${i === d && st.can ? "now" : ""}"><b>Day ${i + 1}</b><small>${rw.map(hhRwTxt).join(" + ")}</small>${done ? "<em>Taken</em>" : ""}</div>`;
+        })
+        .join(""),
+      title = st.can ? "A gift is waiting" : "Come back tomorrow";
+    ci(
+      `<p class="kick">Week ${w + 1} of 4 · a missed day only pauses the chain</p><h2>${title}</h2><div class="gifts">${cells}</div>${
+        st.can
+          ? `<div class="row"><button class="go" data-a="gclaim" data-v="n">Take today's gift</button></div><div class="row"><button class="ghost" data-a="gclaim" data-v="s" ${M.shards < HH_DBL_SHARDS ? "disabled" : ""}>Double it: ${HH_DBL_SHARDS} moonshards</button>${
+              I.S ? `<button class="ghost" data-a="gclaim" data-v="g" ${I.S.gold < hhScale(HH_DBL_GOLD) ? "disabled" : ""}>Double it: ${hhScale(HH_DBL_GOLD)} gold</button>` : ""
+            }</div><p class="hint">Gold and herbs wait in the pantry for your next morning. Part and furnishing gifts are free fittings at the workbench and the easel. You have ${M.shards} moonshards.</p>`
+          : `<p class="hint">Today's gift is taken. ${7 - d - 1 > 0 ? `${7 - d - 1} more to the end of the week.` : "The week is done: the next one is richer."}</p>`
+      }<div class="row"><button class="choice" data-a="path"><span>The Moon Path</span><small>${hhPathSummary()}</small></button><button class="ghost" data-a="pathback">Close</button></div>`,
+      () => Ye.pathback(),
+      "wide",
+    );
+  };
+  Ye.pathback = () => (I.mode === "title" ? z.title() : Ye.menu());
+
+  // ---------- the Moon Path: a monthly track, free lane and moonlit lane, endless after 30 ----------
+  var HH_PATH_PRICE = 240,
+    HH_PATH_BASE = 30,
+    HH_PATH_XP = 100,
+    HH_PATH_XP2 = 150;
+  var HH_PATHXP = { gather: 0.1, brew: 2, sell: 0.6, order: 4, visitor: 3, raid: 8, errand: 6, chest: 3, minigame: 4, discover: 8, toad: 0.4, beast: 0.4, level: 6, homeup: 12, earn: 0.01, bake: 2, nightpick: 0.2, rare: 0.6, finebrew: 3, cut: 0.08, moonmote: 0.5, spell: 0.1, spike: 0.5, login: 20, task_d: 15, task_w: 45, task_m: 150 };
+  function hhPathFree(t, key) {
+    let s = (x) => `${key}:f:${t}:${x}`,
+      e = t - HH_PATH_BASE;
+    if (t <= HH_PATH_BASE) {
+      if (t % 10 === 0) return hhRw("furn", 1, s(0));
+      if (t % 5 === 0) return hhRw("part", 1, s(1));
+      if (t % 4 === 0) return hhRw("shard", 3, s(2));
+      if (t % 2 === 0) return hhRw("herb", 5 + Math.floor(t / 2), s(3));
+      return hhRw("gold", 40 + t * 8, s(4));
+    }
+    if (e % 10 === 0) return hhRw("furn", 1, s(5));
+    if (e % 5 === 0) return hhRw("part", 1, s(6));
+    if (e % 3 === 0) return hhRw("herb", 20, s(7));
+    if (e % 2 === 0) return hhRw("shard", 4, s(8));
+    return hhRw("gold", 150 + e * 10, s(9));
+  }
+  function hhPathPrem(t, key) {
+    let s = (x) => `${key}:p:${t}:${x}`,
+      e = t - HH_PATH_BASE;
+    if (t <= HH_PATH_BASE) {
+      if (t % 10 === 0) return hhRw("mpart", 1, s(0));
+      if (t % 8 === 0) return hhRw("pfurn", 1, s(1));
+      if (t % 5 === 0) return hhRw("shard", 8, s(2));
+      if (t % 3 === 0) return hhRw("rare", 2 + Math.floor(t / 6), s(3));
+      if (t % 2 === 0) return hhRw("gold", 100 + t * 15, s(4));
+      return hhRw("part", 1, s(5));
+    }
+    if (e % 5 === 0) return hhRw("mpart", 1, s(6));
+    if (e % 3 === 0) return hhRw("rare", 4, s(7));
+    if (e % 2 === 0) return hhRw("shard", 6, s(8));
+    return hhRw("gold", 300 + e * 20, s(9));
+  }
+  function hhPath() {
+    let M = hhM2(),
+      key = hhCalKey("m");
+    if (!M.path || M.path.key !== key) {
+      // a new month: whatever you had earned and not taken is taken for you
+      M.path && hhPathClaim(M.path, true);
+      M.path = { key, xp: 0, prem: 0, cf: {}, cp: {} };
+      bi();
+    }
+    return M.path;
+  }
+  function hhTier(xp) {
+    let b = HH_PATH_BASE * HH_PATH_XP;
+    return xp < b ? Math.floor(xp / HH_PATH_XP) : HH_PATH_BASE + Math.floor((xp - b) / HH_PATH_XP2);
+  }
+  function hhTierAt(t) {
+    return t <= HH_PATH_BASE ? t * HH_PATH_XP : HH_PATH_BASE * HH_PATH_XP + (t - HH_PATH_BASE) * HH_PATH_XP2;
+  }
+  var hhPathLast = 0;
+  function hhPathXP(k, n) {
+    if (!I.M || !HH_PATHXP[k]) return;
+    let P = hhPath(),
+      before = hhTier(P.xp);
+    P.xp = Math.round((P.xp + HH_PATHXP[k] * (k === "earn" ? n : n)) * 100) / 100;
+    let after = hhTier(P.xp),
+      now = Date.now();
+    if (after > before) {
+      bi();
+      z.toast(`Moon Path: tier ${after}. Open the pause menu to collect.`, 3600);
+    } else if (now - hhPathLast > 8000) {
+      hhPathLast = now;
+      bi();
+    }
+  }
+  function hhPathPending(P) {
+    let n = 0,
+      T = hhTier(P.xp);
+    for (let t = 1; t <= T; t++) (!P.cf[t] && n++, P.prem && !P.cp[t] && n++);
+    return n;
+  }
+  function hhPathClaim(P, quiet) {
+    let T = hhTier(P.xp),
+      got = [];
+    for (let t = 1; t <= T; t++) {
+      if (!P.cf[t]) ((P.cf[t] = 1), got.push(hhPathFree(t, P.key)));
+      if (P.prem && !P.cp[t]) ((P.cp[t] = 1), got.push(hhPathPrem(t, P.key)));
+    }
+    got.forEach(hhGrant);
+    hhVaultFlush();
+    bi();
+    return got;
+  }
+  function hhPathSummary() {
+    let P = hhPath(),
+      T = hhTier(P.xp),
+      p = hhPathPending(P);
+    return `Tier ${T}${P.prem ? " · Moonlit lane" : ""}${p ? ` · ${p} to collect` : ""}`;
+  }
+  function hhPathBtn() {
+    let st = hhLoginNow();
+    return `<button class="choice" data-a="${st.can ? "gift" : "path"}"><span>${st.can ? "A daily gift is waiting" : "The Moon Path"}</span><small>${st.can ? "Take it, then see the Path: " : ""}${hhPathSummary()}</small></button>`;
+  }
+  Ye.pathclaim = () => {
+    let got = hhPathClaim(hhPath());
+    if (got.length) (Pe.bless(), z.toast(`Collected ${got.length} reward${got.length > 1 ? "s" : ""}.`, 3600));
+    Ye.path();
+  };
+  Ye.pathbuy = () => {
+    let M = hhM2(),
+      P = hhPath();
+    if (P.prem || M.shards < HH_PATH_PRICE) return;
+    ((M.shards -= HH_PATH_PRICE), (P.prem = 1), bi(), Pe.buy(), z.toast("The Moonlit lane is yours for this month, including every tier you have already passed.", 4200));
+    Ye.path();
+  };
+  Ye.pathskip = () => {
+    let P = hhPath(),
+      T = hhTier(P.xp),
+      c = 100 + 25 * Math.min(T + 1, 30);
+    if (!I.S || I.S.gold < c) return;
+    ((I.S.gold -= c), (P.xp = hhTierAt(T + 1)), bi(), Pe.coin(), z.hud(), Ye.path());
+  };
+  Ye.pathboost = () => {
+    let M = hhM2(),
+      P = hhPath();
+    if (M.shards < 8) return;
+    ((M.shards -= 8), (P.xp += 100), bi(), Pe.ui(), Ye.path());
+  };
+  Ye.pathpg = (v) => ((z.pathPg = Math.max(0, +v)), Ye.path());
+  Ye.path = () => {
+    let M = hhM2(),
+      P = hhPath(),
+      T = hhTier(P.xp),
+      pend = hhPathPending(P),
+      pg = z.pathPg == null ? Math.floor(Math.max(0, T - 1) / 8) : z.pathPg,
+      from = pg * 8 + 1,
+      rows = "",
+      nxt = hhTierAt(T + 1) - hhTierAt(T),
+      into = P.xp - hhTierAt(T),
+      skipC = 100 + 25 * Math.min(T + 1, 30);
+    for (let t = from; t < from + 8; t++) {
+      let f = hhPathFree(t, P.key),
+        p = hhPathPrem(t, P.key),
+        got = t <= T;
+      rows += `<div class="pr ${got ? "reach" : ""} ${t > HH_PATH_BASE ? "endless" : ""}"><b>${t}</b><span class="${P.cf[t] ? "taken" : ""}">${hhRwTxt(f)}${P.cf[t] ? " ✓" : ""}</span><span class="prem ${P.prem ? "" : "lock"} ${P.cp[t] ? "taken" : ""}">${hhRwTxt(p)}${P.cp[t] ? " ✓" : ""}</span></div>`;
+    }
+    let d = new Date(),
+      left = new Date(d.getFullYear(), d.getMonth() + 1, 1) - d;
+    ci(
+      `<p class="kick">${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()]} · ${Math.ceil(left / 864e5)} days left · ${M.shards} moonshards</p><h2>The Moon Path</h2><p class="dim">Everything you do pays Path XP. Tier 30 is not the end: it goes on, every tier a gift. Anything left uncollected at the month's end is collected for you.</p><div class="ct"><span>Tier ${T}</span><span class="bar"><b style="width:${Math.min(100, (into / nxt) * 100).toFixed(0)}%"></b></span><em>${Math.floor(into)}/${nxt} XP</em></div><div class="row"><button class="go" data-a="pathclaim" ${pend ? "" : "disabled"}>Collect ${pend || "all"}</button>${
+        P.prem ? "" : `<button class="ghost" data-a="pathbuy" ${M.shards < HH_PATH_PRICE ? "disabled" : ""}>Unlock Moonlit lane: ${HH_PATH_PRICE} moonshards</button>`
+      }</div><div class="pathhead"><b>Tier</b><b>Free</b><b>Moonlit</b></div><div class="pathrows">${rows}</div><div class="row"><button class="ghost" data-a="pathpg" data-v="${pg - 1}" ${pg <= 0 ? "disabled" : ""}>Earlier</button><button class="ghost" data-a="pathpg" data-v="${pg + 1}">Later</button></div><div class="row"><button class="ghost" data-a="pathboost" ${M.shards < 8 ? "disabled" : ""}>+100 XP: 8 moonshards</button>${
+        I.S ? `<button class="ghost" data-a="pathskip" ${I.S.gold < skipC ? "disabled" : ""}>Skip to tier ${T + 1}: ${skipC} gold</button>` : ""
+      }</div><div class="row"><button class="ghost" data-a="gift">Daily gift</button><button class="ghost" data-a="pathback">Close</button></div>`,
+      () => Ye.pathback(),
+      "wide",
+    );
+  };
+  // first open of each day: the gift card, once
+  (function hhPathPopup() {
+    let st = document.createElement("style");
+    st.textContent =
+      ".gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:8px 0}.gc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:3px;text-align:left}.gc b{font:15px/1.1 'IM Fell English',serif}.gc small{font-size:12px;color:var(--dim);line-height:1.25}.gc em{font-style:normal;font-size:11px;color:var(--moss);font-weight:800}.gc.done{opacity:.55}.gc.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.pathhead,.pr{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center;padding:5px 6px;font-size:13px}.pathhead{color:var(--dim);margin-top:8px}.pr{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-top:4px}.pr.reach{border-color:var(--moss)}.pr.endless b{color:var(--lilac)}.pr .prem{color:var(--lilac)}.pr .lock{opacity:.5}.pr .taken{opacity:.55}";
+    document.head.appendChild(st);
+    let _t = z.title;
+    z.title = () => {
+      _t();
+      let M = hhM2(),
+        today = hhCalKey("d");
+      if (M.shownDay !== today && hhLoginNow().can) {
+        M.shownDay = today;
+        bi();
+        setTimeout(() => I.mode === "title" && Ye.gift(), 350);
+      }
+    };
+  })();
   function hhAth() {
     let T = hhTS().athame || {},
       o = { reach: 1.25, luck: 1, sheaf: 0 };
