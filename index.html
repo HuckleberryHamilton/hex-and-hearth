@@ -11003,7 +11003,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
             .map((p) => (p.k ? `<img src="${rn(p.k)}" alt="" title="${et[p.k].n}">` : '<span class="q">?</span>'))
             .join("<i>+</i>"),
           f = h && ou(Re[c].r);
-        o += `<div class="rc ${h ? "" : "unknown"}"><img class="pi" src="${h ? rn(c) : rn("unknown")}" alt=""><b>${h ? Re[c].n : "Unknown"}</b><div class="parts">${d}</div>${h ? `<small>${Bs(Re[c].d)}</small>` : ""}<div class="rcb">${h ? `<span class="have">\u00D7${n.pot[c] || 0}</span><button class="mini" data-a="quick" data-v="${c}" ${f ? "" : "disabled"}>Brew</button>` : `<span class="pr">${Mr(c) ? "sells ~" + Re[c].v + "g" : ""}</span>`}</div></div>`;
+        o += `<div class="rc ${h ? "" : "unknown"}"><img class="pi" src="${h ? rn(c) : rn("unknown")}" alt=""><b>${h ? Re[c].n : "Unknown"}</b><div class="parts">${d}</div>${h ? `<small>${Bs(Re[c].d)}</small>` : ""}<div class="rcb">${h ? `<span class="have">\u00D7${n.pot[c] || 0}</span>${f ? (() => { let mx = hhBrewMax(Re[c].r); return [1, 5, 10].map((v) => `<button class="mini" data-a="quick" data-v="${c}:${v}" ${v <= mx ? "" : "disabled"}>\u00D7${v}</button>`).join("") + `<button class="mini" data-a="quick" data-v="${c}:max">Max</button>`; })() : `<button class="mini" disabled>Brew</button>`}` : `<span class="pr">${Mr(c) ? "sells ~" + Re[c].v + "g" : ""}</span>`}</div></div>`;
       }
       return seg + o + "</div>";
     }
@@ -11023,7 +11023,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       a = [0, 1, 2].map((l) => (e[l] ? `<button class="slot full" data-a="unsel" data-v="${l}"><img src="${rn(e[l])}" alt=""><small>${et[e[l]].n}</small></button>` : '<div class="slot"></div>')).join(""),
       seen = xn.filter((l) => I.M.seen[l]).sort((l, c) => ((n.inv[c] || 0) > 0) - ((n.inv[l] || 0) > 0)),
       unk = xn.length - seen.length,
-      o = `<div class="brewbox"><div class="cauldron ${t}" id="pot" style="--mix:${C2(e)}"><div class="slots">${a}</div><div class="pot"><div class="liq"></div><i></i><i></i><i></i><i></i></div></div><div class="brewside"><p class="res">${r}</p><div class="row"><button class="ghost" data-a="clearsel" ${e.length ? "" : "disabled"}>Empty</button><button class="go" data-a="brew" ${ou(e) ? "" : "disabled"}>Brew${ou(e) && P2(e) && Math.min(z.bn || 1, hhBrewMax(e)) > 1 ? " \u00D7" + Math.min(z.bn || 1, hhBrewMax(e)) : ""}</button></div>${ou(e) && P2(e) && hhBrewMax(e) > 1 ? `<div class="stk"><button data-a="bn" data-v="-1" ${Math.min(z.bn || 1, hhBrewMax(e)) > 1 ? "" : "disabled"}>\u2212</button><b>\u00D7${Math.min(z.bn || 1, hhBrewMax(e))}</b><button data-a="bn" data-v="1" ${Math.min(z.bn || 1, hhBrewMax(e)) < hhBrewMax(e) ? "" : "disabled"}>+</button></div>` : ""}<div id="brewout"></div></div></div>`;
+      o = `<div class="brewbox"><div class="cauldron ${t}" id="pot" style="--mix:${C2(e)}"><div class="slots">${a}</div><div class="pot"><div class="liq"></div><i></i><i></i><i></i><i></i></div></div><div class="brewside"><p class="res">${r}</p><div class="row"><button class="ghost" data-a="clearsel" ${e.length ? "" : "disabled"}>Empty</button><button class="go" data-a="brew" ${ou(e) ? "" : "disabled"}>Brew${ou(e) && P2(e) && Math.min(z.bn || 1, hhBrewMax(e)) > 1 ? " \u00D7" + Math.min(z.bn || 1, hhBrewMax(e)) : ""}</button></div>${ou(e) && P2(e) && hhBrewMax(e) > 1 ? (() => { let mx = hhBrewMax(e), cur = Math.min(z.bn || 1, mx); return `<div class="stk">${[1, 5, 10].map((v) => `<button data-a="bn" data-v="${v}" class="${cur === v ? "on" : ""}" ${v <= mx ? "" : "disabled"}>\u00D7${v}</button>`).join("")}<button data-a="bn" data-v="max" class="${cur === mx && ![1, 5, 10].includes(mx) ? "on" : ""}">Max \u00D7${mx}</button></div>`; })() : ""}<div id="brewout"></div></div></div>`;
     return (
       seg +
       o +
@@ -17377,14 +17377,13 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       mean
         ? ((fx = { trust: 1 }), (msg = `${who} takes the ${Re[k].n} without a word of thanks, and eats half of it on your step.`))
         : ((fx = { trust: v >= 20 ? 3 : 2, fear: -1, gold: v >= 20 ? Math.round(v * 0.5) : 0 }), (msg = `${who} breaks the ${Re[k].n} right there and closes their eyes. "Oh, that's good." ${fx.gold ? `They press ${fx.gold} coins on you, and will not hear a no.` : "They go off smiling."}`));
-      S.bbuf && !mean && (S.bbuf.trust > 0 && (S.bbuf.trust--, (fx.trust = (fx.trust || 0) + 2), (msg += " It was a hearty loaf.")), S.bbuf.fear > 0 && (S.bbuf.fear--, (fx.fear = (fx.fear || 0) - 2), (msg += " It was a calming loaf.")));
       log = `Gave ${d.who} a ${Re[k].n}.`;
     } else {
       let p = t.pk,
         sp = S.spk || {};
       if (!(sp[p] > 0)) return;
       sp[p]--;
-      let fam = Object.keys(HH_FAM).find((f) => HH_FAM[f].includes(p)) || (Re[p].cat === "heal" ? "heal" : Re[p].cat === "tonic" ? "tonic" : "odd"),
+      let fam = Object.keys(HH_FAM).find((f) => HH_FAM[f].includes(p)) || (Re[p].cat === "heal" ? "heal" : Re[p].cat === "tonic" ? "tonic" : Re[p].cat === "trade" ? "coin" : "odd"),
         P = Re[p].n,
         rich = hhIsRich(d);
       if (fam === "sleep") {
@@ -17408,6 +17407,30 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       } else if (fam === "heal") {
         fx = mean ? { trust: 2, fear: -1 } : { trust: 4 };
         msg = mean ? `${who} came in a temper and leaves without the cough they have had all winter. They do not say thank you. They do stop scowling.` : `${who} had not told you about the pain in their side. After your bread, there is nothing to tell. They hug you, hard.`;
+      } else if (fam === "coin" || fam === "drink" || fam === "perfume") {
+        let g = Math.max(4, Math.round((Re[p].v * (fam === "coin" ? 0.3 : 0.18) + 2 + Math.floor(ye() * 6)) * (rich ? 1.5 : 1)));
+        fx = mean ? { trust: 2, gold: g } : { trust: fam === "coin" ? 3 : 4, gold: g, fear: fam === "drink" ? -1 : 0 };
+        msg =
+          fam === "coin"
+            ? `${who} chews, blinks, and declares it the best bread they have ever eaten. ${mean ? `They count out ${g} coins as if it hurt them.` : `They press ${g} coins into your hand "for the recipe".`}`
+            : fam === "drink"
+              ? `${who} goes pink after one slice, sings half a verse of something rude, and leaves ${g} coins on the step. ${mean ? "They forget to scowl." : "They will be back for more."}`
+              : `${who} takes a bite and the whole step smells of ${Re[p].n.toLowerCase().replace(/ (perfume|essence)$/, "")}. They swoon a little, tip you ${g} coins, and float off down the hill.`;
+      } else if (fam === "thorn") {
+        fx = mean ? { fear: 7 } : { fear: 5, trust: -2 };
+        msg = `Briars burst out of ${who}'s boots and climb their legs. They hop all the way to the gate, shrieking. The thorns are gone by morning, mostly.`;
+      } else if (fam === "lure") {
+        fx = mean ? { fear: 3, trust: 1 } : { fear: 2, trust: -1 };
+        msg = `${who} stops chewing, stares at lights over your shoulder that are not there, and follows them away into the trees. They find their own way home at dusk, very quiet.`;
+      } else if (fam === "storm") {
+        fx = mean ? { fear: 6 } : { fear: 4, trust: -2 };
+        msg = `${who}'s hair stands on end and sparks jump off their buttons. A small clap of thunder, and they are halfway down the hill, smoking slightly.`;
+      } else if (fam === "frost") {
+        fx = mean ? { fear: 6, trust: 1 } : { fear: 4, trust: -2 };
+        msg = `Frost creeps over ${who} from the fingers inward. They creak off down the path like a garden gnome, and thaw by the well.`;
+      } else if (fam === "unmake") {
+        fx = { fear: -2, trust: 0 };
+        msg = `${who} finishes the loaf, looks at you, and cannot remember why they came. They apologise, vaguely, and wander off. Somewhere in the valley, one small grudge has quietly stopped existing.`;
       } else if (fam === "tonic") {
         let tn2 = Re[p].tn;
         fx = { fear: 2, trust: 1 };
@@ -17418,7 +17441,20 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
               ? `${who}'s skin goes grey and hard as chalk. They tap their own cheek, appalled, and walk home very stiffly.`
               : tn2 === "stack"
                 ? `${who} floats a hand's breadth off your step and drifts down the hill like a lost bubble.`
-                : `${who} goes a strange colour, laughs at nothing for a while, and wanders off.`;
+                : tn2 === "magnet"
+                  ? `Every nail and button on ${who} leaps toward your cauldron. They leave in a state, holding up their trousers, and a few buttons stay behind.`
+                  : tn2 === "slow"
+                    ? `${who} slows to a crawl mid-bite. It takes them most of the afternoon to get back down the hill.`
+                    : tn2 === "night"
+                      ? `${who}'s eyes turn round and shining as a cat's. They blink at the sun, horrified, and go home to lie in the dark.`
+                      : tn2 === "day"
+                        ? `${who} announces that they can see every leaf on every tree for a mile. They walk off pointing at things.`
+                        : tn2 === "warm"
+                          ? `${who} takes off their coat, then their scarf, then looks about to take off more. They head down the hill steaming gently.`
+                          : tn2 === "rare"
+                            ? `${who} stares hard at the ground, then at you. "There's something under that rock." They leave very quickly, in the direction of the rock.`
+                            : `${who} goes a strange colour, laughs at nothing for a while, and wanders off.`;
+
       } else ((fx = { fear: 3 }), (msg = `${who} eats the loaf, hiccups a puff of green smoke, and leaves faster than they came.`));
       log = `${mean ? "Tricked" : "Gave"} ${d.who} a loaf laced with ${P}.`;
       (hhEv("spike"), hhXP(4));
@@ -20458,7 +20494,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
   };
   Ye.bn = (d) => {
     let mx = hhBrewMax(z.sel);
-    ((z.bn = Math.max(1, Math.min(mx, (z.bn || 1) + +d))), Pe.ui(), os());
+    ((z.bn = d === "max" ? mx : Math.max(1, Math.min(mx, +d))), Pe.ui(), os());
   };
   Ye.brew = () => {
     let sel = z.sel.slice(),
@@ -20483,13 +20519,30 @@ ${post ? `<h3>The post</h3>${post}` : ""}
       windfall: "Apple-sharp. The loaf comes out one grade finer.",
       fae: "Sugar-bright. The loaf comes out one grade finer.",
     },
-    buff: {
-      thorn: ["Hearty", "Give one at the door and they trust you 2 more."],
-      dew: ["Calming", "Give one at the door and the village is 2 less afraid."],
-    },
+    buff: {},
+  };
+  var V9_BUFFC = ["heal", "trade"];
+  var v9Fam = (p) => Object.keys(HH_FAM).find((f) => HH_FAM[f].includes(p)) || (Re[p].cat === "heal" ? "heal" : Re[p].cat === "tonic" ? "tonic" : Re[p].cat === "trade" ? "coin" : "odd");
+  var V9_FAMTXT = {
+    heal: "Eases whatever ails them: Trust goes up.",
+    coin: "They pay you for the privilege: gold and Trust.",
+    luck: "Luck rubs off: a little gold and Trust.",
+    love: "They fall a little in love: Trust and gold.",
+    drink: "Tipsy and grateful: Trust, a few coins.",
+    perfume: "Smells divine: Trust, and they tip.",
+    sleep: "They doze off and you lighten their purse.",
+    fear: "They see something that isn't there and flee: Fear rises.",
+    harm: "They fall sick. The village will know whose bread it was.",
+    thorn: "Briars burst out of their boots: Fear rises.",
+    lure: "They follow phantom lights off into the trees.",
+    storm: "Hair on end, sparks off the buttons: Fear rises.",
+    frost: "Frost creeps over them. Fear rises, Trust falls.",
+    unmake: "They forget why they came. Fear drops.",
+    tonic: "A strange side effect, depending on the tonic.",
+    odd: "Something odd happens.",
   };
   var v9Pl = (n, y) => (y > 1 ? (/loaf$/.test(n) ? n.slice(0, -4) + "loaves" : n + "s") : n);
-  var hhBakeSt = () => (z.bk = z.bk || { k: null, n: 1, fl: [], bf: null, hx: null });
+  var hhBakeSt = () => (z.bk = z.bk || { k: null, n: 1, fl: [], pt: null });
   var hhBakeSvg = {
     wheat: v8Svg('<path d="M12 21V8"/><path d="M12 8c-2.4 0-3.6-1.4-3.6-3.6 2.4 0 3.6 1.4 3.6 3.6zM12 8c2.4 0 3.6-1.4 3.6-3.6-2.4 0-3.6 1.4-3.6 3.6zM12 13c-2.4 0-3.6-1.4-3.6-3.6 2.4 0 3.6 1.4 3.6 3.6zM12 13c2.4 0 3.6-1.4 3.6-3.6-2.4 0-3.6 1.4-3.6 3.6zM12 18c-2.4 0-3.6-1.4-3.6-3.6 2.4 0 3.6 1.4 3.6 3.6zM12 18c2.4 0 3.6-1.4 3.6-3.6-2.4 0-3.6 1.4-3.6 3.6z"/>'),
     loaf: v8Svg('<path d="M3.5 14.5c0-3.6 3.8-6.2 8.5-6.2s8.5 2.6 8.5 6.2c0 1.2-.8 2-2 2H5.5c-1.2 0-2-.8-2-2z"/><path d="M8 11.8l1.4 2M12 11l1.2 2.4M16 11.8l-1.2 2"/>'),
@@ -20502,8 +20555,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
       m = Math.floor((S.inv.wheat || 0) / B.w);
     for (let [h, n] of Object.entries(B.x)) m = Math.min(m, Math.floor((S.inv[h] || 0) / n));
     for (let f of st.fl) m = Math.min(m, Math.floor((S.inv[f] || 0) / ((B.x[f] || 0) + 1)));
-    st.bf && (m = Math.min(m, Math.floor((S.inv[st.bf] || 0) / ((B.x[st.bf] || 0) + 1))));
-    st.hx && (m = Math.min(m, S.pot[st.hx] || 0));
+    st.pt && (m = Math.min(m, S.pot[st.pt] || 0));
     return Math.max(0, Math.min(m, 12));
   };
   hhHearth = function () {
@@ -20513,8 +20565,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     I.pause = !0;
     (st.k && HH_BREAD[st.k]) || (st.k = HH_BREADK.find((k) => hhCanBake(HH_BREAD[k])) || HH_BREADK[0]);
     st.fl = st.fl.filter((f) => (S.inv[f] || 0) > 0);
-    st.bf && !((S.inv[st.bf] || 0) > 0) && (st.bf = null);
-    st.hx && !((S.pot[st.hx] || 0) > 0) && (st.hx = null);
+    st.pt && !((S.pot[st.pt] || 0) > 0) && (st.pt = null);
     let B = HH_BREAD[st.k],
       mx = hhBakeNum(st);
     st.n = Math.max(mx ? 1 : 0, Math.min(st.n || 1, mx));
@@ -20527,52 +20578,49 @@ ${post ? `<h3>The post</h3>${post}` : ""}
           .map(([k, n]) => tile(`<img src="${rn(k)}" alt="">`, et[k].n, S.inv[k] || 0, n * N))
           .join("") +
         st.fl.map((k) => tile(`<img src="${rn(k)}" alt="">`, et[k].n, S.inv[k] || 0, N, "add")).join("") +
-        (st.bf ? tile(`<img src="${rn(st.bf)}" alt="">`, et[st.bf].n, S.inv[st.bf] || 0, N, "add") : "") +
-        (st.hx ? tile(`<img src="${rn(st.hx)}" alt="">`, Re[st.hx].n, S.pot[st.hx] || 0, N, "hexs") : ""),
+        (st.pt ? tile(`<img src="${rn(st.pt)}" alt="">`, Re[st.pt].n, S.pot[st.pt] || 0, N, V9_BUFFC.includes(Re[st.pt].cat) ? "add" : "hexs") : ""),
       shelf = HH_BREADK.map((k) => {
         let b2 = HH_BREAD[k],
           ok = hhCanBake(b2);
         return `<button class="bkc ${k === st.k ? "on" : ""} ${ok ? "" : "lack"}" data-a="bkpick" data-v="${k}"><i class="bkdot" style="background:${b2.c}"></i><span>${b2.n}</span><small>have ${S.pot[k] || 0}</small></button>`;
       }).join(""),
+      pots = (buff) =>
+        Ut.filter((k) => (S.pot[k] || 0) > 0 && !Re[k].bread && V9_BUFFC.includes(Re[k].cat) === buff)
+          .map((k) => `<button class="bxr ${buff ? "" : "hx"} ${st.pt === k ? "on" : ""}" data-a="bkpt" data-v="${k}"><img src="${rn(k)}" alt=""><span><b>${Re[k].n} <em>${buff ? Re[k].cat === "heal" ? "Healing" : "Commerce" : { ward: "Ward", throw: "Dark", tonic: "Tonic", craft: "Craft" }[Re[k].cat] || "Hex"}</em></b><small>${V9_FAMTXT[v9Fam(k)]}</small></span><i>${S.pot[k]}</i></button>`)
+          .join("") || `<p class="hint">You have none of these potions.</p>`,
       ing = (grp, keys, sel, act, cnt) =>
         keys
           .filter((k) => (S.inv[k] || 0) > 0 || sel.includes(k))
           .map((k) => {
-            let info = grp === "fl" ? ["Flavor", HH_BAKEX.flavor[k]] : HH_BAKEX.buff[k],
+            let info = ["Flavor", HH_BAKEX.flavor[k]],
               on = sel.includes(k);
             return `<button class="bxr ${on ? "on" : ""}" data-a="${act}" data-v="${k}"><img src="${rn(k)}" alt=""><span><b>${et[k].n} <em>${info[0]}</em></b><small>${info[1]}</small></span><i>${S.inv[k] || 0}</i></button>`;
           })
-          .join("") || `<p class="hint">Nothing in the pantry for this yet.</p>`,
-      hexes = hhSpikeable()
-        .slice(0, 12)
-        .map((k) => `<button class="bxr hx ${st.hx === k ? "on" : ""}" data-a="bkhx" data-v="${k}"><img src="${rn(k)}" alt=""><span><b>${Re[k].n} <em>Hex</em></b><small>Laced loaves do whatever the potion does to whoever eats one. For the door only.</small></span><i>${S.pot[k]}</i></button>`)
-        .join("");
+          .join("") || `<p class="hint">Nothing in the pantry for this yet.</p>`;
     ci(
       `<p class="kick">The hearth</p><h2>Bake</h2>
 <div class="hs bkshelf">${shelf}</div>
 <div class="oven ${mx ? "hot" : ""}"><div class="ovarch"><div class="ovfire"><i></i><i></i><i></i><i></i></div><div class="ovtitle">${B.n}</div><div class="ovslots">${slots}</div></div>
-<div class="ovbase"><div class="ovnum"><button data-a="bkn" data-v="-1" ${N > 1 ? "" : "disabled"}>−</button><b>×${N}</b><button data-a="bkn" data-v="1" ${N < mx ? "" : "disabled"}>+</button></div>
-<p class="ovres">${mx ? `Makes <b>${y} ${st.hx ? "laced " : ""}${v9Pl(B.n, y)}</b>${st.fl.length && !st.hx ? ` (${HH_QN[Math.min(3, st.fl.length)]})` : ""}${ovn ? " (the oven doubles it)" : ""}. Worth about ${Ia(st.k)}g each.` : `You are short of: <b>${hhNeedTxt(B)}</b>.`}</p>
+<div class="ovbase"><div class="ovnum"><button data-a="bkn" data-v="-1" ${N > 1 ? "" : "disabled"}>−</button><b>×${N}</b><button data-a="bkn" data-v="1" ${N < mx ? "" : "disabled"}>+</button><button class="mx" data-a="bkn" data-v="99" ${N < mx ? "" : "disabled"}>Max</button></div>
+<p class="ovres">${mx ? `Makes <b>${y} ${st.pt ? "laced " : ""}${v9Pl(B.n, y)}</b>${st.fl.length && !st.pt ? ` (${HH_QN[Math.min(3, st.fl.length)]})` : ""}${ovn ? " (the oven doubles it)" : ""}. Worth about ${Ia(st.k)}g each.` : `You are short of: <b>${hhNeedTxt(B)}</b>.`}</p>
 <button class="go" data-a="bkgo" ${mx ? "" : "disabled"}>Bake</button></div>
 <p class="hint">The slots fill from the pantry. Wheat in the crate counts, wheat in your arms does not. You have <b>${S.inv.wheat || 0}</b>.</p>
 <h3>Flavor <small>up to two. Finer loaves sell for more</small></h3><div class="bxl">${ing("fl", Object.keys(HH_BAKEX.flavor), st.fl, "bkfl")}</div>
-<h3>Buff <small>one. For loaves you give away</small></h3><div class="bxl">${ing("bf", Object.keys(HH_BAKEX.buff), st.bf ? [st.bf] : [], "bkbf")}</div>
-<h3>Hex <small>one potion, folded in</small></h3><div class="bxl">${hexes || '<p class="hint">No potions to fold in.</p>'}</div>
+<h3>Buff <small>a healing or commerce potion folded in. For the door</small></h3><div class="bxl sc">${pots(!0)}</div>
+<h3>Hex <small>a ward or dark potion folded in. For the door, and not kind</small></h3><div class="bxl sc">${pots(!1)}</div>
+<p class="hint">One potion per batch, and it goes into every loaf. What it does depends on the potion, and on who eats it.</p>
 ${(() => {
   let sp = S.spk || {},
-    bb = S.bbuf || {},
     ks = Object.keys(sp).filter((k) => sp[k] > 0),
     t = [];
   ks.length && t.push("Laced: " + ks.map((k) => `${sp[k]} with ${Re[k].n}`).join(", "));
-  bb.trust > 0 && t.push(`${bb.trust} hearty`);
-  bb.fear > 0 && t.push(`${bb.fear} calming`);
   return t.length ? `<p class="hint">In the bread bin: ${t.join(" · ")}.</p>` : "";
 })()}<p class="hint">Sell loaves at the market stall. Give them to people who knock.</p><div class="row"><button class="go" data-a="hearthx">Done</button></div>`,
       () => Ye.hearthx(),
       "low",
     );
   };
-  var hhBakeRe = () => (vn(), hhHearth());
+  var hhBakeRe = () => hhHearth();
   Ye.bkpick = (k) => {
     let st = hhBakeSt();
     ((st.k = k), (st.n = 1), Pe.ui(), hhBakeRe());
@@ -20586,13 +20634,9 @@ ${(() => {
     st.fl.includes(k) ? (st.fl = st.fl.filter((f) => f !== k)) : st.fl.length < 2 && st.fl.push(k);
     (Pe.ui(), hhBakeRe());
   };
-  Ye.bkbf = (k) => {
+  Ye.bkpt = (k) => {
     let st = hhBakeSt();
-    ((st.bf = st.bf === k ? null : k), Pe.ui(), hhBakeRe());
-  };
-  Ye.bkhx = (k) => {
-    let st = hhBakeSt();
-    ((st.hx = st.hx === k ? null : k), Pe.ui(), hhBakeRe());
+    ((st.pt = st.pt === k ? null : k), Pe.ui(), hhBakeRe());
   };
   Ye.bkgo = () => {
     let S = I.S,
@@ -20605,9 +20649,8 @@ ${(() => {
     st.fl.forEach((f) => (S.inv[f] -= N));
     let y = N * (zt("oven") ? 2 : 1),
       msg;
-    st.bf && ((S.inv[st.bf] -= N), (S.bbuf = S.bbuf || {}), (S.bbuf[st.bf === "thorn" ? "trust" : "fear"] = (S.bbuf[st.bf === "thorn" ? "trust" : "fear"] || 0) + y));
-    if (st.hx) {
-      let p = st.hx;
+    if (st.pt) {
+      let p = st.pt;
       hhQTake("pot", p, N);
       S.pot[p] -= N;
       S.spk = S.spk || {};
@@ -20620,7 +20663,7 @@ ${(() => {
       msg = `${y} ${v9Pl(B.n, y)}${q ? ", " + HH_QN[q].toLowerCase() : ""}, hot from the hearth.`;
     }
     ((S.stats.baked = (S.stats.baked || 0) + y), hhXP(2 + N), hhEv("bake"), Pe.brew(), at({ p: [-3.6, 1.2, 0.2], c: [B.c, "#fff1d8"], n: 10 + N * 4, sp: 1, up: 2, s: 0.2, life: 0.8 }), z.toast(msg, 3200));
-    ((st.n = 1), (st.hx = st.hx && S.pot[st.hx] > 0 ? st.hx : null), hhBakeRe());
+    ((st.n = 1), (st.pt = st.pt && S.pot[st.pt] > 0 ? st.pt : null), hhBakeRe());
   };
   (function v9Style() {
     let s = document.createElement("style");
@@ -20647,18 +20690,94 @@ ${(() => {
 .oslot b{position:absolute;right:-5px;top:-6px;font:800 11px/16px 'Alegreya Sans',sans-serif;padding:0 5px;border-radius:9px;background:#1b0e06;border:1px solid #b88a50}
 .oslot.full{border-color:#ffb066;background:rgba(255,150,60,.12)}.oslot.lack{border-color:#7a3030;border-style:dashed}.oslot.lack img,.oslot.lack .oic{opacity:.45}.oslot.add{border-color:#9fd89a}.oslot.hexs{border-color:#bfaaf7}
 .ovbase{margin:0 -8px;padding:10px 12px 12px;background:linear-gradient(#3a2d26,#241b16);border-top:3px solid #5a463a;border-radius:0 0 8px 8px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
-.ovnum{display:flex;align-items:center;gap:6px}.ovnum button{width:34px;height:34px;border-radius:50%;background:#1b0e06;border:1px solid #b88a50;color:#ffe9c0;font-size:20px;line-height:1}.ovnum button:disabled{opacity:.35}.ovnum b{min-width:34px;text-align:center;font-size:18px;color:#ffe9c0}
+.ovnum{display:flex;align-items:center;gap:6px}.ovnum button{width:34px;height:34px;border-radius:50%;background:#1b0e06;border:1px solid #b88a50;color:#ffe9c0;font-size:20px;line-height:1}.ovnum button:disabled{opacity:.35}.ovnum .mx{width:auto;border-radius:17px;padding:0 10px;font-size:13px}.ovnum b{min-width:34px;text-align:center;font-size:18px;color:#ffe9c0}
 .ovres{font-size:13px;color:#e9dcc0;margin:0}.ovbase .go{grid-column:1/-1}
-.bxl{display:grid;gap:6px;margin:4px 0 8px}
+.bxl{display:grid;gap:6px;margin:4px 0 8px}.bxl.sc{max-height:280px;overflow-y:auto;padding-right:2px}
 .bxr{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;padding:7px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .bxr img{width:34px;height:34px}.bxr b{font-weight:600;font-size:14px}.bxr em{font-style:normal;font-size:11px;color:#ffb066;margin-left:4px;text-transform:uppercase;letter-spacing:.04em}.bxr.hx em{color:#bfaaf7}
 .bxr small{display:block;font-size:12px;color:var(--dim);line-height:1.25}.bxr i{font-style:normal;font-weight:800;color:var(--dim)}
 .bxr.on{border-color:#ffb066;background:rgba(255,160,70,.12)}.bxr.hx.on{border-color:#bfaaf7;background:rgba(191,170,247,.12)}
-.stk{display:flex;align-items:center;gap:6px;justify-content:center;margin:4px 0}.stk button{width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:18px}.stk button:disabled{opacity:.35}.stk b{min-width:34px;text-align:center}
+.rc .rcb{flex-wrap:wrap;gap:3px}.rc .rcb .mini{padding:3px 7px;min-height:28px;font-size:12px}.bagnote{margin:2px 0 6px}
+.stk{display:flex;align-items:center;gap:6px;justify-content:center;margin:6px 0}.stk button{min-width:44px;height:34px;padding:0 10px;border-radius:17px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:700}.stk button:disabled{opacity:.35}.stk button.on{border-color:#ffb066;background:rgba(255,160,70,.18)}
 `;
     document.head.appendChild(s);
   })();
   window.__HH && window.__HH.v8 && (window.__HH.v8.hearth = () => hhHearth());
+  // every potion family gets its own thing to do to whoever eats the loaf
+  Object.assign(HH_FAM, {
+    thorn: ["root", "iroot"],
+    lure: ["glam", "wisp"],
+    storm: ["pillar"],
+    frost: ["frostw"],
+    unmake: ["unmake"],
+    drink: ["heathwine", "brandy", "thwine", "barspirit"],
+    perfume: ["starperf", "snowperf", "silkess", "aurorav", "moonfair"],
+  });
+  window.__HH && window.__HH.v8 && (window.__HH.v8.fam = v9Fam);
+
+  // ---------------------------------------------------------------
+  //  Out in the wilds the cauldron works from your BAG; in the yard,
+  //  from the pantry. (The pantry stays where it is, at home.)
+  // ---------------------------------------------------------------
+  var v9BagOn = !1;
+  function v9Bag(fn) {
+    let S = I.S;
+    if (v9BagOn || !S || !hhInWild()) return fn();
+    let real = S.inv,
+      realQ = S.q_inv,
+      bag = {},
+      c0 = {};
+    S.carry.forEach((k) => (bag[k] = (bag[k] || 0) + 1));
+    for (let k in bag) c0[k] = bag[k];
+    S.q_carry = S.q_carry || {};
+    ((S.inv = bag), (S.q_inv = S.q_carry), (v9BagOn = !0));
+    try {
+      return fn();
+    } finally {
+      v9BagOn = !1;
+      S.inv = real;
+      realQ === undefined ? delete S.q_inv : (S.q_inv = realQ);
+      let used = 0;
+      for (let k in c0) {
+        let d = c0[k] - (bag[k] || 0);
+        for (; d > 0; d--) {
+          let i = S.carry.lastIndexOf(k);
+          i >= 0 && (S.carry.splice(i, 1), used++);
+        }
+      }
+      used && rs();
+    }
+  }
+  var R20 = R2;
+  R2 = function () {
+    let wild = hhInWild() && I.S;
+    let h = v9Bag(R20);
+    if (!wild) return h;
+    let n = I.S.carry.length;
+    return `<p class="hint bagnote">Out here the cauldron works from <b>your bag</b> (${n} item${n === 1 ? "" : "s"}). Back in the yard it uses the pantry.</p>` + h.replace("Pantry <small>tap to add to the pot</small>", "Your bag <small>tap to add to the pot</small>");
+  };
+  // quick-brew from the recipe book, by the dozen
+  Ye.quick = (v) => {
+    let [k, n] = String(v).split(":");
+    v9Bag(() => {
+      if (!Re[k] || !ou(Re[k].r)) return;
+      let mx = hhBrewMax(Re[k].r),
+        N = n === "max" ? mx : Math.max(1, Math.min(mx, +n || 1)),
+        res = [];
+      for (let i = 0; i < N && ou(Re[k].r); i++) {
+        let r = hhHp(Re[k].r);
+        r && res.push(r);
+      }
+      if (!res.length) return;
+      let ok = res.filter((r) => !r.fail),
+        m = ok.length ? { ...ok[0], n: ok.reduce((a, r) => a + r.n, 0), isNew: ok.some((r) => r.isNew), extra: [...new Set(ok.flatMap((r) => r.extra || []))] } : { ...res[0], n: res.length };
+      (I.go.afterBrew(m), os(), Ay(m), m.isNew ? Pe.newRecipe() : Pe.brew(), z.toast(`Brewed ${m.n > 1 ? m.n + " × " : ""}${m.q ? HH_QN[m.q] + " " : ""}${Re[m.k].n}.${m.extra && m.extra.length ? " Extra thanks to " + m.extra.join(" and ") + "." : ""}`));
+    });
+  };
+  for (let k of ["sel", "brew", "bn"]) {
+    let o = Ye[k];
+    Ye[k] = (...a) => v9Bag(() => o(...a));
+  }
 
   // =====================================================================
   //  v9 · MONSTERS UNDERGROUND, AND THE DARK: you only see what your
