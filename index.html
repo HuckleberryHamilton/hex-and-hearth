@@ -7757,22 +7757,10 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       t = new ie.Group();
     e.add(t);
     let i = { b: t, wings: [] };
-    if (n === "cat") {
-      let s = K("#17131a");
-      (Ct(
-        t,
-        D(b.ico(0.26, 1), s, 0, 0.26, -0.05, 0, 0, 0, 0.85, 0.8, 1.35),
-        D(b.ico(0.19, 1), s, 0, 0.48, 0.3),
-        D(b.cone(0.07, 0.16, 3), s, -0.1, 0.66, 0.3),
-        D(b.cone(0.07, 0.16, 3), s, 0.1, 0.66, 0.3),
-      ),
-        Ct(
-          t,
-          D(b.box(0.05, 0.04, 0.02), ke("#9ef07a", 2.4), -0.07, 0.5, 0.47),
-          D(b.box(0.05, 0.04, 0.02), ke("#9ef07a", 2.4), 0.07, 0.5, 0.47),
-        ));
-      let r = D(b.cyl(0.035, 0.05, 0.55, 4), s, 0, 0.45, -0.42, -0.5);
-      (t.add(r), (i.tail = r));
+    if (typeof HH_MKFAM !== "undefined" && HH_MKFAM[n]) {
+      HH_MKFAM[n](t, i);
+    } else if (n === "cat") {
+      HH_MKCAT(t, i);
     } else if (n === "crow" || n === "raven") {
       let s = K(n === "raven" ? "#26222a" : "#141418");
       (Ct(
@@ -7861,7 +7849,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       t = new ie.Group();
     e.add(t);
     let i = { b: t };
-    if (n === "boar") {
+    if (HH_MOBMODEL[n]) (HH_MOBMODEL[n](t, i), t.scale.setScalar({ boar: 1.6, hound: 1.5, sprite: 1.7, dead: 1.15, scare: 1.15, wisp: 1.2 }[n] || 1));
+    else if (n === "boar") {
       let s = K("#5a3a26"),
         r = K("#3a2418");
       (Ct(
@@ -13990,14 +13979,13 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       let a = (geo, c, ...h) => g.add(D(geo, K(c), ...h)),
         o = (geo, c, s, ...h) => g.add(D(geo, ke(c, s), ...h));
       if (m === "hart") {
-        (a(b.box(0.5, 0.55, 1.3), "#f4f0e6", 0, 1.15, 0), a(b.box(0.26, 0.6, 0.3), "#f4f0e6", 0, 1.55, 0.6, -0.4), a(b.box(0.22, 0.24, 0.42), "#f4f0e6", 0, 1.85, 0.78));
-        for (let [x, z] of [[-0.18, 0.5], [0.18, 0.5], [-0.18, -0.5], [0.18, -0.5]]) a(b.cyl(0.05, 0.06, 0.9, 4), "#e8e0d0", x, 0.45, z);
-        for (let s of [-1, 1]) (o(b.cyl(0.02, 0.03, 0.6, 3), "#fff1d0", 1.6, s * 0.12, 2.25, 0.72, 0, 0, s * 0.4), o(b.cyl(0.02, 0.02, 0.3, 3), "#fff1d0", 1.6, s * 0.26, 2.4, 0.72, 0, 0, s * 1.1));
-        let l = yn("#e8f0ff", 3, 0.35);
-        (l.position.y = 1.4), g.add(l);
+        let w = makeWhiteHart();
+        (w.scale.setScalar(1.5), g.add(w));
+        let l = yn("#cfe6ff", 2.6, 0.25);
+        (l.position.y = 1.5), g.add(l);
       } else if (m === "hedgehog") {
-        (a(b.hemi(0.28, 7), "#6a5040", 0, 0, 0, 0, 0, 0, 1, 0.8, 1.2), a(b.ico(0.1, 0), "#c8a888", 0, 0.1, 0.32));
-        for (let k = 0; k < 12; k++) a(b.cone(0.03, 0.14, 3), "#3a2a20", Math.cos(k) * 0.16, 0.18, Math.sin(k * 1.7) * 0.2, Math.sin(k) * 0.6, 0, Math.cos(k) * 0.6);
+        let w = makeHedgehog();
+        (w.scale.setScalar(1.5), g.add(w));
       } else if (m === "moths" || m === "lights") {
         let c = m === "moths" ? "#f0e8ff" : "#9ef0c8";
         g.userData.swarm = [];
@@ -14008,7 +13996,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         let l = yn(c, 3, 0.4);
         (l.position.y = 1.4), g.add(l);
       } else if (m === "bird") {
-        (a(b.ico(0.16, 0), "#4a7ad8", 0, 1.05, 0, 0, 0, 0, 1, 0.9, 1.3), a(b.cone(0.04, 0.1, 3), "#e8b04a", 0, 1.07, 0.2, Math.PI / 2), a(b.cyl(0.02, 0.02, 1, 3), "#5a3a24", 0, 0.5, 0), a(b.box(0.08, 0.02, 0.06), "#ff6a8a", 0.08, 0.92, 0));
+        let w = makeBluebird();
+        (w.scale.setScalar(1.7), w.position.y = 1, g.add(w), a(b.cyl(0.02, 0.02, 1, 3), "#5a3a24", 0, 0.5, 0));
       } else if (m === "fae") {
         (o(b.cyl(0.18, 0.4, 2.2, 7), "#e8f0ff", 1.1, 0, 1.1, 0), o(b.ico(0.22, 1), "#fff1ff", 1.4, 0, 2.4, 0));
         for (let s of [-1, 1]) for (let k = 0; k < 3; k++) o(b.cyl(0.02, 0.03, 0.6, 3), "#ffe8a0", 2.2, s * (0.15 + k * 0.12), 2.7 + k * 0.1, 0, 0, 0, s * (0.3 + k * 0.4));
@@ -15997,6 +15986,425 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         })));
     },
   };
+  // ---------- fancier models (Grok), adapted to the handles the wild code reads ----------
+// scare – fancier patchwork scarecrow with hat, scarf, broomstick arms, straw tufts
+HH_MOBMODEL.scare = (t, i) => {
+  const body = new ie.Group();
+  const torso = D(b.box(0.38,0.52,0.28), K("#4a3a28"), 0,0.78,0);
+  const chest = D(b.box(0.34,0.22,0.26), K("#5c4a36"), 0,0.95,0.02);
+  const head = D(b.sph(0.18,6,5), K("#c9a86c"), 0,1.32,0);
+  const hatBrim = D(b.cyl(0.28,0.28,0.04,7), K("#2a2118"), 0,1.48,0);
+  const hatTop = D(b.cone(0.16,0.28,6), K("#3a2e22"), 0,1.64,0);
+  const scarf = D(b.tor(0.17,0.05,8,6), K("#6b3a2a"), 0,1.12,0.02, 1.45,0,0);
+  const scarfEnd = D(b.box(0.08,0.22,0.04), K("#5a2e22"), 0.12,0.98,0.12, 0.3,0.4,0.2);
+  const nose = D(b.cone(0.04,0.1,5), K("#d47a3a"), 0,1.32,0.17, 1.2,0,0);
+  const eyeL = D(b.sph(0.035,5,4), ke("#ff9a3a",2.4), -0.07,1.36,0.14);
+  const eyeR = D(b.sph(0.035,5,4), ke("#ff9a3a",2.4), 0.07,1.36,0.14);
+  const armL = D(b.cyl(0.04,0.03,0.48,5), K("#8a6a3a"), -0.28,0.85,0, 0,0,1.1);
+  const armR = D(b.cyl(0.04,0.03,0.48,5), K("#8a6a3a"), 0.28,0.85,0, 0,0,-1.1);
+  const handL = D(b.box(0.08,0.06,0.1), K("#c9a86c"), -0.48,0.72,0.05);
+  const handR = D(b.box(0.08,0.06,0.1), K("#c9a86c"), 0.48,0.72,0.05);
+  const legL = D(b.cyl(0.05,0.04,0.42,5), K("#3a2e22"), -0.1,0.28,0);
+  const legR = D(b.cyl(0.05,0.04,0.42,5), K("#3a2e22"), 0.1,0.28,0);
+  const footL = D(b.box(0.12,0.06,0.16), K("#2a2118"), 0,-0.24,0.04);
+  const footR = D(b.box(0.12,0.06,0.16), K("#2a2118"), 0,-0.24,0.04);
+  const straw1 = D(b.box(0.06,0.14,0.03), K("#b89a4a"), -0.18,0.55,0.12, 0.4,0,0.3);
+  const straw2 = D(b.box(0.05,0.12,0.03), K("#a88a3a"), 0.16,0.58,0.1, -0.3,0,-0.2);
+  const patch = D(b.box(0.12,0.1,0.02), K("#6b4a2a"), 0.12,0.82,0.15);
+  Ct(body, torso, chest, head, hatBrim, hatTop, scarf, scarfEnd, nose, eyeL, eyeR, armL, armR, handL, handR, straw1, straw2, patch);
+  Ct(legL, footL); Ct(legR, footR);
+  Ct(t, body, legL, legR);
+  i.body = body; i.legs = [legL, legR]; i.arms = [armL, armR]; i.eyes = [eyeL, eyeR];
+}; // #4a3a28 #5c4a36 #c9a86c #2a2118 #3a2e22 #6b3a2a #d47a3a #ff9a3a #8a6a3a #b89a4a #6b4a2a
+
+// hound – barrow hound with bone ridges, glowing eyes, lean predatory stance
+HH_MOBMODEL.hound = (t, i) => {
+  const body = new ie.Group();
+  const torso = D(b.box(0.32,0.28,0.55), K("#3a2e28"), 0,0.48,0);
+  const chest = D(b.box(0.36,0.3,0.28), K("#4a3a32"), 0,0.52,0.18);
+  const neck = D(b.cyl(0.1,0.12,0.18,6), K("#3a2e28"), 0,0.62,0.38, 0.6,0,0);
+  const head = D(b.box(0.22,0.18,0.28), K("#4a3a32"), 0,0.72,0.55);
+  const snout = D(b.box(0.14,0.1,0.18), K("#3a2e28"), 0,0.68,0.72);
+  const jaw = D(b.box(0.12,0.06,0.14), K("#2a221c"), 0,0.58,0.7);
+  const earL = D(b.cone(0.06,0.14,5), K("#2a221c"), -0.1,0.88,0.48, 0,0,-0.4);
+  const earR = D(b.cone(0.06,0.14,5), K("#2a221c"), 0.1,0.88,0.48, 0,0,0.4);
+  const eyeL = D(b.sph(0.04,5,4), ke("#7aff9a",2.8), -0.08,0.76,0.66);
+  const eyeR = D(b.sph(0.04,5,4), ke("#7aff9a",2.8), 0.08,0.76,0.66);
+  const ridge1 = D(b.box(0.06,0.1,0.08), K("#c9b89a"), 0,0.66,0.1);
+  const ridge2 = D(b.box(0.05,0.09,0.07), K("#b8a88a"), 0,0.64,-0.05);
+  const ridge3 = D(b.box(0.04,0.08,0.06), K("#a8987a"), 0,0.62,-0.18);
+  const tail = D(b.cyl(0.04,0.02,0.32,5), K("#3a2e28"), 0,0.5,-0.38, 0.8,0,0);
+  const legFL = D(b.cyl(0.045,0.035,0.32,5), K("#2a221c"), -0.12,0.22,0.22);
+  const legFR = D(b.cyl(0.045,0.035,0.32,5), K("#2a221c"), 0.12,0.22,0.22);
+  const legBL = D(b.cyl(0.05,0.04,0.34,5), K("#2a221c"), -0.12,0.22,-0.18);
+  const legBR = D(b.cyl(0.05,0.04,0.34,5), K("#2a221c"), 0.12,0.22,-0.18);
+  const pawFL = D(b.box(0.08,0.04,0.1), K("#1a1612"), 0,-0.18,0.06);
+  const pawFR = D(b.box(0.08,0.04,0.1), K("#1a1612"), 0,-0.18,0.06);
+  const pawBL = D(b.box(0.09,0.04,0.11), K("#1a1612"), 0,-0.18,0.06);
+  const pawBR = D(b.box(0.09,0.04,0.11), K("#1a1612"), 0,-0.18,0.06);
+  Ct(body, torso, chest, neck, head, snout, jaw, earL, earR, eyeL, eyeR, ridge1, ridge2, ridge3, tail);
+  Ct(legFL, pawFL); Ct(legFR, pawFR); Ct(legBL, pawBL); Ct(legBR, pawBR);
+  Ct(t, body, legFL, legFR, legBL, legBR);
+  i.body = body; i.legs = [legFL, legFR, legBL, legBR]; i.eyes = [eyeL, eyeR];
+}; // #3a2e28 #4a3a32 #2a221c #c9b89a #b8a88a #a8987a #7aff9a #1a1612
+
+// boar – wild boar with tusks, bristled back, stocky build
+HH_MOBMODEL.boar = (t, i) => {
+  const body = new ie.Group();
+  const torso = D(b.box(0.42,0.36,0.58), K("#4a3a2a"), 0,0.42,0);
+  const shoulder = D(b.box(0.48,0.32,0.28), K("#5a4a38"), 0,0.48,0.2);
+  const rump = D(b.box(0.4,0.3,0.22), K("#3a2e22"), 0,0.4,-0.28);
+  const head = D(b.box(0.28,0.24,0.32), K("#4a3a2a"), 0,0.52,0.42);
+  const snout = D(b.box(0.18,0.14,0.2), K("#3a2e22"), 0,0.42,0.62);
+  const tuskL = D(b.cone(0.03,0.12,5), K("#e8d8b8"), -0.08,0.36,0.7, 1.1,0.3,0);
+  const tuskR = D(b.cone(0.03,0.12,5), K("#e8d8b8"), 0.08,0.36,0.7, 1.1,-0.3,0);
+  const earL = D(b.cone(0.07,0.12,5), K("#2a2218"), -0.14,0.68,0.38, 0,0,-0.5);
+  const earR = D(b.cone(0.07,0.12,5), K("#2a2218"), 0.14,0.68,0.38, 0,0,0.5);
+  const eyeL = D(b.sph(0.035,5,4), ke("#ff6a3a",2.2), -0.1,0.56,0.55);
+  const eyeR = D(b.sph(0.035,5,4), ke("#ff6a3a",2.2), 0.1,0.56,0.55);
+  const bristle1 = D(b.box(0.08,0.14,0.06), K("#2a2218"), 0,0.66,0.05);
+  const bristle2 = D(b.box(0.07,0.12,0.05), K("#3a2e22"), 0,0.64,-0.1);
+  const bristle3 = D(b.box(0.06,0.1,0.04), K("#2a2218"), 0,0.6,-0.22);
+  const legFL = D(b.cyl(0.055,0.04,0.28,5), K("#2a2218"), -0.14,0.18,0.2);
+  const legFR = D(b.cyl(0.055,0.04,0.28,5), K("#2a2218"), 0.14,0.18,0.2);
+  const legBL = D(b.cyl(0.06,0.045,0.3,5), K("#2a2218"), -0.14,0.18,-0.2);
+  const legBR = D(b.cyl(0.06,0.045,0.3,5), K("#2a2218"), 0.14,0.18,-0.2);
+  const hoofFL = D(b.box(0.09,0.05,0.1), K("#1a1610"), 0,-0.15,0.04);
+  const hoofFR = D(b.box(0.09,0.05,0.1), K("#1a1610"), 0,-0.15,0.04);
+  const hoofBL = D(b.box(0.1,0.05,0.11), K("#1a1610"), 0,-0.15,0.04);
+  const hoofBR = D(b.box(0.1,0.05,0.11), K("#1a1610"), 0,-0.15,0.04);
+  Ct(body, torso, shoulder, rump, head, snout, tuskL, tuskR, earL, earR, eyeL, eyeR, bristle1, bristle2, bristle3);
+  Ct(legFL, hoofFL); Ct(legFR, hoofFR); Ct(legBL, hoofBL); Ct(legBR, hoofBR);
+  Ct(t, body, legFL, legFR, legBL, legBR);
+  i.body = body; i.legs = [legFL, legFR, legBL, legBR]; i.eyes = [eyeL, eyeR];
+}; // #4a3a2a #5a4a38 #3a2e22 #e8d8b8 #2a2218 #ff6a3a #1a1610
+
+// wisp – will-o-wisp as floating lantern core with trailing wisps and soft glow
+HH_MOBMODEL.wisp = (t, i) => {
+  const body = new ie.Group();
+  const core = D(b.sph(0.14,7,6), ke("#7affc8",3.2), 0,0.9,0);
+  const inner = D(b.sph(0.08,6,5), ke("#e8ffe8",4.0), 0,0.9,0);
+  const shell = D(b.ico(0.22,0), K("#2a4a4a", {transparent:true, opacity:0.35}), 0,0.9,0);
+  const ring = D(b.tor(0.18,0.025,8,6), ke("#5ad8a0",1.8), 0,0.9,0, 0.5,0,0);
+  const trail1 = D(b.cone(0.06,0.28,5), K("#3a6a5a", {transparent:true, opacity:0.5}), -0.08,0.55,0.05, 0.4,0.2,0);
+  const trail2 = D(b.cone(0.05,0.22,5), K("#2a5a4a", {transparent:true, opacity:0.4}), 0.1,0.5,-0.06, -0.3,0,-0.2);
+  const trail3 = D(b.cone(0.04,0.18,5), K("#3a6a5a", {transparent:true, opacity:0.35}), 0,0.42,0.08, 0.2,0,0.3);
+  const spark1 = D(b.sph(0.03,4,3), ke("#a0ffe0",2.5), -0.18,1.05,0.1);
+  const spark2 = D(b.sph(0.025,4,3), ke("#a0ffe0",2.2), 0.16,0.78,-0.12);
+  const glow = yn("#7affc8", 0.9, 0.45);
+  glow.position.set(0,0.9,0);
+  const spark3 = D(b.sph(0.03,4,3), ke("#a0ffe0",2.3), 0,0.9,0);
+  Ct(body, core, inner, shell, ring, trail1, trail2, trail3, glow);
+  body.position.y = 0.2;
+  Ct(t, body, spark1, spark2, spark3);
+  i.body = body; i.eyes = [core, inner]; i.orbit = [spark1, spark2, spark3];
+}; // #7affc8 #e8ffe8 #2a4a4a #5ad8a0 #3a6a5a #2a5a4a #a0ffe0
+
+// sprite – tiny forest sprite with leaf wings, acorn cap, glowing freckles
+HH_MOBMODEL.sprite = (t, i) => {
+  const body = new ie.Group();
+  const torso = D(b.box(0.16,0.22,0.12), K("#3a5a3a"), 0,0.55,0);
+  const head = D(b.sph(0.11,6,5), K("#c9a86c"), 0,0.78,0);
+  const cap = D(b.cone(0.13,0.1,6), K("#5a3a1a"), 0,0.9,0);
+  const capRim = D(b.cyl(0.14,0.14,0.03,7), K("#4a2e14"), 0,0.86,0);
+  const eyeL = D(b.sph(0.025,4,3), ke("#a0ff7a",2.6), -0.04,0.8,0.09);
+  const eyeR = D(b.sph(0.025,4,3), ke("#a0ff7a",2.6), 0.04,0.8,0.09);
+  const armL = D(b.cyl(0.025,0.02,0.18,4), K("#c9a86c"), -0.12,0.58,0, 0,0,0.8);
+  const armR = D(b.cyl(0.025,0.02,0.18,4), K("#c9a86c"), 0.12,0.58,0, 0,0,-0.8);
+  const wingL = D(b.plane(0.22,0.16), K("#7aba5a", {transparent:true, opacity:0.7, side:ie.DoubleSide}), -0.18,0.6,0, 0.3,0.6,0.2);
+  const wingR = D(b.plane(0.22,0.16), K("#7aba5a", {transparent:true, opacity:0.7, side:ie.DoubleSide}), 0.18,0.6,0, -0.3,-0.6,0.2);
+  const legL = D(b.cyl(0.025,0.02,0.16,4), K("#3a5a3a"), -0.04,0.32,0);
+  const legR = D(b.cyl(0.025,0.02,0.16,4), K("#3a5a3a"), 0.04,0.32,0);
+  const freckle1 = D(b.sph(0.012,3,2), ke("#ffaa6a",1.8), -0.05,0.74,0.1);
+  const freckle2 = D(b.sph(0.01,3,2), ke("#ffaa6a",1.6), 0.06,0.76,0.09);
+  const mote = () => D(b.sph(0.04,4,3), ke("#ff9fe6",2.5), 0,1.1,0);
+  const motes = [mote(), mote(), mote()];
+  Ct(body, torso, head, cap, capRim, eyeL, eyeR, armL, armR, wingL, wingR, freckle1, freckle2, legL, legR);
+  body.position.y = 0.45;
+  Ct(t, body, ...motes);
+  i.body = body; i.legs = [legL, legR]; i.arms = [armL, armR]; i.eyes = [eyeL, eyeR]; i.orbit = motes;
+}; // #3a5a3a #c9a86c #5a3a1a #4a2e14 #a0ff7a #7aba5a #ffaa6a
+
+// dead – skeleton with rib cage, hooded cloak scraps, glowing hollow eyes
+HH_MOBMODEL.dead = (t, i) => {
+  const body = new ie.Group();
+  const pelvis = D(b.box(0.28,0.12,0.18), K("#d8c8a8"), 0,0.55,0);
+  const spine = D(b.cyl(0.04,0.05,0.32,5), K("#c8b898"), 0,0.78,0);
+  const rib1 = D(b.tor(0.14,0.02,8,5), K("#d8c8a8"), 0,0.88,0, 1.4,0,0);
+  const rib2 = D(b.tor(0.13,0.018,8,5), K("#c8b898"), 0,0.78,0, 1.4,0,0);
+  const rib3 = D(b.tor(0.11,0.015,7,5), K("#b8a888"), 0,0.68,0, 1.4,0,0);
+  const shoulder = D(b.box(0.36,0.08,0.12), K("#d8c8a8"), 0,1.0,0);
+  const head = D(b.sph(0.14,6,5), K("#e8d8b8"), 0,1.22,0);
+  const jaw = D(b.box(0.12,0.05,0.1), K("#d8c8a8"), 0,1.1,0.06);
+  const eyeL = D(b.sph(0.04,5,4), ke("#7aff9a",3.0), -0.05,1.26,0.11);
+  const eyeR = D(b.sph(0.04,5,4), ke("#7aff9a",3.0), 0.05,1.26,0.11);
+  const hood = D(b.cone(0.2,0.28,6), K("#2a2a32", {transparent:true, opacity:0.7}), 0,1.4,0, 0.2,0,0);
+  const cloakL = D(b.box(0.1,0.36,0.04), K("#2a2a32", {transparent:true, opacity:0.55}), -0.22,0.8,0.02, 0.2,0.3,0.4);
+  const cloakR = D(b.box(0.1,0.36,0.04), K("#2a2a32", {transparent:true, opacity:0.55}), 0.22,0.8,0.02, -0.2,-0.3,0.4);
+  const armL = D(b.cyl(0.03,0.025,0.36,4), K("#c8b898"), -0.22,0.95,0.06, -0.9,0,0);
+  const armR = D(b.cyl(0.03,0.025,0.36,4), K("#c8b898"), 0.22,0.95,0.06, -0.9,0,0);
+  const handL = D(b.box(0.06,0.04,0.07), K("#e8d8b8"), 0,-0.2,0);
+  const handR = D(b.box(0.06,0.04,0.07), K("#e8d8b8"), 0,-0.2,0);
+  const legL = D(b.cyl(0.035,0.03,0.38,4), K("#c8b898"), -0.09,0.28,0);
+  const legR = D(b.cyl(0.035,0.03,0.38,4), K("#c8b898"), 0.09,0.28,0);
+  const footL = D(b.box(0.08,0.04,0.12), K("#b8a888"), 0,-0.24,0.04);
+  const footR = D(b.box(0.08,0.04,0.12), K("#b8a888"), 0,-0.24,0.04);
+  Ct(body, pelvis, spine, rib1, rib2, rib3, shoulder, head, jaw, eyeL, eyeR, hood, cloakL, cloakR, armL, armR);
+  Ct(armL, handL); Ct(armR, handR);
+  Ct(legL, footL); Ct(legR, footR);
+  Ct(t, body, legL, legR);
+  i.body = body; i.legs = [legL, legR]; i.arms = [armL, armR]; i.eyes = [eyeL, eyeR];
+}; // #d8c8a8 #c8b898 #b8a888 #e8d8b8 #7aff9a #2a2a32
+
+// black cat familiar – sleek sitting cat with arched back, glowing eyes, collar charm
+var HH_MKCAT = (t, i) => {
+  const body = D(b.box(0.22,0.18,0.36), K("#1a1a22"), 0,0.28,0);
+  const chest = D(b.box(0.2,0.16,0.18), K("#22222c"), 0,0.3,0.16);
+  const head = D(b.sph(0.12,6,5), K("#1a1a22"), 0,0.48,0.28);
+  const earL = D(b.cone(0.04,0.1,4), K("#121218"), -0.07,0.6,0.26, 0,0,-0.3);
+  const earR = D(b.cone(0.04,0.1,4), K("#121218"), 0.07,0.6,0.26, 0,0,0.3);
+  const eyeL = D(b.sph(0.03,4,3), ke("#ffaa3a",2.8), -0.05,0.5,0.36);
+  const eyeR = D(b.sph(0.03,4,3), ke("#ffaa3a",2.8), 0.05,0.5,0.36);
+  const nose = D(b.cone(0.02,0.04,4), K("#2a1a1a"), 0,0.46,0.38, 1.1,0,0);
+  const tail = D(b.cyl(0.03,0.015,0.42,5), K("#1a1a22"), 0.02,0.32,-0.28, 0.6,0.4,0.3);
+  const legFL = D(b.cyl(0.03,0.025,0.18,4), K("#121218"), -0.08,0.12,0.14);
+  const legFR = D(b.cyl(0.03,0.025,0.18,4), K("#121218"), 0.08,0.12,0.14);
+  const legBL = D(b.cyl(0.035,0.03,0.2,4), K("#121218"), -0.08,0.12,-0.12);
+  const legBR = D(b.cyl(0.035,0.03,0.2,4), K("#121218"), 0.08,0.12,-0.12);
+  const pawFL = D(b.box(0.05,0.03,0.06), K("#0a0a10"), -0.08,0.02,0.18);
+  const pawFR = D(b.box(0.05,0.03,0.06), K("#0a0a10"), 0.08,0.02,0.18);
+  const pawBL = D(b.box(0.055,0.03,0.07), K("#0a0a10"), -0.08,0.02,-0.08);
+  const pawBR = D(b.box(0.055,0.03,0.07), K("#0a0a10"), 0.08,0.02,-0.08);
+  const collar = D(b.tor(0.1,0.015,8,5), K("#5a2a3a"), 0,0.37,0.26, 1.45,0,0);
+  const charm = D(b.sph(0.025,4,3), ke("#c87aff",2.0), 0,0.36,0.34);
+  Ct(t, body, chest, head, earL, earR, eyeL, eyeR, nose, tail, legFL, legFR, legBL, legBR, pawFL, pawFR, pawBL, pawBR, collar, charm);
+  i.eyes = [eyeL, eyeR]; i.tail = tail;
+}; // #1a1a22 #22222c #121218 #ffaa3a #2a1a1a #0a0a10 #5a2a3a #c87aff
+
+// ---------- fancier familiars and wild animals (Grok) ----------
+var HH_MKFAM = {};
+// crow
+HH_MKFAM.crow = (t, i) => {
+  const body = D(b.sph(0.18, 7, 5), K("#1a1a1c"), 0, 0.22, 0.02, 0.15, 0, 0, 1.1, 0.85, 1.3);
+  const chest = D(b.sph(0.12, 6, 4), K("#0f0f11"), 0, 0.18, 0.1, 0.2, 0, 0, 1, 0.9, 1.1);
+  const head = D(b.sph(0.11, 7, 5), K("#1a1a1c"), 0, 0.38, 0.14, 0, 0, 0, 1.05, 0.95, 1.1);
+  const beak = D(b.cone(0.035, 0.11, 5), K("#e8c84a"), 0, 0.36, 0.26, 1.35, 0, 0, 1, 1, 1.3);
+  const beakTip = D(b.cone(0.02, 0.04, 4), K("#c9a62e"), 0, 0.34, 0.32, 1.4, 0, 0);
+  const eyeL = D(b.sph(0.025, 5, 4), ke("#ffee55", 1.8), -0.06, 0.4, 0.2);
+  const eyeR = D(b.sph(0.025, 5, 4), ke("#ffee55", 1.8), 0.06, 0.4, 0.2);
+  const legL = D(b.cyl(0.018, 0.012, 0.14, 5), K("#2a2a2c"), -0.07, 0.05, 0.02, 0.15, 0, 0.1);
+  const legR = D(b.cyl(0.018, 0.012, 0.14, 5), K("#2a2a2c"), 0.07, 0.05, 0.02, 0.15, 0, -0.1);
+  const footL = D(b.box(0.05, 0.015, 0.06), K("#1a1a1c"), -0.07, 0, 0.04, 0, 0.2, 0);
+  const footR = D(b.box(0.05, 0.015, 0.06), K("#1a1a1c"), 0.07, 0, 0.04, 0, -0.2, 0);
+  const tail = D(b.cone(0.08, 0.22, 5), K("#0f0f11"), 0, 0.18, -0.22, -0.4, 0, 0, 1.2, 0.5, 1);
+  i.tail = tail;
+  const wingL = new ie.Group(); wingL.position.set(-0.14, 0.28, 0);
+  const wLmesh = D(b.box(0.22, 0.04, 0.28), K("#1a1a1c"), -0.12, 0, 0, 0.3, 0.4, -0.5, 1, 1, 1);
+  const wLfeath = D(b.box(0.16, 0.03, 0.18), K("#0f0f11"), -0.18, -0.02, -0.05, 0.2, 0.3, -0.3);
+  Ct(wingL, wLmesh, wLfeath);
+  const wingR = new ie.Group(); wingR.position.set(0.14, 0.28, 0);
+  const wRmesh = D(b.box(0.22, 0.04, 0.28), K("#1a1a1c"), 0.12, 0, 0, 0.3, -0.4, 0.5, 1, 1, 1);
+  const wRfeath = D(b.box(0.16, 0.03, 0.18), K("#0f0f11"), 0.18, -0.02, -0.05, 0.2, -0.3, 0.3);
+  Ct(wingR, wRmesh, wRfeath);
+  i.wings.push(wingL, wingR);
+  Ct(t, body, chest, head, beak, beakTip, eyeL, eyeR, legL, legR, footL, footR, tail, wingL, wingR);
+};
+
+// raven
+HH_MKFAM.raven = (t, i) => {
+  const body = D(b.sph(0.22, 7, 5), K("#12121a"), 0, 0.28, 0.02, 0.1, 0, 0, 1.15, 0.9, 1.4);
+  const chest = D(b.sph(0.14, 6, 4), K("#1a1a28"), 0, 0.24, 0.12, 0.15, 0, 0, 1, 0.95, 1.15);
+  const head = D(b.sph(0.13, 7, 5), K("#12121a"), 0, 0.48, 0.16, 0, 0, 0, 1.1, 1, 1.15);
+  const neck = D(b.cyl(0.08, 0.1, 0.1, 6), K("#0e0e16"), 0, 0.4, 0.1, 0.3, 0, 0);
+  const beak = D(b.cone(0.04, 0.14, 5), K("#b8b8c0"), 0, 0.46, 0.3, 1.3, 0, 0, 1, 1, 1.4);
+  const beakTip = D(b.cone(0.022, 0.05, 4), K("#9a9aa8"), 0, 0.44, 0.38, 1.35, 0, 0);
+  const eyeL = D(b.sph(0.028, 5, 4), ke("#c080ff", 2.2), -0.07, 0.5, 0.24);
+  const eyeR = D(b.sph(0.028, 5, 4), ke("#c080ff", 2.2), 0.07, 0.5, 0.24);
+  const legL = D(b.cyl(0.02, 0.014, 0.16, 5), K("#1a1a28"), -0.08, 0.06, 0.02, 0.12, 0, 0.08);
+  const legR = D(b.cyl(0.02, 0.014, 0.16, 5), K("#1a1a28"), 0.08, 0.06, 0.02, 0.12, 0, -0.08);
+  const footL = D(b.box(0.055, 0.016, 0.07), K("#12121a"), -0.08, 0, 0.05, 0, 0.15, 0);
+  const footR = D(b.box(0.055, 0.016, 0.07), K("#12121a"), 0.08, 0, 0.05, 0, -0.15, 0);
+  const tail = D(b.cone(0.1, 0.28, 5), K("#0e0e16"), 0, 0.22, -0.28, -0.35, 0, 0, 1.3, 0.45, 1);
+  const tailTip = D(b.box(0.12, 0.03, 0.1), K("#1a1a28"), 0, 0.18, -0.4, -0.2, 0, 0);
+  i.tail = tail;
+  const wingL = new ie.Group(); wingL.position.set(-0.18, 0.34, 0);
+  const wL1 = D(b.box(0.28, 0.045, 0.34), K("#12121a"), -0.15, 0, 0, 0.25, 0.35, -0.45);
+  const wL2 = D(b.box(0.2, 0.03, 0.22), K("#0e0e16"), -0.24, -0.02, -0.06, 0.15, 0.25, -0.25);
+  Ct(wingL, wL1, wL2);
+  const wingR = new ie.Group(); wingR.position.set(0.18, 0.34, 0);
+  const wR1 = D(b.box(0.28, 0.045, 0.34), K("#12121a"), 0.15, 0, 0, 0.25, -0.35, 0.45);
+  const wR2 = D(b.box(0.2, 0.03, 0.22), K("#0e0e16"), 0.24, -0.02, -0.06, 0.15, -0.25, 0.25);
+  Ct(wingR, wR1, wR2);
+  i.wings.push(wingL, wingR);
+  Ct(t, body, chest, head, neck, beak, beakTip, eyeL, eyeR, legL, legR, footL, footR, tail, tailTip, wingL, wingR);
+};
+
+// toad
+HH_MKFAM.toad = (t, i) => {
+  const body = D(b.sph(0.2, 7, 5), K("#3a5a32"), 0, 0.18, 0, 0.2, 0, 0, 1.3, 0.9, 1.1);
+  const belly = D(b.sph(0.14, 6, 4), K("#5a7a4a"), 0, 0.12, 0.08, 0.3, 0, 0, 1.1, 0.85, 1);
+  const head = D(b.sph(0.14, 7, 5), K("#3a5a32"), 0, 0.28, 0.16, 0.1, 0, 0, 1.15, 0.9, 1.05);
+  const wart1 = D(b.sph(0.04, 5, 4), K("#2a4a28"), -0.1, 0.22, 0.05);
+  const wart2 = D(b.sph(0.035, 5, 4), K("#2a4a28"), 0.12, 0.2, -0.04);
+  const wart3 = D(b.sph(0.03, 5, 4), K("#2a4a28"), 0.05, 0.3, 0.12);
+  const wart4 = D(b.sph(0.025, 4, 3), K("#2a4a28"), -0.08, 0.15, -0.1);
+  const eyeL = D(b.sph(0.045, 6, 4), K("#1a2a18"), -0.08, 0.34, 0.22);
+  const eyeR = D(b.sph(0.045, 6, 4), K("#1a2a18"), 0.08, 0.34, 0.22);
+  const pupilL = D(b.sph(0.022, 5, 3), ke("#ffd700", 2.4), -0.08, 0.35, 0.25);
+  const pupilR = D(b.sph(0.022, 5, 3), ke("#ffd700", 2.4), 0.08, 0.35, 0.25);
+  const mouth = D(b.box(0.1, 0.02, 0.04), K("#2a4a28"), 0, 0.24, 0.26, 0.2, 0, 0);
+  const legFL = D(b.cyl(0.04, 0.03, 0.1, 5), K("#3a5a32"), -0.12, 0.06, 0.12, 0.4, 0, 0.3);
+  const legFR = D(b.cyl(0.04, 0.03, 0.1, 5), K("#3a5a32"), 0.12, 0.06, 0.12, 0.4, 0, -0.3);
+  const legBL = D(b.cyl(0.05, 0.035, 0.12, 5), K("#3a5a32"), -0.14, 0.05, -0.1, 0.5, 0, 0.2);
+  const legBR = D(b.cyl(0.05, 0.035, 0.12, 5), K("#3a5a32"), 0.14, 0.05, -0.1, 0.5, 0, -0.2);
+  const footFL = D(b.box(0.07, 0.02, 0.05), K("#2a4a28"), -0.14, 0.01, 0.16, 0, 0.2, 0);
+  const footFR = D(b.box(0.07, 0.02, 0.05), K("#2a4a28"), 0.14, 0.01, 0.16, 0, -0.2, 0);
+  const footBL = D(b.box(0.08, 0.022, 0.06), K("#2a4a28"), -0.16, 0.01, -0.14, 0, 0.15, 0);
+  const footBR = D(b.box(0.08, 0.022, 0.06), K("#2a4a28"), 0.16, 0.01, -0.14, 0, -0.15, 0);
+  Ct(t, body, belly, head, wart1, wart2, wart3, wart4, eyeL, eyeR, pupilL, pupilR, mouth, legFL, legFR, legBL, legBR, footFL, footFR, footBL, footBR);
+};
+
+// fox
+HH_MKFAM.fox = (t, i) => {
+  const body = D(b.sph(0.16, 7, 5), K("#d4782a"), 0, 0.22, 0, 0.15, 0, 0, 1.2, 0.85, 1.5);
+  const chest = D(b.sph(0.11, 6, 4), K("#e8a050"), 0, 0.2, 0.12, 0.2, 0, 0, 1, 0.9, 1.1);
+  const head = D(b.sph(0.1, 7, 5), K("#d4782a"), 0, 0.36, 0.22, 0, 0, 0, 1.1, 0.95, 1.15);
+  const snout = D(b.cone(0.05, 0.1, 5), K("#e8a050"), 0, 0.32, 0.32, 1.2, 0, 0, 1, 0.9, 1.2);
+  const nose = D(b.sph(0.025, 5, 4), K("#2a1a10"), 0, 0.32, 0.4);
+  const earL = D(b.cone(0.04, 0.1, 4), K("#d4782a"), -0.07, 0.46, 0.2, -0.3, 0, 0.4);
+  const earR = D(b.cone(0.04, 0.1, 4), K("#d4782a"), 0.07, 0.46, 0.2, -0.3, 0, -0.4);
+  const earInL = D(b.cone(0.025, 0.06, 4), K("#f0c090"), -0.07, 0.44, 0.22, -0.3, 0, 0.4);
+  const earInR = D(b.cone(0.025, 0.06, 4), K("#f0c090"), 0.07, 0.44, 0.22, -0.3, 0, -0.4);
+  const eyeL = D(b.sph(0.022, 5, 4), ke("#2a1a10", 1.2), -0.05, 0.38, 0.3);
+  const eyeR = D(b.sph(0.022, 5, 4), ke("#2a1a10", 1.2), 0.05, 0.38, 0.3);
+  const legFL = D(b.cyl(0.025, 0.018, 0.16, 5), K("#c06020"), -0.08, 0.06, 0.12, 0.1, 0, 0.1);
+  const legFR = D(b.cyl(0.025, 0.018, 0.16, 5), K("#c06020"), 0.08, 0.06, 0.12, 0.1, 0, -0.1);
+  const legBL = D(b.cyl(0.028, 0.02, 0.16, 5), K("#c06020"), -0.09, 0.06, -0.12, 0.1, 0, 0.05);
+  const legBR = D(b.cyl(0.028, 0.02, 0.16, 5), K("#c06020"), 0.09, 0.06, -0.12, 0.1, 0, -0.05);
+  const pawFL = D(b.box(0.04, 0.02, 0.05), K("#2a1a10"), -0.08, 0, 0.16);
+  const pawFR = D(b.box(0.04, 0.02, 0.05), K("#2a1a10"), 0.08, 0, 0.16);
+  const pawBL = D(b.box(0.045, 0.02, 0.05), K("#2a1a10"), -0.09, 0, -0.16);
+  const pawBR = D(b.box(0.045, 0.02, 0.05), K("#2a1a10"), 0.09, 0, -0.16);
+  const tail = new ie.Group(); tail.position.set(0, 0.22, -0.28);
+  const t1 = D(b.cone(0.07, 0.28, 5), K("#d4782a"), 0, 0, 0, -0.6, 0, 0, 1, 0.7, 1);
+  const t2 = D(b.cone(0.04, 0.12, 4), K("#f0e8d8"), 0, -0.02, -0.2, -0.5, 0, 0, 1, 0.8, 1);
+  Ct(tail, t1, t2);
+  i.tail = tail;
+  Ct(t, body, chest, head, snout, nose, earL, earR, earInL, earInR, eyeL, eyeR, legFL, legFR, legBL, legBR, pawFL, pawFR, pawBL, pawBR, tail);
+};
+
+// sprite
+HH_MKFAM.sprite = (t, i) => {
+  const core = D(b.sph(0.08, 8, 6), ke("#ff9fe6", 2.8), 0, 0.35, 0);
+  const inner = D(b.sph(0.05, 6, 5), ke("#ffd0f0", 3.5), 0, 0.35, 0);
+  const glow = yn("#ff9fe6", 0.9, 0.5); glow.position.set(0, 0.35, 0);
+  const halo = D(b.tor(0.14, 0.015, 8, 10), ke("#ffb0f0", 1.6), 0, 0.35, 0, 1.57, 0, 0);
+  const trail1 = D(b.sph(0.03, 5, 4), ke("#ff9fe6", 1.8), 0, 0.2, -0.08);
+  const trail2 = D(b.sph(0.02, 4, 3), ke("#ffb0f0", 1.4), 0, 0.12, -0.14);
+  const trail3 = D(b.sph(0.015, 4, 3), ke("#ffd0f0", 1.2), 0, 0.06, -0.18);
+  const wingL = new ie.Group(); wingL.position.set(-0.06, 0.38, 0);
+  const wL1 = D(b.plane(0.14, 0.18), K("#ff9fe6", {transparent:true, opacity:0.55, side:ie.DoubleSide}), -0.08, 0, 0, 0.2, 0.5, -0.6);
+  const wL2 = D(b.plane(0.1, 0.12), K("#ffd0f0", {transparent:true, opacity:0.4, side:ie.DoubleSide}), -0.1, 0.02, 0.02, 0.3, 0.4, -0.4);
+  Ct(wingL, wL1, wL2);
+  const wingR = new ie.Group(); wingR.position.set(0.06, 0.38, 0);
+  const wR1 = D(b.plane(0.14, 0.18), K("#ff9fe6", {transparent:true, opacity:0.55, side:ie.DoubleSide}), 0.08, 0, 0, 0.2, -0.5, 0.6);
+  const wR2 = D(b.plane(0.1, 0.12), K("#ffd0f0", {transparent:true, opacity:0.4, side:ie.DoubleSide}), 0.1, 0.02, 0.02, 0.3, -0.4, 0.4);
+  Ct(wingR, wR1, wR2);
+  i.wings.push(wingL, wingR);
+  Ct(t, core, inner, glow, halo, trail1, trail2, trail3, wingL, wingR);
+};
+
+// white hart
+function makeWhiteHart() {
+  let g = new ie.Group();
+  const body = D(b.sph(0.28, 7, 5), K("#f0ece4"), 0, 0.55, 0, 0.1, 0, 0, 1.3, 0.9, 1.6);
+  const chest = D(b.sph(0.2, 6, 4), K("#e8e4dc"), 0, 0.5, 0.2, 0.15, 0, 0, 1.1, 0.95, 1.15);
+  const neck = D(b.cyl(0.1, 0.12, 0.28, 6), K("#f0ece4"), 0, 0.85, 0.22, 0.4, 0, 0);
+  const head = D(b.sph(0.14, 7, 5), K("#f5f2ea"), 0, 1.1, 0.35, 0, 0, 0, 1.1, 0.95, 1.2);
+  const snout = D(b.cone(0.06, 0.12, 5), K("#e8e4dc"), 0, 1.05, 0.48, 1.1, 0, 0, 1, 0.9, 1.2);
+  const nose = D(b.sph(0.03, 5, 4), K("#3a3a38"), 0, 1.04, 0.56);
+  const eyeL = D(b.sph(0.025, 5, 4), ke("#2a2a28", 1.2), -0.07, 1.12, 0.42);
+  const eyeR = D(b.sph(0.025, 5, 4), ke("#2a2a28", 1.2), 0.07, 1.12, 0.42);
+  const earL = D(b.cone(0.035, 0.1, 4), K("#e8e4dc"), -0.1, 1.22, 0.32, -0.4, 0, 0.5);
+  const earR = D(b.cone(0.035, 0.1, 4), K("#e8e4dc"), 0.1, 1.22, 0.32, -0.4, 0, -0.5);
+  const antL = new ie.Group(); antL.position.set(-0.08, 1.22, 0.28);
+  const aL1 = D(b.cyl(0.018, 0.012, 0.28, 5), ke("#a0d8ff", 1.8), 0, 0.14, 0, -0.2, 0, 0.3);
+  const aL2 = D(b.cyl(0.012, 0.008, 0.14, 4), ke("#c0e8ff", 1.6), -0.06, 0.22, 0.02, 0.5, 0, 0.6);
+  const aL3 = D(b.cyl(0.01, 0.006, 0.1, 4), ke("#a0d8ff", 1.5), 0.04, 0.26, -0.02, -0.3, 0, -0.4);
+  Ct(antL, aL1, aL2, aL3);
+  const antR = new ie.Group(); antR.position.set(0.08, 1.22, 0.28);
+  const aR1 = D(b.cyl(0.018, 0.012, 0.28, 5), ke("#a0d8ff", 1.8), 0, 0.14, 0, -0.2, 0, -0.3);
+  const aR2 = D(b.cyl(0.012, 0.008, 0.14, 4), ke("#c0e8ff", 1.6), 0.06, 0.22, 0.02, 0.5, 0, -0.6);
+  const aR3 = D(b.cyl(0.01, 0.006, 0.1, 4), ke("#a0d8ff", 1.5), -0.04, 0.26, -0.02, -0.3, 0, 0.4);
+  Ct(antR, aR1, aR2, aR3);
+  const legFL = D(b.cyl(0.04, 0.028, 0.42, 5), K("#e0dcd4"), -0.14, 0.2, 0.18, 0.05, 0, 0.05);
+  const legFR = D(b.cyl(0.04, 0.028, 0.42, 5), K("#e0dcd4"), 0.14, 0.2, 0.18, 0.05, 0, -0.05);
+  const legBL = D(b.cyl(0.045, 0.03, 0.42, 5), K("#e0dcd4"), -0.15, 0.2, -0.2, 0.05, 0, 0.03);
+  const legBR = D(b.cyl(0.045, 0.03, 0.42, 5), K("#e0dcd4"), 0.15, 0.2, -0.2, 0.05, 0, -0.03);
+  const hoofFL = D(b.box(0.05, 0.03, 0.06), K("#3a3a38"), -0.14, 0, 0.2);
+  const hoofFR = D(b.box(0.05, 0.03, 0.06), K("#3a3a38"), 0.14, 0, 0.2);
+  const hoofBL = D(b.box(0.055, 0.03, 0.06), K("#3a3a38"), -0.15, 0, -0.22);
+  const hoofBR = D(b.box(0.055, 0.03, 0.06), K("#3a3a38"), 0.15, 0, -0.22);
+  const tail = D(b.cone(0.04, 0.16, 5), K("#e8e4dc"), 0, 0.5, -0.4, -0.5, 0, 0, 1, 0.7, 1);
+  Ct(g, body, chest, neck, head, snout, nose, eyeL, eyeR, earL, earR, antL, antR, legFL, legFR, legBL, legBR, hoofFL, hoofFR, hoofBL, hoofBR, tail);
+  return g;
+}
+
+// hedgehog
+function makeHedgehog() {
+  let g = new ie.Group();
+  const body = D(b.sph(0.14, 7, 5), K("#6a4a32"), 0, 0.12, 0, 0.15, 0, 0, 1.3, 0.9, 1.2);
+  const belly = D(b.sph(0.1, 6, 4), K("#c8a878"), 0, 0.08, 0.06, 0.25, 0, 0, 1.15, 0.85, 1.05);
+  const head = D(b.sph(0.08, 6, 5), K("#7a5a40"), 0, 0.14, 0.16, 0.1, 0, 0, 1.1, 0.95, 1.15);
+  const snout = D(b.cone(0.035, 0.07, 5), K("#c8a878"), 0, 0.12, 0.24, 1.15, 0, 0, 1, 0.9, 1.2);
+  const nose = D(b.sph(0.018, 4, 3), K("#2a1a10"), 0, 0.12, 0.3);
+  const eyeL = D(b.sph(0.018, 4, 3), ke("#1a1a10", 1.1), -0.04, 0.16, 0.2);
+  const eyeR = D(b.sph(0.018, 4, 3), ke("#1a1a10", 1.1), 0.04, 0.16, 0.2);
+  const earL = D(b.cone(0.02, 0.04, 4), K("#6a4a32"), -0.06, 0.2, 0.14, -0.3, 0, 0.4);
+  const earR = D(b.cone(0.02, 0.04, 4), K("#6a4a32"), 0.06, 0.2, 0.14, -0.3, 0, -0.4);
+  const spine1 = D(b.cone(0.025, 0.08, 4), K("#3a2a1a"), -0.08, 0.2, 0.02, -0.8, 0.3, 0);
+  const spine2 = D(b.cone(0.025, 0.09, 4), K("#2a1a10"), 0.07, 0.22, -0.04, -0.9, -0.2, 0);
+  const spine3 = D(b.cone(0.022, 0.07, 4), K("#3a2a1a"), 0, 0.24, 0.08, -1.0, 0, 0);
+  const spine4 = D(b.cone(0.02, 0.075, 4), K("#2a1a10"), -0.05, 0.18, -0.1, -0.7, 0.4, 0);
+  const spine5 = D(b.cone(0.022, 0.08, 4), K("#3a2a1a"), 0.06, 0.19, 0.06, -0.85, -0.3, 0);
+  const spine6 = D(b.cone(0.018, 0.065, 4), K("#2a1a10"), -0.1, 0.16, 0.08, -0.6, 0.5, 0);
+  const spine7 = D(b.cone(0.02, 0.07, 4), K("#3a2a1a"), 0.02, 0.21, -0.08, -0.75, 0, 0);
+  const legFL = D(b.cyl(0.022, 0.016, 0.08, 4), K("#5a3a28"), -0.08, 0.04, 0.1, 0.2, 0, 0.15);
+  const legFR = D(b.cyl(0.022, 0.016, 0.08, 4), K("#5a3a28"), 0.08, 0.04, 0.1, 0.2, 0, -0.15);
+  const legBL = D(b.cyl(0.024, 0.018, 0.08, 4), K("#5a3a28"), -0.09, 0.04, -0.08, 0.2, 0, 0.1);
+  const legBR = D(b.cyl(0.024, 0.018, 0.08, 4), K("#5a3a28"), 0.09, 0.04, -0.08, 0.2, 0, -0.1);
+  const pawFL = D(b.box(0.035, 0.015, 0.03), K("#3a2a1a"), -0.08, 0, 0.12);
+  const pawFR = D(b.box(0.035, 0.015, 0.03), K("#3a2a1a"), 0.08, 0, 0.12);
+  const pawBL = D(b.box(0.038, 0.015, 0.03), K("#3a2a1a"), -0.09, 0, -0.1);
+  const pawBR = D(b.box(0.038, 0.015, 0.03), K("#3a2a1a"), 0.09, 0, -0.1);
+  for (let k = 0; k < 12; k++) { const a = k * 2.4; g.add(D(b.cone(0.03, 0.1, 4), K(k % 2 ? '#3a2a1a' : '#2a1a10'), Math.cos(a) * 0.09, 0.2 + (k % 3) * 0.015, -0.05 - Math.abs(Math.sin(a)) * 0.1, -0.9 - (k % 3) * 0.1, a * 0.3, 0)); }
+  Ct(g, body, belly, head, snout, nose, eyeL, eyeR, earL, earR, spine1, spine2, spine3, spine4, spine5, spine6, spine7, legFL, legFR, legBL, legBR, pawFL, pawFR, pawBL, pawBR);
+  return g;
+}
+
+// bluebird
+function makeBluebird() {
+  let g = new ie.Group();
+  const body = D(b.sph(0.08, 7, 5), K("#3a7ab8"), 0, 0.12, 0, 0.2, 0, 0, 1.15, 0.9, 1.3);
+  const chest = D(b.sph(0.06, 6, 4), K("#e8e0d0"), 0, 0.1, 0.06, 0.25, 0, 0, 1.05, 0.9, 1.1);
+  const head = D(b.sph(0.055, 6, 5), K("#2a6aa8"), 0, 0.2, 0.08, 0, 0, 0, 1.1, 1, 1.1);
+  const beak = D(b.cone(0.018, 0.05, 4), K("#e8a040"), 0, 0.18, 0.14, 1.3, 0, 0, 1, 1, 1.3);
+  const eyeL = D(b.sph(0.012, 4, 3), ke("#1a1a10", 1.2), -0.03, 0.21, 0.11);
+  const eyeR = D(b.sph(0.012, 4, 3), ke("#1a1a10", 1.2), 0.03, 0.21, 0.11);
+  const wingL = D(b.box(0.1, 0.025, 0.12), K("#2a5a98"), -0.08, 0.14, 0, 0.2, 0.3, -0.4);
+  const wingR = D(b.box(0.1, 0.025, 0.12), K("#2a5a98"), 0.08, 0.14, 0, 0.2, -0.3, 0.4);
+  const tail = D(b.cone(0.04, 0.1, 4), K("#1a4a88"), 0, 0.1, -0.12, -0.4, 0, 0, 1.2, 0.5, 1);
+  const legL = D(b.cyl(0.008, 0.006, 0.05, 4), K("#e8a040"), -0.03, 0.03, 0.02, 0.1, 0, 0.1);
+  const legR = D(b.cyl(0.008, 0.006, 0.05, 4), K("#e8a040"), 0.03, 0.03, 0.02, 0.1, 0, -0.1);
+  const footL = D(b.box(0.025, 0.008, 0.02), K("#c08030"), -0.03, 0, 0.04);
+  const footR = D(b.box(0.025, 0.008, 0.02), K("#c08030"), 0.03, 0, 0.04);
+  const ribbon = D(b.tor(0.025, 0.008, 6, 8), K("#c04060"), 0, 0.16, 0.04, 0.5, 0.3, 0.2);
+  const ribbonTail = D(b.box(0.04, 0.012, 0.02), K("#c04060"), 0.03, 0.14, 0.02, 0.2, 0.4, 0.5);
+  Ct(g, body, chest, head, beak, eyeL, eyeR, wingL, wingR, tail, legL, legR, footL, footR, ribbon, ribbonTail);
+  return g;
+}
+
+
   var HH_MOBAI = {
     // lurches toward you in hops, faster at night
     scare: (n, e, t, i, s, r, a) => {
@@ -18994,7 +19402,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     return `<div class="ymap"><h4>Hollow Hill <small>your yard, drawn from memory</small></h4><svg viewBox="0 0 360 360"><defs><filter id="ywob"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><radialGradient id="yparch" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#efe0b8"/><stop offset=".8" stop-color="#d8c08a"/><stop offset="1" stop-color="#b8985a"/></radialGradient></defs><rect x="2" y="2" width="356" height="356" rx="10" fill="url(#yparch)" filter="url(#ywob)"/><g filter="url(#ywob)">${o}</g></svg></div>`;
   }
 
-  var HH_BUILD = "hh-2612061500";
+  var HH_BUILD = "hh-2612061700";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
@@ -19009,6 +19417,48 @@ ${post ? `<h3>The post</h3>${post}` : ""}
       ((Re[q.k] = o), Ut.push(q.k), (xx[Ls(q.r)] = q.k));
     }
     for (let q of B) {
+      HH_BREAD[q.k] = { n: q.n, w: q.w, x: q.x, v: q.v, c: q.c, d: q.d };
+      Re[q.k] = { n: q.n, cat: "trade", r: [], v: q.v, c: q.c, bread: 1, tags: ["bread"], d: q.d };
+      HH_BREADK.push(q.k);
+    }
+  })();
+
+  // =====================================================================
+  //  RECIPE PACK TWO: 44 potions and 8 breads (Copilot), every herb
+  //  combination checked against the book. Trade potions can carry tags.
+  // =====================================================================
+  (function hhPack2() {
+    let R = [{"k": "p2mistfire", "n": "Orchard Hearth Tonic", "cat": "heal", "r": ["mistle", "fire"], "v": 20, "c": "#e39a62", "tn": null, "d": "Steeped by the stove, it warms a weary body from within."}, {"k": "p2heathmoon", "n": "Heather Moonbroth", "cat": "heal", "r": ["heath", "moon"], "v": 22, "c": "#caa9e8", "tn": null, "d": "A gentle draught for aches earned on long roads."}, {"k": "p2graveash", "n": "Keeper's Rest", "cat": "heal", "r": ["grave", "ash"], "v": 18, "c": "#9a9a92", "tn": null, "d": "Old bones seem less troublesome after a cup of this."}, {"k": "p2frostmist", "n": "Winter Orchard Cure", "cat": "heal", "r": ["frost", "mistle"], "v": 24, "c": "#c8e8f8", "tn": null, "d": "A pale remedy cherished when cold winds bite."}, {"k": "p2windheath", "n": "Barrow Breeze Balm", "cat": "heal", "r": ["wind", "heath"], "v": 19, "c": "#b9e0c8", "tn": null, "d": "The lungs feel easier and the feet lighter after supper."}, {"k": "p2nightbone", "n": "Graveyard Comfort", "cat": "heal", "r": ["night", "bone"], "v": 21, "c": "#7c6b7f", "tn": null, "d": "Bitter at first, then strangely reassuring."}, {"k": "p2sunmist", "n": "Sunlit Orchard Cordial", "cat": "heal", "r": ["sunpetal", "mistle"], "v": 47, "c": "#ffd78a", "tn": null, "d": "Golden and cheerful, it brightens long recoveries."}, {"k": "p2waxblood", "n": "Red Harvest Remedy", "cat": "heal", "r": ["waxcap", "blood"], "v": 38, "c": "#b44a52", "tn": null, "d": "Country folk swear by it after difficult days."}, {"k": "p2hareivy", "n": "Waywarden's Relief", "cat": "heal", "r": ["hare", "ivy"], "v": 35, "c": "#97c0a8", "tn": null, "d": "A hedge-witch's answer to strains and bruises."}, {"k": "p2echocand", "n": "Silent Chapel Wash", "cat": "heal", "r": ["echo", "candle"], "v": 40, "c": "#d6d8c3", "tn": null, "d": "Soft as a hymn, it steadies shaken spirits."}, {"k": "p2moonrot", "n": "Moonroot Elixir", "cat": "heal", "r": ["moon", "rot"], "v": 60, "c": "#b8a7df", "tn": null, "d": "Handled carefully, it coaxes strength from weakness."}, {"k": "p2snowheal", "n": "Snowrose Restorative", "cat": "heal", "r": ["snowrose", "hare", "mistle"], "v": 82, "c": "#f4d8e8", "tn": null, "d": "A treasured winter cure written in fading ink."}, {"k": "p2aurabalm", "n": "Aurora Balm Draught", "cat": "heal", "r": ["aurora", "heath", "dew"], "v": 90, "c": "#9ce8ff", "tn": null, "d": "Few ailments linger when this rare brew is shared."}, {"k": "p2faedream", "n": "Fair Promise Philter", "cat": "trade", "r": ["fae", "dream"], "v": 34, "c": "#dfa6ff", "tn": null, "tags": ["love"], "d": "Favours seem easier won beneath its fragrant vapours."}, {"k": "p2stormash", "n": "Stormseller's Mix", "cat": "trade", "r": ["storm", "ash"], "v": 32, "c": "#9aa4c8", "tn": null, "tags": ["coin"], "d": "Merchants enjoy its sharp scent and sharper bargains."}, {"k": "p2flintbone", "n": "Barterer's Bitter", "cat": "trade", "r": ["flint", "bone"], "v": 30, "c": "#b39d82", "tn": null, "tags": ["coin"], "d": "A plain brew that somehow loosens tight purses."}, {"k": "p2windmist", "n": "Peddler's Welcome", "cat": "trade", "r": ["wind", "mistle"], "v": 33, "c": "#bde0b5", "tn": null, "tags": ["luck"], "d": "Best served before speaking of prices."}, {"k": "p2faegrave", "n": "Twilight Agreement", "cat": "trade", "r": ["fae", "grave"], "v": 36, "c": "#ae93c6", "tn": null, "tags": ["luck"], "d": "Old debts and new favours mingle in the steam."}, {"k": "p2thorngall", "n": "Hard Coin Cordial", "cat": "trade", "r": ["thorn", "gall"], "v": 50, "c": "#8c6d3a", "tn": null, "tags": ["coin"], "d": "Its harsh bite suits stubborn negotiations."}, {"k": "p2skywax", "n": "Market Sky Tincture", "cat": "trade", "r": ["sky", "waxcap"], "v": 42, "c": "#7dc2d9", "tn": null, "tags": ["luck"], "d": "The day feels full of opportunities after a sip."}, {"k": "p2wraithhare", "n": "Ghost Fair Draught", "cat": "trade", "r": ["wraith", "hare"], "v": 44, "c": "#b8c8e8", "tn": null, "tags": ["luck"], "d": "Travelling sellers pass its recipe quietly."}, {"k": "p2ggoldfire", "n": "Gilded Ember Brew", "cat": "trade", "r": ["ggold", "fire"], "v": 55, "c": "#f0b348", "tn": null, "tags": ["coin"], "d": "A festive bottle that encourages generous moods."}, {"k": "p2quartzgall", "n": "Crystal Ledger", "cat": "trade", "r": ["quartz", "gall"], "v": 64, "c": "#d6e4ff", "tn": null, "tags": ["coin"], "d": "Every transaction seems strangely clear afterward."}, {"k": "p2nectorbuy", "n": "Silver Nectar Wine", "cat": "trade", "r": ["nectar", "wind", "heath"], "v": 86, "c": "#f4f0c4", "tn": null, "tags": ["coin", "luck"], "d": "An extravagant cordial saved for important visitors."}, {"k": "p2pearluck", "n": "Lantern Market Mead", "cat": "trade", "r": ["lpear", "windfall", "dream"], "v": 72, "c": "#e6c06a", "tn": null, "tags": ["luck"], "d": "Roadside traders praise its cheerful glow."}, {"k": "p2thundermkt", "n": "Thunder Broker's Cup", "cat": "trade", "r": ["thunder", "ash", "mistle"], "v": 74, "c": "#9ea6e8", "tn": null, "tags": ["coin"], "d": "Agreements arrive as quickly as summer storms."}, {"k": "p2windstep", "n": "Wayrunner Draft", "cat": "tonic", "r": ["wind", "hare"], "v": 24, "c": "#a8e8d2", "tn": "speed", "d": "The road bends kindly beneath eager boots."}, {"k": "p2swiftmoss", "n": "Heather Stride", "cat": "tonic", "r": ["heath", "sky"], "v": 28, "c": "#9ad0c2", "tn": "speed", "d": "Hills seem gentler and paths shorter."}, {"k": "p2daydew", "n": "Dewkeeper Tea", "cat": "tonic", "r": ["dew", "mistle", "windfall"], "v": 72, "c": "#d2f4dc", "tn": "day", "d": "The sun appears content to linger a while."}, {"k": "p2longlight", "n": "Sunpetal Watch", "cat": "tonic", "r": ["sunpetal", "wind"], "v": 46, "c": "#ffd66e", "tn": "day", "d": "Afternoons stretch like warm honey."}, {"k": "p2satchelup", "n": "Herbal Pack Draught", "cat": "tonic", "r": ["flint", "windfall"], "v": 18, "c": "#caa57a", "tn": "stack", "d": "Baskets somehow find room for one more bundle."}, {"k": "p2bagwitch", "n": "Tinker's Satchel Tea", "cat": "tonic", "r": ["waxcap", "heath"], "v": 34, "c": "#b88f6a", "tn": "stack", "d": "Pockets feel deeper than they ought to."}, {"k": "p2ironskin", "n": "Hedgewarden Skin", "cat": "tonic", "r": ["iron", "ash", "bone"], "v": 78, "c": "#8b8f98", "tn": "skin", "d": "Scratches seem beneath your notice today."}, {"k": "p2stonehide", "n": "Quartz Hide Broth", "cat": "tonic", "r": ["quartz", "flint", "frost"], "v": 84, "c": "#d8e6f8", "tn": "skin", "d": "The world feels a little less sharp."}, {"k": "p2moongrow", "n": "Moonlit Gardener", "cat": "tonic", "r": ["glow", "moon"], "v": 30, "c": "#b4f0a8", "tn": "rare", "d": "Hidden shoots reveal themselves among the leaves."}, {"k": "p2richsoil", "n": "Silver Root Tonic", "cat": "tonic", "r": ["nectar", "heath"], "v": 50, "c": "#d8f0a8", "tn": "rare", "d": "The uncommon thrives where your eye lingers."}, {"k": "p2slowbeast", "n": "Marsh Quieting Draft", "cat": "tonic", "r": ["grave", "frost"], "v": 22, "c": "#aac4d0", "tn": "slow", "d": "Restless things seem in no hurry to follow."}, {"k": "p2calmtrail", "n": "Bog Walker's Tea", "cat": "tonic", "r": ["night", "salt"], "v": 20, "c": "#889ca6", "tn": "slow", "d": "Even wild tempers soften around you."}, {"k": "p2herbcall", "n": "Gatherer's Whisper", "cat": "tonic", "r": ["fae", "windfall"], "v": 26, "c": "#b9f0b9", "tn": "magnet", "d": "Nearby herbs seem eager for your basket."}, {"k": "p2greenreach", "n": "Orchard Calling", "cat": "tonic", "r": ["mistle", "dream", "wind"], "v": 58, "c": "#b8e8b0", "tn": "magnet", "d": "The hedgerow leans a little closer."}, {"k": "p2nightward", "n": "Moonwatch Cordial", "cat": "tonic", "r": ["wraith", "moon"], "v": 48, "c": "#9da0d8", "tn": "night", "d": "The dark feels quieter than usual."}, {"k": "p2owlshade", "n": "Lantern Veil", "cat": "tonic", "r": ["barrowl", "night"], "v": 42, "c": "#aaa8e8", "tn": "night", "d": "Nocturnal troubles keep their distance."}, {"k": "p2warmash", "n": "Embercloak Tea", "cat": "tonic", "r": ["ember", "ash"], "v": 40, "c": "#ffb26a", "tn": "warm", "d": "Neither frost nor heat earns much complaint."}, {"k": "p2hearthward", "n": "Hearthkeeper Brew", "cat": "tonic", "r": ["ember", "frost", "mistle"], "v": 76, "c": "#ffc88a", "tn": "warm", "d": "Weather loses its habit of bothering you."}],
+      B = [{"k": "p2heathloaf", "n": "Heather Hearth Loaf", "w": 3, "x": {"heath": 1}, "v": 18, "c": "#b78b5f", "d": "Fragrant and filling, best cut thick beside the fire."}, {"k": "p2orchardry", "n": "Windfall Rye Round", "w": 2, "x": {"windfall": 1}, "v": 17, "c": "#c88b54", "d": "A sweet country loaf baked after the harvest."}, {"k": "p2mistbread", "n": "Mistle Crust", "w": 2, "x": {"mistle": 1}, "v": 19, "c": "#c29a63", "d": "Lightly herbal bread often shared with guests."}, {"k": "p2moonroll", "n": "Moonpetal Rolls", "w": 2, "x": {"moon": 1}, "v": 24, "c": "#d0b07a", "d": "Soft rolls with a faint silver fragrance."}, {"k": "p2frostcake", "n": "Frost Lily Bannock", "w": 3, "x": {"frost": 1}, "v": 28, "c": "#d4c1a2", "d": "Tender crumb with a clean mountain taste."}, {"k": "p2sunloaf", "n": "Sunpetal Festival Loaf", "w": 3, "x": {"sunpetal": 1}, "v": 42, "c": "#d79448", "d": "Bright and golden, baked for cheerful gatherings."}, {"k": "p2pearbraid", "n": "Lantern Pear Braid", "w": 3, "x": {"lpear": 1, "windfall": 1}, "v": 48, "c": "#cb8a52", "d": "A gleaming loaf with a sweet orchard finish."}, {"k": "p2moonear", "n": "Moon-ear Cottage Bread", "w": 3, "x": {"moonear": 1, "heath": 1}, "v": 58, "c": "#b89565", "d": "Rich, nutty bread reserved for honoured company."}];
+    for (let q of R) {
+      let o = { n: q.n, cat: q.cat, r: q.r, v: q.v, c: q.c, d: q.d };
+      q.tn ? (o.tn = q.tn) : (o.tags = q.tags && q.tags.length ? q.tags : [q.cat === "heal" ? "heal" : "luck"]);
+      ((Re[q.k] = o), Ut.push(q.k), (xx[Ls(q.r)] = q.k));
+    }
+    for (let q of B) {
+      HH_BREAD[q.k] = { n: q.n, w: q.w, x: q.x, v: q.v, c: q.c, d: q.d };
+      Re[q.k] = { n: q.n, cat: "trade", r: [], v: q.v, c: q.c, bread: 1, tags: ["bread"], d: q.d };
+      HH_BREADK.push(q.k);
+    }
+  })();
+
+
+  // =====================================================================
+  //  RECIPE PACK THREE: 40 potions and 8 breads (Copilot). Leans on the
+  //  herbs the book barely used so far. A recipe that would clash with an
+  //  existing combination or key is skipped, never allowed to overwrite.
+  // =====================================================================
+  (function hhPack3() {
+    let R = [{"k": "p3mossmercy", "n": "Moss-Mercy Cordial", "cat": "heal", "r": ["grave", "snowrose"], "v": 32, "c": "#c7d9c0", "tn": null, "d": "For chills of the spirit, warm this gently beside the stove."}, {"k": "p3ambermend", "n": "Amber Mending Tea", "cat": "heal", "r": ["ember", "moon"], "v": 28, "c": "#e6a56f", "tn": null, "d": "A bright little cup for hands made weary by honest work."}, {"k": "p3bellbalm", "n": "Rainbell Restorative", "cat": "heal", "r": ["rainbell", "heath"], "v": 38, "c": "#91cfd0", "tn": null, "d": "Sip while the rain ticks softly against the windowpane."}, {"k": "p3candlecup", "n": "Candlewick Comfort", "cat": "heal", "r": ["candle", "dew"], "v": 44, "c": "#e8d59a", "tn": null, "d": "Old bones settle kindly after a spoonful taken warm."}, {"k": "p3silverrest", "n": "Silver-Ear Restorative", "cat": "heal", "r": ["moonear", "hare"], "v": 47, "c": "#d7d9ee", "tn": null, "d": "Good for the weariness that follows a road walked too proudly."}, {"k": "p3glowmend", "n": "Glowcap Mending Milk", "cat": "heal", "r": ["glow", "frost"], "v": 36, "c": "#a8e8c1", "tn": null, "d": "Its pale gleam coaxes warmth back into tired fingers."}, {"k": "p3barrowbalm", "n": "Barrowlight Balm", "cat": "heal", "r": ["barrowl", "salt"], "v": 35, "c": "#d6c68a", "tn": null, "d": "A quiet remedy for aches gathered among old stones."}, {"k": "p3sunward", "n": "Sunpetal Hearth Tonic", "cat": "heal", "r": ["sunpetal", "blood"], "v": 42, "c": "#f2b85b", "tn": null, "d": "One golden mouthful puts a little courage behind the ribs."}, {"k": "p3wintercup", "n": "Winter-Rose Consolation", "cat": "heal", "r": ["snowrose", "wlight", "moon"], "v": 78, "c": "#d4c7f1", "tn": null, "d": "Keep one bottle for the longest and loneliest winter evening."}, {"k": "p3ashenmend", "n": "Ashen Orchard Elixir", "cat": "heal", "r": ["rot", "windfall", "candle"], "v": 74, "c": "#9f8b79", "tn": null, "d": "Strange of scent, yet trusted for hurts that refuse gentler cures."}, {"k": "p3stormseam", "n": "Storm-Seam Restorative", "cat": "heal", "r": ["thunder", "bark", "dew"], "v": 82, "c": "#a7b9df", "tn": null, "d": "A careful draught for mending what wild weather has shaken loose."}, {"k": "p3goldsalve", "n": "Gravegold Honey Salve", "cat": "heal", "r": ["ggold", "nectar", "ember"], "v": 91, "c": "#d0a34c", "tn": null, "d": "Spread sparingly; even deep hurts soften beneath its honeyed heat."}, {"k": "p3blushcoin", "n": "Blushing Coin Philter", "cat": "trade", "r": ["sunpetal", "gall"], "v": 39, "c": "#e3a15e", "tn": null, "tags": ["coin"], "d": "Merchants find their ledgers pleasantly generous after one whiff."}, {"k": "p3mothvow", "n": "Mothwing Vow Draught", "cat": "trade", "r": ["moth", "heath"], "v": 31, "c": "#c7a8db", "tn": null, "tags": ["love"], "d": "A shy heart may speak, though the bottle cannot promise wisdom."}, {"k": "p3luckwick", "n": "Lucky Candle Cordial", "cat": "trade", "r": ["candle", "fae"], "v": 27, "c": "#f0d27c", "tn": null, "tags": ["luck"], "d": "Burn no candle nearby; fortune dislikes being stared at."}, {"k": "p3safesleep", "n": "Blue-Bell Sleeping Wine", "cat": "trade", "r": ["night", "dream"], "v": 41, "c": "#829bcf", "tn": null, "tags": ["sleep"], "d": "A velvet sip invites sleep, but a heavy hand invites trouble."}, {"k": "p3addersmile", "n": "Adder’s Polite Apology", "cat": "trade", "r": ["rot", "silk"], "v": 43, "c": "#8fbd76", "tn": null, "tags": ["poison"], "d": "Sweet on the tongue and spiteful afterward; mark the cork well."}, {"k": "p3warmword", "n": "Ember-Tongue Courtesy", "cat": "trade", "r": ["ember", "fae"], "v": 34, "c": "#e78a55", "tn": null, "tags": ["fire"], "d": "Words glow charmingly, though careless promises may catch alight."}, {"k": "p3palesure", "n": "Pale Physician’s Surety", "cat": "trade", "r": ["moonear", "ivy"], "v": 46, "c": "#c8d3c4", "tn": null, "tags": ["cure"], "d": "An old bargaining aid when remedies and trust are both scarce."}, {"k": "p3widowluck", "n": "Widow’s Bright Fortune", "cat": "trade", "r": ["wlight", "waxcap"], "v": 48, "c": "#d8dc72", "tn": null, "tags": ["luck", "coin"], "d": "Count your change twice; good fortune is a playful houseguest."}, {"k": "p3roseletter", "n": "Winter Rose Letter-Wine", "cat": "trade", "r": ["snowrose", "moth", "dream"], "v": 76, "c": "#d8a9c5", "tn": null, "tags": ["love", "sleep"], "d": "A tender draught, best offered before dusk and never by deceit."}, {"k": "p3gildedno", "n": "Gilded Refusal", "cat": "trade", "r": ["ggold", "gall", "thorn"], "v": 84, "c": "#bd9841", "tn": null, "tags": ["coin", "poison"], "d": "Makes a firm bargain sweeter, though the dregs bear a bitter warning."}, {"k": "p3firefavor", "n": "Stormfire Favour", "cat": "trade", "r": ["thunder", "fire", "sunpetal"], "v": 72, "c": "#e17b4e", "tn": null, "tags": ["fire", "luck"], "d": "Favours come swiftly, but keep the flask far from dry rafters."}, {"k": "p3moonaccord", "n": "Moon-Ear Accord", "cat": "trade", "r": ["moonear", "nectar", "wlight"], "v": 90, "c": "#d9cced", "tn": null, "tags": ["cure", "love"], "d": "A silver draught for bargains meant to outlast the moon."}, {"k": "p3barrowdeal", "n": "Barrow-Keeper’s Courtesy", "cat": "trade", "r": ["barrowl", "flint", "grave"], "v": 63, "c": "#9d9272", "tn": null, "tags": ["coin"], "d": "Even stern keepers may soften when this earthy scent is shared."}, {"k": "p3silkhush", "n": "Silken Hush Philter", "cat": "trade", "r": ["glow", "moth", "night"], "v": 68, "c": "#8bb6a5", "tn": null, "tags": ["sleep"], "d": "It quiets a crowded room; never drink it beside deep water."}, {"k": "p3harewind", "n": "Harewind Breakfast Draft", "cat": "tonic", "r": ["wind", "flint"], "v": 24, "c": "#9bd8c7", "tn": "speed", "d": "Boots feel eager, as though the lane itself were calling."}, {"k": "p3longnoon", "n": "Long-Noon Infusion", "cat": "tonic", "r": ["sunpetal", "sky"], "v": 37, "c": "#e8c86b", "tn": "day", "d": "Daylight lingers companionably over every hedge and hill."}, {"k": "p3deepbasket", "n": "Deep-Basket Cordial", "cat": "tonic", "r": ["bark", "silk"], "v": 35, "c": "#b99577", "tn": "stack", "d": "Pockets and baskets seem roomier after this woody sip."}, {"k": "p3threeknock", "n": "Three-Knock Skinbrew", "cat": "tonic", "r": ["flint", "bark"], "v": 49, "c": "#9099a0", "tn": "skin", "d": "The first rude knocks of the road land light as thistledown."}, {"k": "p3rareweath", "n": "Rareweather Tea", "cat": "tonic", "r": ["rainbell", "gall"], "v": 45, "c": "#8ebc9d", "tn": "rare", "d": "Uncommon shoots seem bolder wherever its scent drifts."}, {"k": "p3snailstorm", "n": "Snailstorm Decoction", "cat": "tonic", "r": ["thunder", "grave"], "v": 33, "c": "#777fa8", "tn": "slow", "d": "Even the fiercest prowler remembers the virtue of patience."}, {"k": "p3gatherglow", "n": "Gathering Glow Syrup", "cat": "tonic", "r": ["glow", "wlight"], "v": 40, "c": "#b7e29b", "tn": "magnet", "d": "Loose leaves and shy sprigs fairly leap toward the gatherer."}, {"k": "p3quietmoon", "n": "Quiet-Moon Nightcap", "cat": "tonic", "r": ["barrowl", "moonear"], "v": 50, "c": "#a9a7ce", "tn": "night", "d": "The dark keeps its distance while this silver draught is warm."}, {"k": "p3twoseason", "n": "Two-Season Cordial", "cat": "tonic", "r": ["ember", "frost"], "v": 29, "c": "#c9a9a1", "tn": "warm", "d": "Neither summer glare nor winter bite troubles the well-prepared."}, {"k": "p3fleetmoth", "n": "Fleetwing Tisane", "cat": "tonic", "r": ["moth", "wind", "hare"], "v": 58, "c": "#b9b7dc", "tn": "speed", "d": "A light-footed brew for paths that twist beyond the next hill."}, {"k": "p3slowclock", "n": "Heather Clock-Syrup", "cat": "tonic", "r": ["heath", "candle", "quartz"], "v": 79, "c": "#c3a9cf", "tn": "day", "d": "Hours settle into a gentler pace beneath its lavender steam."}, {"k": "p3stonecoat", "n": "Gravegold Stonecoat", "cat": "tonic", "r": ["ggold", "bark", "bone"], "v": 86, "c": "#a78d55", "tn": "skin", "d": "Old strength gathers close, like a stout wall around the hearth."}, {"k": "p3greenchoir", "n": "Green Choir Elixir", "cat": "tonic", "r": ["rot", "rainbell", "nectar"], "v": 88, "c": "#77ad83", "tn": "rare", "d": "Hidden herbs answer one another in a richer woodland chorus."}, {"k": "p3fireside", "n": "Fireside Weatherproof", "cat": "tonic", "r": ["ember", "snowrose", "salt"], "v": 81, "c": "#d78b73", "tn": "warm", "d": "Carry its hearth-glow calmly through frost, flame, and foul weather."}],
+      B = [{"k": "p3barrowloaf", "n": "Barrowlight Hearth Loaf", "w": 3, "x": {"barrowl": 1}, "v": 28, "c": "#9b7955", "d": "A dusky loaf with a warm crumb, fine for stories after sunset."}, {"k": "p3rainroll", "n": "Rainbell Window Rolls", "w": 2, "x": {"rainbell": 1, "glow": 1}, "v": 34, "c": "#a97b58", "d": "Soft rolls that smell of wet gardens and lamplight."}, {"k": "p3goldbread", "n": "Gravegold Honey Bread", "w": 3, "x": {"ggold": 1, "nectar": 1}, "v": 52, "c": "#bd8743", "d": "A rich golden bread reserved for welcomes and winter feasts."}, {"k": "p3emberbun", "n": "Emberleaf Stove Buns", "w": 2, "x": {"ember": 1, "candle": 1}, "v": 32, "c": "#b96b43", "d": "Best eaten warm, with a crust that crackles like a little fire."}, {"k": "p3silverloaf", "n": "Silver-Ear Moon Loaf", "w": 3, "x": {"moonear": 1, "moth": 1}, "v": 55, "c": "#b7a58d", "d": "A pale, tender loaf for quiet suppers beneath the moon."}, {"k": "p3winterbraid", "n": "Snowrose Braided Bread", "w": 3, "x": {"snowrose": 1, "frost": 1}, "v": 48, "c": "#c69b82", "d": "Its sugared braid keeps a breath of winter in every slice."}, {"k": "p3stormcrust", "n": "Thunderbark Storm Crust", "w": 3, "x": {"thunder": 1, "bark": 1}, "v": 46, "c": "#76553f", "d": "A sturdy dark loaf that travels well through rain and rough weather."}, {"k": "p3sunround", "n": "Sunpetal Orchard Round", "w": 2, "x": {"sunpetal": 1, "gall": 1}, "v": 44, "c": "#c98b45", "d": "Bright at first bite, with a pleasant orchard bitterness."}];
+    for (let q of R) {
+      if (xx[Ls(q.r)] || Re[q.k]) { console.warn("pack3 skipped", q.k); continue; }
+      let o = { n: q.n, cat: q.cat, r: q.r, v: q.v, c: q.c, d: q.d };
+      q.tn ? (o.tn = q.tn) : (o.tags = q.tags && q.tags.length ? q.tags : [q.cat === "heal" ? "heal" : "luck"]);
+      ((Re[q.k] = o), Ut.push(q.k), (xx[Ls(q.r)] = q.k));
+    }
+    for (let q of B) {
+      if (Re[q.k]) { console.warn("pack3 skipped", q.k); continue; }
       HH_BREAD[q.k] = { n: q.n, w: q.w, x: q.x, v: q.v, c: q.c, d: q.d };
       Re[q.k] = { n: q.n, cat: "trade", r: [], v: q.v, c: q.c, bread: 1, tags: ["bread"], d: q.d };
       HH_BREADK.push(q.k);
