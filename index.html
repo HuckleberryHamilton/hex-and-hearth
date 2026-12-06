@@ -11023,7 +11023,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       a = [0, 1, 2].map((l) => (e[l] ? `<button class="slot full" data-a="unsel" data-v="${l}"><img src="${rn(e[l])}" alt=""><small>${et[e[l]].n}</small></button>` : '<div class="slot"></div>')).join(""),
       seen = xn.filter((l) => I.M.seen[l]).sort((l, c) => ((n.inv[c] || 0) > 0) - ((n.inv[l] || 0) > 0)),
       unk = xn.length - seen.length,
-      o = `<div class="brewbox"><div class="cauldron ${t}" id="pot" style="--mix:${C2(e)}"><div class="slots">${a}</div><div class="pot"><div class="liq"></div><i></i><i></i><i></i><i></i></div></div><div class="brewside"><p class="res">${r}</p><div class="row"><button class="ghost" data-a="clearsel" ${e.length ? "" : "disabled"}>Empty</button><button class="go" data-a="brew" ${ou(e) ? "" : "disabled"}>Brew</button></div><div id="brewout"></div></div></div>`;
+      o = `<div class="brewbox"><div class="cauldron ${t}" id="pot" style="--mix:${C2(e)}"><div class="slots">${a}</div><div class="pot"><div class="liq"></div><i></i><i></i><i></i><i></i></div></div><div class="brewside"><p class="res">${r}</p><div class="row"><button class="ghost" data-a="clearsel" ${e.length ? "" : "disabled"}>Empty</button><button class="go" data-a="brew" ${ou(e) ? "" : "disabled"}>Brew${ou(e) && P2(e) && Math.min(z.bn || 1, hhBrewMax(e)) > 1 ? " \u00D7" + Math.min(z.bn || 1, hhBrewMax(e)) : ""}</button></div>${ou(e) && P2(e) && hhBrewMax(e) > 1 ? `<div class="stk"><button data-a="bn" data-v="-1" ${Math.min(z.bn || 1, hhBrewMax(e)) > 1 ? "" : "disabled"}>\u2212</button><b>\u00D7${Math.min(z.bn || 1, hhBrewMax(e))}</b><button data-a="bn" data-v="1" ${Math.min(z.bn || 1, hhBrewMax(e)) < hhBrewMax(e) ? "" : "disabled"}>+</button></div>` : ""}<div id="brewout"></div></div></div>`;
     return (
       seg +
       o +
@@ -17377,6 +17377,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       mean
         ? ((fx = { trust: 1 }), (msg = `${who} takes the ${Re[k].n} without a word of thanks, and eats half of it on your step.`))
         : ((fx = { trust: v >= 20 ? 3 : 2, fear: -1, gold: v >= 20 ? Math.round(v * 0.5) : 0 }), (msg = `${who} breaks the ${Re[k].n} right there and closes their eyes. "Oh, that's good." ${fx.gold ? `They press ${fx.gold} coins on you, and will not hear a no.` : "They go off smiling."}`));
+      S.bbuf && !mean && (S.bbuf.trust > 0 && (S.bbuf.trust--, (fx.trust = (fx.trust || 0) + 2), (msg += " It was a hearty loaf.")), S.bbuf.fear > 0 && (S.bbuf.fear--, (fx.fear = (fx.fear || 0) - 2), (msg += " It was a calming loaf.")));
       log = `Gave ${d.who} a ${Re[k].n}.`;
     } else {
       let p = t.pk,
@@ -18957,7 +18958,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     return `<div class="ymap"><h4>Hollow Hill <small>your yard, drawn from memory</small></h4><svg viewBox="0 0 360 360"><defs><filter id="ywob"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><radialGradient id="yparch" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#efe0b8"/><stop offset=".8" stop-color="#d8c08a"/><stop offset="1" stop-color="#b8985a"/></radialGradient></defs><rect x="2" y="2" width="356" height="356" rx="10" fill="url(#yparch)" filter="url(#ywob)"/><g filter="url(#ywob)">${o}</g></svg></div>`;
   }
 
-  var HH_BUILD = "hh-2612061330";
+  var HH_BUILD = "hh-2612061500";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
@@ -20289,6 +20290,16 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     let i = v8Ent.indexOf(e);
     i >= 0 && v8Ent.splice(i, 1);
   }
+  // roads run from every opening to the middle of the cell: keep clear of them all
+  function v8OnRoad(lx, lz, sides, w) {
+    for (let sd in sides) {
+      let s = sides[sd],
+        p = s.pos != null ? s.pos : s.road;
+      if (p == null) continue;
+      if (sd === "W" || sd === "E" ? Math.abs(lz - p) < w && (sd === "W" ? lx < 4 : lx > -4) : Math.abs(lx - p) < w && (sd === "N" ? lz < 4 : lz > -4)) return !0;
+    }
+    return Math.hypot(lx, lz) < 12;
+  }
   function v8DunRoll() {
     let S = I.S,
       C = HW.cur;
@@ -20306,8 +20317,8 @@ ${post ? `<h3>The post</h3>${post}` : ""}
         d = 8 + R() * 8,
         x = E.x + Math.cos(a) * d,
         z = E.z + Math.sin(a) * d;
-      if (Math.abs(x - C.ox) > 27 || Math.abs(z - C.oz) > 27 || Math.hypot(x - C.gate.x, z - C.gate.z) < 7) continue;
-      if (hhInCorridor(x - C.ox, z - C.oz, C.sides, 7) || C.solid.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 3.8)) continue;
+      if (Math.abs(x - C.ox) > 27 || Math.abs(z - C.oz) > 27 || Math.hypot(x - C.gate.x, z - C.gate.z) < 14) continue;
+      if (hhInCorridor(x - C.ox, z - C.oz, C.sides, 9) || v8OnRoad(x - C.ox, z - C.oz, C.sides, 8) || C.solid.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 3.8)) continue;
       let l = Math.hypot(E.x - x, E.z - z) || 1,
         kind = ["wood", "fen", "fae"].includes(C.B.id) ? (R() < 0.7 ? "cave" : "tower") : R() < 0.7 ? "tower" : "cave",
         rec = {
@@ -20435,6 +20446,505 @@ ${post ? `<h3>The post</h3>${post}` : ""}
         return e;
       },
     });
+
+  // =====================================================================
+  //  v9 · STACK BREW, AND THE HEARTH AS AN OVEN
+  // =====================================================================
+  var hhBrewMax = (sel) => {
+    if (!sel || !ou(sel)) return 1;
+    let c = {};
+    sel.forEach((k) => (c[k] = (c[k] || 0) + 1));
+    return Math.max(1, Math.min(20, ...Object.keys(c).map((k) => Math.floor((I.S.inv[k] || 0) / c[k]))));
+  };
+  Ye.bn = (d) => {
+    let mx = hhBrewMax(z.sel);
+    ((z.bn = Math.max(1, Math.min(mx, (z.bn || 1) + +d))), Pe.ui(), os());
+  };
+  Ye.brew = () => {
+    let sel = z.sel.slice(),
+      N = P2(sel) ? Math.max(1, Math.min(z.bn || 1, hhBrewMax(sel))) : 1,
+      res = [];
+    for (let i = 0; i < N && ou(sel); i++) {
+      let r = hhHp(sel);
+      r && res.push(r);
+    }
+    if (!res.length) return;
+    let ok = res.filter((r) => !r.fail),
+      m = ok.length ? { ...ok[0], n: ok.reduce((a, r) => a + r.n, 0), isNew: ok.some((r) => r.isNew), extra: [...new Set(ok.flatMap((r) => r.extra || []))] } : { ...res[0], n: res.length };
+    ((z.sel = []), (z.bn = 1), I.go.afterBrew(m), os(), Ay(m));
+  };
+
+  // ---- what you can fold into the dough ----
+  var HH_BAKEX = {
+    flavor: {
+      moon: "Honey-sweet. The loaf comes out one grade finer.",
+      ember: "Spiced through. The loaf comes out one grade finer.",
+      sunpetal: "Saffron gold. The loaf comes out one grade finer.",
+      windfall: "Apple-sharp. The loaf comes out one grade finer.",
+      fae: "Sugar-bright. The loaf comes out one grade finer.",
+    },
+    buff: {
+      thorn: ["Hearty", "Give one at the door and they trust you 2 more."],
+      dew: ["Calming", "Give one at the door and the village is 2 less afraid."],
+    },
+  };
+  var v9Pl = (n, y) => (y > 1 ? (/loaf$/.test(n) ? n.slice(0, -4) + "loaves" : n + "s") : n);
+  var hhBakeSt = () => (z.bk = z.bk || { k: null, n: 1, fl: [], bf: null, hx: null });
+  var hhBakeSvg = {
+    wheat: v8Svg('<path d="M12 21V8"/><path d="M12 8c-2.4 0-3.6-1.4-3.6-3.6 2.4 0 3.6 1.4 3.6 3.6zM12 8c2.4 0 3.6-1.4 3.6-3.6-2.4 0-3.6 1.4-3.6 3.6zM12 13c-2.4 0-3.6-1.4-3.6-3.6 2.4 0 3.6 1.4 3.6 3.6zM12 13c2.4 0 3.6-1.4 3.6-3.6-2.4 0-3.6 1.4-3.6 3.6zM12 18c-2.4 0-3.6-1.4-3.6-3.6 2.4 0 3.6 1.4 3.6 3.6zM12 18c2.4 0 3.6-1.4 3.6-3.6-2.4 0-3.6 1.4-3.6 3.6z"/>'),
+    loaf: v8Svg('<path d="M3.5 14.5c0-3.6 3.8-6.2 8.5-6.2s8.5 2.6 8.5 6.2c0 1.2-.8 2-2 2H5.5c-1.2 0-2-.8-2-2z"/><path d="M8 11.8l1.4 2M12 11l1.2 2.4M16 11.8l-1.2 2"/>'),
+    hex: V8_IC.hex,
+  };
+  var hhBakeNum = (st) => {
+    let B = HH_BREAD[st.k];
+    if (!B) return 0;
+    let S = I.S,
+      m = Math.floor((S.inv.wheat || 0) / B.w);
+    for (let [h, n] of Object.entries(B.x)) m = Math.min(m, Math.floor((S.inv[h] || 0) / n));
+    for (let f of st.fl) m = Math.min(m, Math.floor((S.inv[f] || 0) / ((B.x[f] || 0) + 1)));
+    st.bf && (m = Math.min(m, Math.floor((S.inv[st.bf] || 0) / ((B.x[st.bf] || 0) + 1))));
+    st.hx && (m = Math.min(m, S.pot[st.hx] || 0));
+    return Math.max(0, Math.min(m, 12));
+  };
+  hhHearth = function () {
+    let S = I.S,
+      st = hhBakeSt(),
+      ovn = zt("oven");
+    I.pause = !0;
+    (st.k && HH_BREAD[st.k]) || (st.k = HH_BREADK.find((k) => hhCanBake(HH_BREAD[k])) || HH_BREADK[0]);
+    st.fl = st.fl.filter((f) => (S.inv[f] || 0) > 0);
+    st.bf && !((S.inv[st.bf] || 0) > 0) && (st.bf = null);
+    st.hx && !((S.pot[st.hx] || 0) > 0) && (st.hx = null);
+    let B = HH_BREAD[st.k],
+      mx = hhBakeNum(st);
+    st.n = Math.max(mx ? 1 : 0, Math.min(st.n || 1, mx));
+    let N = st.n || 1,
+      y = N * (ovn ? 2 : 1),
+      tile = (img, name, have, need, cls = "") => `<div class="oslot ${cls} ${have >= need ? "full" : "lack"}">${img}<small>${name}</small><b>${Math.min(have, 99)}/${need}</b></div>`,
+      slots =
+        tile(`<i class="oic">${hhBakeSvg.wheat}</i>`, "Wheat", S.inv.wheat || 0, B.w * N) +
+        Object.entries(B.x)
+          .map(([k, n]) => tile(`<img src="${rn(k)}" alt="">`, et[k].n, S.inv[k] || 0, n * N))
+          .join("") +
+        st.fl.map((k) => tile(`<img src="${rn(k)}" alt="">`, et[k].n, S.inv[k] || 0, N, "add")).join("") +
+        (st.bf ? tile(`<img src="${rn(st.bf)}" alt="">`, et[st.bf].n, S.inv[st.bf] || 0, N, "add") : "") +
+        (st.hx ? tile(`<img src="${rn(st.hx)}" alt="">`, Re[st.hx].n, S.pot[st.hx] || 0, N, "hexs") : ""),
+      shelf = HH_BREADK.map((k) => {
+        let b2 = HH_BREAD[k],
+          ok = hhCanBake(b2);
+        return `<button class="bkc ${k === st.k ? "on" : ""} ${ok ? "" : "lack"}" data-a="bkpick" data-v="${k}"><i class="bkdot" style="background:${b2.c}"></i><span>${b2.n}</span><small>have ${S.pot[k] || 0}</small></button>`;
+      }).join(""),
+      ing = (grp, keys, sel, act, cnt) =>
+        keys
+          .filter((k) => (S.inv[k] || 0) > 0 || sel.includes(k))
+          .map((k) => {
+            let info = grp === "fl" ? ["Flavor", HH_BAKEX.flavor[k]] : HH_BAKEX.buff[k],
+              on = sel.includes(k);
+            return `<button class="bxr ${on ? "on" : ""}" data-a="${act}" data-v="${k}"><img src="${rn(k)}" alt=""><span><b>${et[k].n} <em>${info[0]}</em></b><small>${info[1]}</small></span><i>${S.inv[k] || 0}</i></button>`;
+          })
+          .join("") || `<p class="hint">Nothing in the pantry for this yet.</p>`,
+      hexes = hhSpikeable()
+        .slice(0, 12)
+        .map((k) => `<button class="bxr hx ${st.hx === k ? "on" : ""}" data-a="bkhx" data-v="${k}"><img src="${rn(k)}" alt=""><span><b>${Re[k].n} <em>Hex</em></b><small>Laced loaves do whatever the potion does to whoever eats one. For the door only.</small></span><i>${S.pot[k]}</i></button>`)
+        .join("");
+    ci(
+      `<p class="kick">The hearth</p><h2>Bake</h2>
+<div class="hs bkshelf">${shelf}</div>
+<div class="oven ${mx ? "hot" : ""}"><div class="ovarch"><div class="ovfire"><i></i><i></i><i></i><i></i></div><div class="ovtitle">${B.n}</div><div class="ovslots">${slots}</div></div>
+<div class="ovbase"><div class="ovnum"><button data-a="bkn" data-v="-1" ${N > 1 ? "" : "disabled"}>−</button><b>×${N}</b><button data-a="bkn" data-v="1" ${N < mx ? "" : "disabled"}>+</button></div>
+<p class="ovres">${mx ? `Makes <b>${y} ${st.hx ? "laced " : ""}${v9Pl(B.n, y)}</b>${st.fl.length && !st.hx ? ` (${HH_QN[Math.min(3, st.fl.length)]})` : ""}${ovn ? " (the oven doubles it)" : ""}. Worth about ${Ia(st.k)}g each.` : `You are short of: <b>${hhNeedTxt(B)}</b>.`}</p>
+<button class="go" data-a="bkgo" ${mx ? "" : "disabled"}>Bake</button></div>
+<p class="hint">The slots fill from the pantry. Wheat in the crate counts, wheat in your arms does not. You have <b>${S.inv.wheat || 0}</b>.</p>
+<h3>Flavor <small>up to two. Finer loaves sell for more</small></h3><div class="bxl">${ing("fl", Object.keys(HH_BAKEX.flavor), st.fl, "bkfl")}</div>
+<h3>Buff <small>one. For loaves you give away</small></h3><div class="bxl">${ing("bf", Object.keys(HH_BAKEX.buff), st.bf ? [st.bf] : [], "bkbf")}</div>
+<h3>Hex <small>one potion, folded in</small></h3><div class="bxl">${hexes || '<p class="hint">No potions to fold in.</p>'}</div>
+${(() => {
+  let sp = S.spk || {},
+    bb = S.bbuf || {},
+    ks = Object.keys(sp).filter((k) => sp[k] > 0),
+    t = [];
+  ks.length && t.push("Laced: " + ks.map((k) => `${sp[k]} with ${Re[k].n}`).join(", "));
+  bb.trust > 0 && t.push(`${bb.trust} hearty`);
+  bb.fear > 0 && t.push(`${bb.fear} calming`);
+  return t.length ? `<p class="hint">In the bread bin: ${t.join(" · ")}.</p>` : "";
+})()}<p class="hint">Sell loaves at the market stall. Give them to people who knock.</p><div class="row"><button class="go" data-a="hearthx">Done</button></div>`,
+      () => Ye.hearthx(),
+      "low",
+    );
+  };
+  var hhBakeRe = () => (vn(), hhHearth());
+  Ye.bkpick = (k) => {
+    let st = hhBakeSt();
+    ((st.k = k), (st.n = 1), Pe.ui(), hhBakeRe());
+  };
+  Ye.bkn = (d) => {
+    let st = hhBakeSt();
+    ((st.n = Math.max(1, Math.min(hhBakeNum(st), (st.n || 1) + +d))), Pe.ui(), hhBakeRe());
+  };
+  Ye.bkfl = (k) => {
+    let st = hhBakeSt();
+    st.fl.includes(k) ? (st.fl = st.fl.filter((f) => f !== k)) : st.fl.length < 2 && st.fl.push(k);
+    (Pe.ui(), hhBakeRe());
+  };
+  Ye.bkbf = (k) => {
+    let st = hhBakeSt();
+    ((st.bf = st.bf === k ? null : k), Pe.ui(), hhBakeRe());
+  };
+  Ye.bkhx = (k) => {
+    let st = hhBakeSt();
+    ((st.hx = st.hx === k ? null : k), Pe.ui(), hhBakeRe());
+  };
+  Ye.bkgo = () => {
+    let S = I.S,
+      st = hhBakeSt(),
+      B = HH_BREAD[st.k],
+      N = Math.min(st.n || 1, hhBakeNum(st));
+    if (!B || N < 1) return;
+    S.inv.wheat -= B.w * N;
+    for (let [h, n] of Object.entries(B.x)) S.inv[h] -= n * N;
+    st.fl.forEach((f) => (S.inv[f] -= N));
+    let y = N * (zt("oven") ? 2 : 1),
+      msg;
+    st.bf && ((S.inv[st.bf] -= N), (S.bbuf = S.bbuf || {}), (S.bbuf[st.bf === "thorn" ? "trust" : "fear"] = (S.bbuf[st.bf === "thorn" ? "trust" : "fear"] || 0) + y));
+    if (st.hx) {
+      let p = st.hx;
+      hhQTake("pot", p, N);
+      S.pot[p] -= N;
+      S.spk = S.spk || {};
+      S.spk[p] = (S.spk[p] || 0) + y;
+      msg = `${y} ${y > 1 ? "loaves" : "loaf"}, each with a little ${Re[p].n} folded in. They smell perfectly ordinary.`;
+    } else {
+      S.pot[st.k] = (S.pot[st.k] || 0) + y;
+      let q = Math.min(3, st.fl.length);
+      for (let i = 0; i < y && q; i++) hhQAdd("pot", st.k, q);
+      msg = `${y} ${v9Pl(B.n, y)}${q ? ", " + HH_QN[q].toLowerCase() : ""}, hot from the hearth.`;
+    }
+    ((S.stats.baked = (S.stats.baked || 0) + y), hhXP(2 + N), hhEv("bake"), Pe.brew(), at({ p: [-3.6, 1.2, 0.2], c: [B.c, "#fff1d8"], n: 10 + N * 4, sp: 1, up: 2, s: 0.2, life: 0.8 }), z.toast(msg, 3200));
+    ((st.n = 1), (st.hx = st.hx && S.pot[st.hx] > 0 ? st.hx : null), hhBakeRe());
+  };
+  (function v9Style() {
+    let s = document.createElement("style");
+    s.id = "hh-v9";
+    s.textContent = `
+.bkshelf{padding-bottom:6px}
+.bkc{flex:none;scroll-snap-align:start;min-width:104px;max-width:132px;padding:7px 9px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);text-align:left;display:grid;gap:1px;font-size:13px;position:relative}
+.bkc .bkdot{position:absolute;right:8px;top:8px;width:10px;height:10px;border-radius:50%}
+.bkc small{color:var(--dim);font-size:11px}
+.bkc.lack{opacity:.55}.bkc.on{border-color:#ffb066;box-shadow:0 0 0 2px rgba(255,160,70,.35);opacity:1}
+.oven{margin:6px 0 0;border-radius:22px 22px 8px 8px;background:linear-gradient(#2b2320,#1b1512);border:2px solid #4a3a2e;padding:8px 8px 0;position:relative}
+.ovarch{position:relative;border-radius:90px 90px 6px 6px;background:radial-gradient(ellipse at 50% 100%,#3a1a0a 0,#120a07 75%);border:3px solid #5a463a;box-shadow:inset 0 0 28px #000;padding:14px 8px 10px;text-align:center;overflow:hidden}
+.oven.hot .ovarch{background:radial-gradient(ellipse at 50% 100%,#7a3512 0,#241008 70%)}
+.ovfire{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;justify-content:center;gap:6px;opacity:.4;pointer-events:none}
+.oven.hot .ovfire{opacity:.95}
+.ovfire i{width:18px;height:38px;border-radius:50% 50% 30% 30%;background:linear-gradient(#ffd37a,#ff7a2d 60%,transparent);animation:ovfl .7s infinite alternate ease-in-out;transform-origin:50% 100%}
+.ovfire i:nth-child(2){animation-delay:.15s;height:46px}.ovfire i:nth-child(3){animation-delay:.3s}.ovfire i:nth-child(4){animation-delay:.45s;height:30px}
+@keyframes ovfl{from{transform:scaleY(.8) skewX(-4deg)}to{transform:scaleY(1.15) skewX(4deg)}}
+.ovtitle{font:18px 'IM Fell English',serif;color:#ffe9c0;margin-bottom:8px;position:relative}
+.ovslots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:relative;padding-bottom:30px;min-height:90px}
+.oslot{width:64px;height:68px;border-radius:14px;border:2px solid #6a5444;background:rgba(0,0,0,.45);display:grid;place-items:center;position:relative;color:#f3e6c8}
+.oslot img{width:34px;height:34px;margin-top:4px}.oslot .oic{display:grid;place-items:center;margin-top:4px}.oslot .oic svg{width:30px;height:30px}
+.oslot small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:10px;color:#d8c8a8;white-space:nowrap;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.oslot b{position:absolute;right:-5px;top:-6px;font:800 11px/16px 'Alegreya Sans',sans-serif;padding:0 5px;border-radius:9px;background:#1b0e06;border:1px solid #b88a50}
+.oslot.full{border-color:#ffb066;background:rgba(255,150,60,.12)}.oslot.lack{border-color:#7a3030;border-style:dashed}.oslot.lack img,.oslot.lack .oic{opacity:.45}.oslot.add{border-color:#9fd89a}.oslot.hexs{border-color:#bfaaf7}
+.ovbase{margin:0 -8px;padding:10px 12px 12px;background:linear-gradient(#3a2d26,#241b16);border-top:3px solid #5a463a;border-radius:0 0 8px 8px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.ovnum{display:flex;align-items:center;gap:6px}.ovnum button{width:34px;height:34px;border-radius:50%;background:#1b0e06;border:1px solid #b88a50;color:#ffe9c0;font-size:20px;line-height:1}.ovnum button:disabled{opacity:.35}.ovnum b{min-width:34px;text-align:center;font-size:18px;color:#ffe9c0}
+.ovres{font-size:13px;color:#e9dcc0;margin:0}.ovbase .go{grid-column:1/-1}
+.bxl{display:grid;gap:6px;margin:4px 0 8px}
+.bxr{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;padding:7px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.bxr img{width:34px;height:34px}.bxr b{font-weight:600;font-size:14px}.bxr em{font-style:normal;font-size:11px;color:#ffb066;margin-left:4px;text-transform:uppercase;letter-spacing:.04em}.bxr.hx em{color:#bfaaf7}
+.bxr small{display:block;font-size:12px;color:var(--dim);line-height:1.25}.bxr i{font-style:normal;font-weight:800;color:var(--dim)}
+.bxr.on{border-color:#ffb066;background:rgba(255,160,70,.12)}.bxr.hx.on{border-color:#bfaaf7;background:rgba(191,170,247,.12)}
+.stk{display:flex;align-items:center;gap:6px;justify-content:center;margin:4px 0}.stk button{width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:18px}.stk button:disabled{opacity:.35}.stk b{min-width:34px;text-align:center}
+`;
+    document.head.appendChild(s);
+  })();
+  window.__HH && window.__HH.v8 && (window.__HH.v8.hearth = () => hhHearth());
+
+  // =====================================================================
+  //  v9 · MONSTERS UNDERGROUND, AND THE DARK: you only see what your
+  //  light reaches along open passages, and what you have already walked.
+  // =====================================================================
+  var v9Ci = (M, base, x, z) => [Math.round((x - base.x) / M.P + (M.W - 1) / 2), Math.round((z - base.z) / M.P + (M.H - 1) / 2)];
+  var v9Key = (c) => c[0] + "," + c[1];
+  var V9_MON = {
+    cave: { n: "Gloomcrawler", hp: 2, spd: 2.5, c: "#3a3040", eye: "#ff6a4a" },
+    tower: { n: "Brick wraith", hp: 3, spd: 2.1, c: "#7a7a9a", eye: "#9cf0ff" },
+  };
+  function v9MonModel(kind, big) {
+    let g = new ie.Group(),
+      T = V9_MON[kind],
+      body = new ie.Group();
+    if (kind === "cave") {
+      body.add(D(b.sph(0.5, 8, 6), K(T.c), 0, 0.34, 0, 0, 0, 0, 1, 0.55, 1.2));
+      body.add(D(b.sph(0.09, 6, 4), ke(T.eye, 2.4), -0.17, 0.42, 0.5), D(b.sph(0.09, 6, 4), ke(T.eye, 2.4), 0.17, 0.42, 0.5));
+      for (let i = 0; i < 6; i++) {
+        let sd = i < 3 ? -1 : 1,
+          z0 = ((i % 3) - 1) * 0.3;
+        body.add(D(b.cyl(0.035, 0.03, 0.6, 4), K("#251c2c"), sd * 0.5, 0.22, z0, 0, 0, sd * 1.0));
+      }
+    } else {
+      body.add(D(b.cone(0.42, 1.25, 7), ke(T.c, 0.5, { transparent: !0, opacity: 0.85 }), 0, 0.7, 0));
+      body.add(D(b.sph(0.22, 8, 6), K("#cfd2e8"), 0, 1.4, 0));
+      body.add(D(b.sph(0.06, 6, 4), ke(T.eye, 3), -0.09, 1.43, 0.18), D(b.sph(0.06, 6, 4), ke(T.eye, 3), 0.09, 1.43, 0.18));
+      body.position.y = 0.15;
+    }
+    g.add(body);
+    g.userData.body = body;
+    big && g.scale.setScalar(1.6);
+    let gl = yn(T.eye, 1.4, 0.35);
+    gl.position.y = kind === "cave" ? 0.5 : 1.2;
+    g.add(gl);
+    return g;
+  }
+  function v9DunExtras() {
+    let D2 = v8Dun,
+      M = D2.M,
+      P = M.P,
+      base = D2.base,
+      rec = D2.rec,
+      g = D2.g,
+      cave = rec.kind === "cave",
+      R = v8R(rec.seed ^ 0x51f15e);
+    rec.seen = rec.seen || {};
+    // the dark: one black ceiling with soft round holes, one per room, that fade in and out
+    let cells = new Map(),
+      B = 2,
+      span = Math.max(M.W, M.H) * P + B * 2 * P,
+      PX = 6,
+      cv = document.createElement("canvas");
+    cv.width = cv.height = Math.ceil(span * PX);
+    let cx2 = cv.getContext("2d"),
+      tex = new ie.CanvasTexture(cv),
+      mat = new ie.MeshBasicMaterial({ map: tex, transparent: !0, depthWrite: !1 }),
+      m = new ie.Mesh(new ie.PlaneGeometry(span, span).rotateX(-Math.PI / 2), mat);
+    (m.position.set(base.x, 1.78, base.z), (m.renderOrder = 40), g.add(m), D2.disp.push(m.geometry, mat, tex));
+    D2.fogDraw = { cv, cx2, tex, span, PX, dirty: !0 };
+    for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) M.inside(x, y) && cells.set(x + "," + y, { op: 0, t: 0, x, y, src: null, st: 0 });
+    D2.fog = cells;
+    D2.fogT = 0;
+    D2.pd = new Map();
+    D2.vis = new Set();
+    // monsters
+    let T = V9_MON[rec.kind],
+      used = new Set(D2.items.map((i) => v9Key(i.cell))),
+      sk = M.sx + "," + M.sy,
+      pool = M.cells.filter((c) => M.d(c) > 3 && !used.has(v9Key(c)));
+    for (let i = pool.length - 1; i > 0; i--) {
+      let j = Math.floor(R() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    let nm = Math.min(pool.length, 2 + rec.tier + (cave ? 1 : 0)),
+      mons = [];
+    for (let i = 0; i < nm + 1 && i < pool.length; i++) {
+      let big = i === nm,
+        c = big ? M.cells.filter((q) => !used.has(v9Key(q)) && M.d(q) > 5).sort((a, q) => M.d(q) - M.d(a))[1] || pool[i] : pool[i],
+        p = v8Cp(M, base.x, base.z, c[0], c[1]),
+        o = v9MonModel(rec.kind, big),
+        hp = (T.hp + rec.tier - 1) * (big ? 3 : 1);
+      o.position.set(p.x, 0, p.z);
+      g.add(o);
+      mons.push({ o, x: p.x, z: p.z, cell: c.slice(), to: c.slice(), hp, hp0: hp, big, ph: R() * 6, atk: 0, hit: 0, spd: T.spd * (big ? 0.85 : 1), wait: R() * 2, lb: null, alive: !0 });
+    }
+    D2.mons = mons;
+    v9DunFog(0, !0);
+  }
+  var v8DunBuild0 = v8DunBuild;
+  v8DunBuild = function (rec) {
+    let r = v8DunBuild0(rec);
+    try {
+      v9DunExtras();
+    } catch (e) {
+      hhErr(e);
+    }
+    return r;
+  };
+  // path distances from the witch, and which rooms are lit
+  function v9DunFog(dt, snap) {
+    let D2 = v8Dun,
+      M = D2.M;
+    if (!D2.fog) return;
+    D2.fogT -= dt;
+    if (D2.fogT <= 0 || snap) {
+      D2.fogT = 0.12;
+      let pc = v9Ci(M, D2.base, E.x, E.z);
+      pc[0] = Dt(pc[0], 0, M.W - 1);
+      pc[1] = Dt(pc[1], 0, M.H - 1);
+      M.inside(pc[0], pc[1]) || (pc = M.cells.slice().sort((a, q) => Math.hypot(a[0] - pc[0], a[1] - pc[1]) - Math.hypot(q[0] - pc[0], q[1] - pc[1]))[0]);
+      let lamp = v8Relic("lamp"),
+        depth = lamp ? 3 : 2,
+        reach = (lamp ? 3.2 : 2.5) * M.P,
+        pd = new Map([[v9Key(pc), 0]]),
+        q = [pc],
+        vis = new Set([v9Key(pc)]);
+      for (let i = 0; i < q.length; i++) {
+        let c = q[i],
+          d = pd.get(v9Key(c));
+        for (let n of M.nb(c[0], c[1])) {
+          let k = v9Key(n);
+          if (pd.has(k)) continue;
+          pd.set(k, d + 1);
+          q.push(n);
+          let p = v8Cp(M, D2.base.x, D2.base.z, n[0], n[1]);
+          d + 1 <= depth && Math.hypot(p.x - E.x, p.z - E.z) < reach && vis.add(k);
+        }
+      }
+      D2.pd = pd;
+      D2.pc = pc;
+      D2.vis = vis;
+      vis.forEach((k) => (D2.rec.seen[k] = 1));
+      for (let [k, c] of D2.fog) {
+        let st = vis.has(k) ? 2 : D2.rec.seen[k] ? 1 : 0;
+        c.st = st;
+        c.t = st === 2 ? 1 : st === 1 ? 0.4 : 0;
+      }
+      // things in the rooms
+      let st = (cell) => (D2.fog.get(v9Key(cell)) || { st: 0 }).st,
+        lamp2 = lamp;
+      for (let it of D2.items) {
+        if (it.done) continue;
+        let s = st(it.cell);
+        it.o.visible = s > 0 || (lamp2 && (it.k === "chest" || it.k === "vault"));
+      }
+      for (let h of D2.haz) h.o.visible = st(v9Ci(M, D2.base, h.x, h.z)) > 0;
+      for (let f of D2.fires) f.o.visible = st(v9Ci(M, D2.base, f.x, f.z)) > 0;
+      D2.gate && D2.gate.lb && (D2.gate.lb.on = st(v9Ci(M, D2.base, D2.gate.o.position.x, D2.gate.o.position.z)) > 0);
+    }
+    let k = snap ? 1 : 1 - Math.exp(-dt * 5),
+      F = D2.fogDraw,
+      moving = F.dirty;
+    for (let [, c] of D2.fog) {
+      let d = ((c.t == null ? 0 : c.t) - c.op) * k;
+      Math.abs(d) > 0.002 && ((c.op += d), (moving = !0));
+    }
+    if (!moving) return;
+    F.dirty = !1;
+    let { cx2, cv, PX, span } = F;
+    cx2.globalCompositeOperation = "source-over";
+    cx2.fillStyle = "rgb(3,2,8)";
+    cx2.fillRect(0, 0, cv.width, cv.height);
+    cx2.globalCompositeOperation = "destination-out";
+    for (let [, c] of D2.fog) {
+      if (c.op < 0.01) continue;
+      let p = v8Cp(M, D2.base.x, D2.base.z, c.x, c.y),
+        px = (p.x - D2.base.x + span / 2) * PX,
+        py = (p.z - D2.base.z + span / 2) * PX,
+        r = M.P * 0.78 * PX,
+        gr = cx2.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, `rgba(0,0,0,${c.op})`);
+      gr.addColorStop(0.55, `rgba(0,0,0,${c.op * 0.85})`);
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      cx2.fillStyle = gr;
+      cx2.fillRect(px - r, py - r, r * 2, r * 2);
+    }
+    F.tex.needsUpdate = !0;
+  }
+  function v9MonKill(m) {
+    let D2 = v8Dun,
+      rec = D2.rec,
+      cave = rec.kind === "cave",
+      mul = 1 + (rec.tier - 1) * 0.35,
+      R = Math.random;
+    m.alive = !1;
+    m.o.parent && m.o.parent.remove(m.o);
+    v8Burst(m.x, m.z, [V9_MON[rec.kind].eye, "#ffffff"]);
+    Pe.shatter && Pe.shatter();
+    let gold = Math.round((m.big ? ol(24, 40) : ol(4, 10)) * mul);
+    v8Gold(gold);
+    tn(Me(m.x, 2, m.z), `+${gold}g`, "#f3d07a", !0);
+    let rare = cave ? ["deepmoss", "glowsilk", "geode"] : ["vaultdust", "ironrose"];
+    if (R() < (m.big ? 1 : 0.28)) {
+      let k = rare[Math.floor(R() * rare.length)];
+      v8Give(k, m.big ? 2 : 1);
+      setTimeout(() => tn(Me(m.x, 2.8, m.z), `+${m.big ? 2 : 1} ${et[k].n}`, et[k].c, !0), 300);
+    }
+    hhXP(m.big ? 6 : 2);
+    m.big && z_.toast(`The ${V9_MON[rec.kind].n.toLowerCase()} warden is down.`, 2600);
+  }
+  function v9DunTick(dt) {
+    let D2 = v8Dun;
+    if (!D2.on || D2.busy || !D2.fog) return;
+    v9DunFog(dt);
+    let M = D2.M,
+      t = D2.t,
+      pd = D2.pd,
+      pc = D2.pc,
+      S = I.S,
+      best = null,
+      bd = 2.5;
+    for (let m of D2.mons) {
+      if (!m.alive) continue;
+      let c = D2.fog.get(v9Key(m.cell)),
+        seen = !!c && c.st === 2;
+      m.o.visible = seen;
+      let pdist = pd.get(v9Key(m.cell)),
+        dist = Math.hypot(E.x - m.x, E.z - m.z),
+        chase = pdist != null && pdist <= 5 && dist < 13;
+      m.hit = Math.max(0, m.hit - dt);
+      m.atk = Math.max(0, m.atk - dt);
+      let tp = v8Cp(M, D2.base.x, D2.base.z, m.to[0], m.to[1]),
+        tx = tp.x,
+        tz = tp.z,
+        sp = m.spd * (chase ? 1 : 0.45);
+      if (chase && pdist === 0) ((tx = E.x), (tz = E.z));
+      let dx = tx - m.x,
+        dz = tz - m.z,
+        l = Math.hypot(dx, dz);
+      if (m.wait > 0 && !chase) m.wait -= dt;
+      else if (l > 0.15) {
+        let st2 = Math.min(l, sp * dt);
+        ((m.x += (dx / l) * st2), (m.z += (dz / l) * st2), (m.o.rotation.y = Math.atan2(dx, dz)));
+      } else {
+        m.cell = m.to.slice();
+        if (chase && pdist > 0) {
+          let nx = M.nb(m.cell[0], m.cell[1]).sort((a, q) => (pd.get(v9Key(a)) ?? 99) - (pd.get(v9Key(q)) ?? 99))[0];
+          nx && (m.to = nx);
+        } else {
+          let nb = M.nb(m.cell[0], m.cell[1]);
+          m.to = nb[Math.floor(Math.random() * nb.length)] || m.cell;
+          m.wait = 0.6 + Math.random() * 1.8;
+        }
+      }
+      let bob = Math.sin(t * 5 + m.ph);
+      m.o.position.set(m.x, m.big ? 0 : 0, m.z);
+      m.o.userData.body.position.y = (rec_isCave() ? 0 : 0.15) + (rec_isCave() ? 0 : bob * 0.08);
+      m.o.scale.setScalar((m.big ? 1.6 : 1) * (1 + (m.hit > 0 ? 0.25 : 0)));
+      if (dist < 0.95 && m.atk <= 0 && seen) {
+        m.atk = 1.4;
+        v8Hurt(m.big ? 2 : 1, V9_MON[D2.rec.kind].n);
+      }
+      if (seen && dist < bd) ((bd = dist), (best = m));
+    }
+    D2.swing = (D2.swing || 0) - dt;
+    if (best && D2.swing <= 0 && E.inv <= 0.9) {
+      D2.swing = v8Relic("lamp") ? 0.65 : 0.8;
+      best.hp -= 1;
+      best.hit = 0.25;
+      E.cast = 0.3;
+      at({ p: [best.x, 0.9, best.z], c: ["#ffffff", V9_MON[D2.rec.kind].eye], n: 10, sp: 1.6, up: 1.5, s: 0.18, life: 0.4 });
+      tn(Me(best.x, 2, best.z), "−1", "#ffffff");
+      Pe.hit && Pe.hit();
+      best.hp <= 0 && v9MonKill(best);
+    }
+  }
+  var rec_isCave = () => v8Dun.rec && v8Dun.rec.kind === "cave";
+  // wrap the dungeon tick; and if the witch has been dragged home (fainted), tidy up quietly
+  var v8DunTick0 = v8DunTick;
+  v8DunTick = function (dt) {
+    let D2 = v8Dun;
+    if (D2.on && !D2.busy && Math.abs(E.x) < 2000) return v9DunCleanup();
+    v8DunTick0(dt);
+    D2.on && !D2.busy && v9DunTick(dt);
+  };
+  function v9DunCleanup() {
+    let D2 = v8Dun;
+    for (let o of D2.disp) o && o.dispose && o.dispose();
+    (N.scene.remove(D2.g), D2.labels.forEach(vi), D2.chip && (D2.chip.remove(), (D2.chip = null)));
+    HW.walls = D2.saveWalls || HW.walls;
+    Object.assign(D2, { on: !1, rec: null, g: null, items: [], haz: [], fires: [], disp: [], labels: [], walls: [], gate: null, fog: null, mons: [], cool: performance.now() + 2500 });
+    hhSaveNow();
+  }
+  var v9Dbg = window.__HH && window.__HH.v8;
+  v9Dbg && (v9Dbg.fog = () => v8Dun.fog, (v9Dbg.mons = () => v8Dun.mons));
 
   z_ = z;
   O2();
