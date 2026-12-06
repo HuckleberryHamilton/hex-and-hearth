@@ -10738,7 +10738,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (t === My) return;
     My = t;
     let f = Dt((h - 6) / 18, 0, 1);
-    ((Oe("#dayl").innerHTML = `<b>Day ${n.day}<span class="sw" title="${HH_SEAS[hhSeason()].n}${hhWx() !== "clear" ? ", " + HH_WX[hhWx()].n : ""}">${HH_SEAS[hhSeason()].ic}${HH_WX[hhWx()].ic}</span></b><span class="clk"><i class="sun ${h >= 20 || h < 6 ? "moon" : ""}" style="--f:${f.toFixed(3)}"></i>${ck} \xB7 ${e}${n.raidTonight && !n.raidDone && h >= 19 && I.mode !== "raid" ? (hhRaidOn() ? ' \xB7 <em class="fe">torches on the hill</em>' : ` \xB7 <em class="fe">torches at ${hhFmt(n.raidAt || 21).replace(":00", "")}</em>`) : ""}</span>`),
+    ((Oe("#dayl").innerHTML = `<b>Day ${n.day}<span class="sw" title="${HH_SEAS[hhSeason()].n}${hhWx() !== "clear" ? ", " + HH_WX[hhWx()].n : ""}">${HH_SEAS[hhSeason()].ic}${HH_WX[hhWx()].ic}</span></b><span class="clk"><i class="sun ${h >= 20 || h < 6 ? "moon" : ""}" style="--f:${f.toFixed(3)}"></i>${ck} \u00B7 ${e}${n.raidTonight && !n.raidDone && h >= 19 && I.mode !== "raid" ? (hhRaidOn() ? ' \u00B7 <em class="fe">torches on the hill</em>' : ` \u00B7 <em class="fe">torches at ${hhFmt(n.raidAt || 21).replace(":00", "")}</em>`) : ""}</span>`),
       document.body.classList.toggle("night", h >= 19.5 || h < 6));
     let i = Oe("#gold");
     (+i.dataset.v !== n.gold && (i.classList.remove("bump"), i.offsetWidth, i.classList.add("bump")),
@@ -10765,7 +10765,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       m.classList.toggle("lowhp", hf <= 0.25),
       (m.querySelector(".lv").textContent = hhLvl()),
       m.classList.toggle("exh", lv === 3),
-      (m.title = `Health ${n.whp}/${hhWMax()} \xB7 awake ${Math.floor(n.awake || 0)}h`), hhP4Rings(m, n));
+      (m.title = `Health ${n.whp}/${hhWMax()} \u00B7 awake ${Math.floor(n.awake || 0)}h`), hhP4Rings(m, n));
   }
   z.wipe = (n) => {
     let e = Oe("#wipe");
@@ -11003,7 +11003,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
             .map((p) => (p.k ? `<img src="${rn(p.k)}" alt="" title="${et[p.k].n}">` : '<span class="q">?</span>'))
             .join("<i>+</i>"),
           f = h && ou(Re[c].r);
-        o += `<div class="rc ${h ? "" : "unknown"}"><img class="pi" src="${h ? rn(c) : rn("unknown")}" alt=""><b>${h ? Re[c].n : "Unknown"}</b><div class="parts">${d}</div>${h ? `<small>${Bs(Re[c].d)}</small>` : ""}<div class="rcb">${h ? `<span class="have">\xD7${n.pot[c] || 0}</span><button class="mini" data-a="quick" data-v="${c}" ${f ? "" : "disabled"}>Brew</button>` : `<span class="pr">${Mr(c) ? "sells ~" + Re[c].v + "g" : ""}</span>`}</div></div>`;
+        o += `<div class="rc ${h ? "" : "unknown"}"><img class="pi" src="${h ? rn(c) : rn("unknown")}" alt=""><b>${h ? Re[c].n : "Unknown"}</b><div class="parts">${d}</div>${h ? `<small>${Bs(Re[c].d)}</small>` : ""}<div class="rcb">${h ? `<span class="have">\u00D7${n.pot[c] || 0}</span><button class="mini" data-a="quick" data-v="${c}" ${f ? "" : "disabled"}>Brew</button>` : `<span class="pr">${Mr(c) ? "sells ~" + Re[c].v + "g" : ""}</span>`}</div></div>`;
       }
       return seg + o + "</div>";
     }
@@ -11065,7 +11065,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
           Pe.fail());
         return;
       }
-      ((e.innerHTML = `<div class="result ${n.isNew ? "new" : ""}"><img src="${rn(n.k)}" alt=""><div>${n.isNew ? "<em>New recipe!</em>" : ""}<b>${n.n > 1 ? n.n + " \xD7 " : ""}${Re[n.k].n}</b><small>${n.extra && n.extra.length ? "Extra thanks to " + n.extra.join(" and ") + ". " : ""}${Bs(Re[n.k].d)}</small></div></div>`),
+      ((e.innerHTML = `<div class="result ${n.isNew ? "new" : ""}"><img src="${rn(n.k)}" alt=""><div>${n.isNew ? "<em>New recipe!</em>" : ""}<b>${n.n > 1 ? n.n + " \u00D7 " : ""}${Re[n.k].n}</b><small>${n.extra && n.extra.length ? "Extra thanks to " + n.extra.join(" and ") + ". " : ""}${Bs(Re[n.k].d)}</small></div></div>`),
         n.isNew ? (Pe.newRecipe(), I2(e)) : Pe.brew());
     }
   }
@@ -11107,7 +11107,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
                     : r !== "sludge" && R0.cat === "heal"
                       ? `<button class="mini" data-a="quaff" data-v="${r}" ${(n.whp ?? 10) < hhWMax() ? "" : "disabled"}>Drink: +${hhHealAmt(r)} health</button>`
                       : "";
-            return `<div class="pc" title="${r === "sludge" ? "" : Bs(R0.d)}"><img src="${rn(r)}" alt=""><b>${Eu(r)} <span class="have">\xD7${n.pot[r]}</span>${r === "sludge" ? "" : hhQPips("pot", r)}</b><small class="${Mr(r) ? "pr" : ""}">${Mr(r) ? `Sells for ${Ia(r)}g today` : r === "sludge" ? "Murky." : _r[R0.cat].n}</small>${act}</div>`;
+            return `<div class="pc" title="${r === "sludge" ? "" : Bs(R0.d)}"><img src="${rn(r)}" alt=""><b>${Eu(r)} <span class="have">\u00D7${n.pot[r]}</span>${r === "sludge" ? "" : hhQPips("pot", r)}</b><small class="${Mr(r) ? "pr" : ""}">${Mr(r) ? `Sells for ${Ia(r)}g today` : r === "sludge" ? "Murky." : _r[R0.cat].n}</small>${act}</div>`;
           })
           .join("")}</div>`
       );
@@ -11118,7 +11118,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         xn
           .filter((i) => I.M.seen[i])
           .sort((a, c) => (n.inv[c] || 0) - (n.inv[a] || 0))
-          .map((i) => `<div class="it ${n.inv[i] ? "" : "zero"}"><img src="${rn(i)}" alt=""><span>${et[i].n}</span><b>${n.inv[i] || 0}</b>${n.inv[i] ? `<em class="qps">${hhQPips("inv", i)}</em>` : ""}<small>${et[i].src || (Fn.find((s) => s.id === et[i].b) || { n: "" }).n.replace("The ", "")}${et[i].night ? " \xB7 night" : et[i].r >= 2 && !et[i].src ? " \xB7 rare" : ""}</small></div>`)
+          .map((i) => `<div class="it ${n.inv[i] ? "" : "zero"}"><img src="${rn(i)}" alt=""><span>${et[i].n}</span><b>${n.inv[i] || 0}</b>${n.inv[i] ? `<em class="qps">${hhQPips("inv", i)}</em>` : ""}<small>${et[i].src || (Fn.find((s) => s.id === et[i].b) || { n: "" }).n.replace("The ", "")}${et[i].night ? " \u00B7 night" : et[i].r >= 2 && !et[i].src ? " \u00B7 rare" : ""}</small></div>`)
           .join("") || '<p class="hint">Nothing yet. The wilds are past the trees.</p>'
       }</div>`
     );
@@ -11206,7 +11206,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       t += "</div>";
     } else {
       let i = n.stats;
-      ((t += `<div class="runcard"><p><b>${Pa[n.load].n}</b> with ${ri[n.fam].n}${n.moon ? ` \xB7 Hunter's Moon ${n.moon}` : ""}</p><p class="hint">${ri[n.fam].d}</p></div>`),
+      ((t += `<div class="runcard"><p><b>${Pa[n.load].n}</b> with ${ri[n.fam].n}${n.moon ? ` \u00B7 Hunter's Moon ${n.moon}` : ""}</p><p class="hint">${ri[n.fam].d}</p></div>`),
         (t += `<div class="statg">${[
           ["Gathered", i.gathered],
           ["Brewed", i.brewed],
@@ -11241,7 +11241,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
               return seen ? `<li><b>${A} \u2192 ${n.visited[B.id] ? B.n : "?"}</b> ${q.open ? (q.kind ? "cleared" : "open") : HH_BLOCKS[q.kind].n.toLowerCase()}</li>` : "";
             })
             .join("")}</ul>`),
-        (t += `<h3>Numbers</h3><p class="hint">Haul ${Pi()} \xB7 Cottage ${Jn()} \xB7 ${nu()} toad hexes a night \xB7 time in the wilds runs at ${Math.round((62 / La()) * 100)}%</p>`));
+        (t += `<h3>Numbers</h3><p class="hint">Haul ${Pi()} \u00B7 Cottage ${Jn()} \u00B7 ${nu()} toad hexes a night \u00B7 time in the wilds runs at ${Math.round((62 / La()) * 100)}%</p>`));
     }
     return t;
   }
@@ -11298,7 +11298,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   Ye.quick = (n) => {
     let e = hhHp(Re[n].r);
     if (!e) return;
-    (I.go.afterBrew(e), os(), Ay(e), e.isNew ? Pe.newRecipe() : Pe.brew(), z.toast(`Brewed ${e.n > 1 ? e.n + " \xD7 " : ""}${e.q ? HH_QN[e.q] + " " : ""}${Re[e.k].n}.${e.extra && e.extra.length ? " Extra thanks to " + e.extra.join(" and ") + "." : ""}`));
+    (I.go.afterBrew(e), os(), Ay(e), e.isNew ? Pe.newRecipe() : Pe.brew(), z.toast(`Brewed ${e.n > 1 ? e.n + " \u00D7 " : ""}${e.q ? HH_QN[e.q] + " " : ""}${Re[e.k].n}.${e.extra && e.extra.length ? " Extra thanks to " + e.extra.join(" and ") + "." : ""}`));
   };
   Ye.repair = (k) => {
     let n = I.S;
@@ -11335,7 +11335,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     I.mode !== "title" &&
       ((I.pause = !0),
       ci(
-        `<h2>Paused</h2><div class="choices"><button class="choice" data-a="resume"><span>Back to the game</span></button><button class="choice" data-a="help"><span>How to play</span></button><button class="choice" data-a="snd"><span>Sound: ${De.muted ? "off" : "on"}</span></button><button class="choice" data-a="mus"><span>Music: ${De.musOn ? "on" : "off"}</span></button>${hhFsOk() ? `<button class="choice" data-a="fs"><span>Fullscreen: ${hhFsEl() ? "on" : "off"}</span><small>Hides the browser bars. Remembered for next time.</small></button>` : '<p class="hint">For true fullscreen on iPhone: Share, then Add to Home Screen, and play from the icon.</p>'}<button class="choice" data-a="frame"><span>Disposition frame: ${HH_FR.on ? "on" : "off"}</span><small>Vines, mist, fae dust and runes round the edge of the screen, grown from how you live.</small></button><button class="choice" data-a="qual"><span>Graphics: ${N.q === "high" ? "High" : N.q === "med" ? "Medium" : "Low"}</span><small>Lower this if your phone runs warm. Reloads the page; your run is saved each morning.</small></button><button class="choice warn" data-a="abandon"><span>Abandon this run</span><small>You keep the moonshards it has earned so far.</small></button></div><p class="dim small" style="text-align:center;opacity:.6">Build ${HH_BUILD}</p>${I.lastErr ? `<div class="errbox"><b>Something went wrong${I.lastErr.n > 1 ? ` (${I.lastErr.n} times)` : ""}</b><code>${Bs(I.lastErr.m)}</code><small>${Bs(I.lastErr.s)} \xB7 day ${I.lastErr.day} ${I.lastErr.clock} \xB7 ${I.lastErr.mode}</small><p class="hint">Screenshot this for whoever is fixing the game. Play carries on.</p></div>` : ""}`,
+        `<h2>Paused</h2><div class="choices"><button class="choice" data-a="resume"><span>Back to the game</span></button><button class="choice" data-a="help"><span>How to play</span></button><button class="choice" data-a="snd"><span>Sound: ${De.muted ? "off" : "on"}</span></button><button class="choice" data-a="mus"><span>Music: ${De.musOn ? "on" : "off"}</span></button>${hhFsOk() ? `<button class="choice" data-a="fs"><span>Fullscreen: ${hhFsEl() ? "on" : "off"}</span><small>Hides the browser bars. Remembered for next time.</small></button>` : '<p class="hint">For true fullscreen on iPhone: Share, then Add to Home Screen, and play from the icon.</p>'}<button class="choice" data-a="frame"><span>Disposition frame: ${HH_FR.on ? "on" : "off"}</span><small>Vines, mist, fae dust and runes round the edge of the screen, grown from how you live.</small></button><button class="choice" data-a="qual"><span>Graphics: ${N.q === "high" ? "High" : N.q === "med" ? "Medium" : "Low"}</span><small>Lower this if your phone runs warm. Reloads the page; your run is saved each morning.</small></button><button class="choice warn" data-a="abandon"><span>Abandon this run</span><small>You keep the moonshards it has earned so far.</small></button></div><p class="dim small" style="text-align:center;opacity:.6">Build ${HH_BUILD}</p>${I.lastErr ? `<div class="errbox"><b>Something went wrong${I.lastErr.n > 1 ? ` (${I.lastErr.n} times)` : ""}</b><code>${Bs(I.lastErr.m)}</code><small>${Bs(I.lastErr.s)} \u00B7 day ${I.lastErr.day} ${I.lastErr.clock} \u00B7 ${I.lastErr.mode}</small><p class="hint">Screenshot this for whoever is fixing the game. Play carries on.</p></div>` : ""}`,
         () => Ye.resume(),
       ));
   };
@@ -11386,7 +11386,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         ].forEach(([t, i, s]) => {
           n[t] && e.push(`<span class="${n[t] > 0 ? s : "dn"}">${i} ${n[t] > 0 ? "\u25B2" : "\u25BC"}</span>`);
         }),
-        e.join(" \xB7 ")
+        e.join(" \u00B7 ")
       );
     },
     F2 = () => (zt("oven") ? 1.25 : 1) * (ai("cozy") ? 1.5 : 1) * (nn("gilded") ? 1.5 : 1) * (hhHome() >= 9 ? 1.2 : 1) * (hhSeason() === "summer" ? 1.15 : 1);
@@ -11397,7 +11397,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       let s = Ix(n);
       t.push(
         s
-          ? `Gives ${n.n > 1 ? n.n + " \xD7 " : ""}${Re[s].n} (have ${e.pot[s]})`
+          ? `Gives ${n.n > 1 ? n.n + " \u00D7 " : ""}${Re[s].n} (have ${e.pot[s]})`
           : `Needs ${n.n > 1 ? n.n + " potions" : "a potion"} for ${{ heal: "healing", cure: "curing blight", love: "love", fire: "fire", poison: "poisoning", sleep: "sleep", lure: "false lights", coin: "the purse", luck: "luck" }[n.want]}`,
       );
     }
@@ -11418,7 +11418,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       n.cost && t.push(`Costs ${n.cost} gold`),
       n.trust && t.push(`Needs Trust ${n.trust}`));
     let i = k2(n.fx);
-    return (i && t.push(i), t.join(" \xB7 "));
+    return (i && t.push(i), t.join(" \u00B7 "));
   }
   z.visitor = (n, e, k) => {
     n = hhBreadCh(n);
@@ -11450,7 +11450,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       t = Ut.filter((s) => Re[s].cat === "ward" && e.pot[s] > 0),
       i = I.go.wardAtSlot(n);
     ci(
-      `<p class="kick">Ward ring</p><h2>${i ? "Change this ward" : "Set a ward here"}</h2>${t.length ? `<div class="choices">${t.map((s) => `<button class="choice row2" data-a="ward" data-v="${n}:${s}"><img src="${rn(s)}" alt=""><span>${Re[s].n} <b>\xD7 ${e.pot[s]}</b><small>${Bs(Re[s].d)}</small></span></button>`).join("")}</div>` : '<p class="dim">No ward potions on your shelf. Brew Root Wards, Sleeping Powder, Firecap Brew and the like by day.</p>'}<div class="row">${i ? `<button class="ghost" data-a="ward" data-v="${n}:">Take it back</button>` : ""}<button class="ghost" data-a="wardx">Close</button></div>`,
+      `<p class="kick">Ward ring</p><h2>${i ? "Change this ward" : "Set a ward here"}</h2>${t.length ? `<div class="choices">${t.map((s) => `<button class="choice row2" data-a="ward" data-v="${n}:${s}"><img src="${rn(s)}" alt=""><span>${Re[s].n} <b>\u00D7 ${e.pot[s]}</b><small>${Bs(Re[s].d)}</small></span></button>`).join("")}</div>` : '<p class="dim">No ward potions on your shelf. Brew Root Wards, Sleeping Powder, Firecap Brew and the like by day.</p>'}<div class="row">${i ? `<button class="ghost" data-a="ward" data-v="${n}:">Take it back</button>` : ""}<button class="ghost" data-a="wardx">Close</button></div>`,
       () => Ye.wardx(),
       "low",
     );
@@ -11467,7 +11467,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let n = I.M,
       e = I.go.hasSave();
     ci(
-      `<div class="title"><p class="kick">A roguelite of herbs, hexes and torches</p><h1>Hex <span>&amp;</span> Hearth</h1><p class="tag">Cozy by day. Uneasy by night.</p><div class="choices">${e ? `<button class="go" data-a="cont">Continue: day ${e.day}${e.resume || (e.raidTonight && !e.raidDone) ? `, ${hhFmt(e.clock)}` : ""}</button>` : ""}<button class="${e ? "choice" : "go"}" data-a="newrun"><span>${e ? "Begin a new run" : "Begin"}</span></button><button class="choice" data-a="wheel"><span>The Witch's Wheel</span><small>${n.shards} moonshards to spend on lasting unlocks</small></button>${hhEvTitle()}<button class="choice" data-a="caltasks"><span>Daily, weekly and monthly tasks</span><small>${["d", "w", "m"].reduce((a, p) => a + hhCal(p).ids.filter((id) => !hhCal(p).done[id]).length, 0)} open \xB7 they pay moonshards</small></button><button class="choice" data-a="help"><span>How to play</span></button></div><p class="dim small">${n.runs ? `Runs ${n.runs} \xB7 Best night ${n.bestDay} \xB7 Recipes ${Ut.filter(Da).length}/${Ut.length}` : "Sound helps. Headphones help more."}</p>${hhInstallTip()}</div>`,
+      `<div class="title"><p class="kick">A roguelite of herbs, hexes and torches</p><h1>Hex <span>&amp;</span> Hearth</h1><p class="tag">Cozy by day. Uneasy by night.</p><div class="choices">${e ? `<button class="go" data-a="cont">Continue: day ${e.day}${e.resume || (e.raidTonight && !e.raidDone) ? `, ${hhFmt(e.clock)}` : ""}</button>` : ""}<button class="${e ? "choice" : "go"}" data-a="newrun"><span>${e ? "Begin a new run" : "Begin"}</span></button><button class="choice" data-a="wheel"><span>The Witch's Wheel</span><small>${n.shards} moonshards to spend on lasting unlocks</small></button>${hhEvTitle()}<button class="choice" data-a="caltasks"><span>Daily, weekly and monthly tasks</span><small>${["d", "w", "m"].reduce((a, p) => a + hhCal(p).ids.filter((id) => !hhCal(p).done[id]).length, 0)} open \u00B7 they pay moonshards</small></button><button class="choice" data-a="help"><span>How to play</span></button></div><p class="dim small">${n.runs ? `Runs ${n.runs} \u00B7 Best night ${n.bestDay} \u00B7 Recipes ${Ut.filter(Da).length}/${Ut.length}` : "Sound helps. Headphones help more."}</p>${hhInstallTip()}</div>`,
       null,
       "title",
     );
@@ -11549,7 +11549,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let e = I.S,
       t = I.M;
     ci(
-      `<p class="kick">${n.win ? "The tenth dawn" : n.burned ? "The end" : "You walk away"}</p><h1 class="endt">${n.t}</h1><p>${n.d}</p><p class="dim">Your cottage ended up looking like ${Ax()}. Day ${e.day} \xB7 Gold ${e.gold} \xB7 Fear ${e.fear} \xB7 Trust ${e.trust} \xB7 Need ${e.need}</p><div class="shardbox"><h3>Moonshards earned</h3><ul>${n.shards.parts.map(([i, s]) => `<li><span>${i}</span><b>+${s}</b></li>`).join("")}</ul><p class="tot">+${n.shards.tot} <small>now ${t.shards}</small></p></div>${n.unlockMoon ? `<p class="up">The Hunter's Moon rises: harder runs are open from the new-run screen.</p>` : ""}<div class="row"><button class="ghost" data-a="totitle">Title</button><button class="choice" data-a="wheel"><span>Witch's Wheel</span></button><button class="go" data-a="newrun">Again</button></div>`,
+      `<p class="kick">${n.win ? "The tenth dawn" : n.burned ? "The end" : "You walk away"}</p><h1 class="endt">${n.t}</h1><p>${n.d}</p><p class="dim">Your cottage ended up looking like ${Ax()}. Day ${e.day} \u00B7 Gold ${e.gold} \u00B7 Fear ${e.fear} \u00B7 Trust ${e.trust} \u00B7 Need ${e.need}</p><div class="shardbox"><h3>Moonshards earned</h3><ul>${n.shards.parts.map(([i, s]) => `<li><span>${i}</span><b>+${s}</b></li>`).join("")}</ul><p class="tot">+${n.shards.tot} <small>now ${t.shards}</small></p></div>${n.unlockMoon ? `<p class="up">The Hunter's Moon rises: harder runs are open from the new-run screen.</p>` : ""}<div class="row"><button class="ghost" data-a="totitle">Title</button><button class="choice" data-a="wheel"><span>Witch's Wheel</span></button><button class="go" data-a="newrun">Again</button></div>`,
       null,
       "wide end",
     );
@@ -11900,7 +11900,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     t && t.id === "ring" && !I.S.world.rings[t.C.sk] && ((I.S.world.rings[t.C.sk] = 1), z.toast("The stones wake as you step among them. You can travel here from any Wayring now.", 3600), Pe.bless());
     vt.act &&
       ((vt.act = !1),
-      t && (Ly(t) || ["bed", "way", "bench", "pad", "stall", "sleep", "visitor", "enc", "block", "ring", "furnish", "craft", "board", "skein", "ward", "wardrobe", "bake", "jars"].includes(t.id)) && Iy(t, !0));
+      t && (Ly(t) || ["bed", "way", "bench", "pad", "stall", "sleep", "visitor", "enc", "block", "ring", "furnish", "craft", "board", "skein", "ward", "wardrobe", "bake", "jars", "defpkg", "defput", "defit"].includes(t.id)) && Iy(t, !0));
     let i = E.spd < 0.9;
     if (t && (t.kind === "hold" || t.kind === "rep") && i && Ly(t) && !G.done && !I.pause) {
       G.hold += n;
@@ -12135,7 +12135,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         z.panel(
           far
             ? `<div class="rp"><b>Get home!</b><span>${Math.ceil(Math.max(0, W.prepT))}s before they reach the yard</span></div>`
-            : `<div class="rp"><b>Set your wards</b><span>${Math.ceil(Math.max(0, W.prepT))}s \xB7 ${s} ward potion${s === 1 ? "" : "s"} left</span></div><button class="bar" data-a="bar">Bar the door</button>`,
+            : `<div class="rp"><b>Set your wards</b><span>${Math.ceil(Math.max(0, W.prepT))}s \u00B7 ${s} ward potion${s === 1 ? "" : "s"} left</span></div><button class="bar" data-a="bar">Bar the door</button>`,
         );
         z.objective(far ? Me(0, 1.5, 4) : null, "Home");
       } else if (W.phase === "raid") {
@@ -12146,7 +12146,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
           z.cd(Dt(1 - E.dashCd / 1.6, 0, 1), "#sec"));
         let t = W.q.length + W.rs.filter((i) => !i.gone && i.st !== "flee").length;
         (z.panel(
-          `<div class="rp"><b>${W.boss2 || W.varn ? "Varn's night " + I.S.day : "Night " + I.S.day}</b><span>${t} still coming \xB7 ${W.hex} hex${W.hex === 1 ? "" : "es"}</span></div>`,
+          `<div class="rp"><b>${W.boss2 || W.varn ? "Varn's night " + I.S.day : "Night " + I.S.day}</b><span>${t} still coming \u00B7 ${W.hex} hex${W.hex === 1 ? "" : "es"}</span></div>`,
         ),
           W.boss && z.bossBar(W.boss),
           z.edges(W.rs.filter((i) => !i.gone && i.st !== "flee").map((i) => ({ p: Me(i.x, 1, i.z), boss: i.T.boss }))));
@@ -14450,9 +14450,9 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhToolStats(t) {
     if (t === "athame") return hhAthTxt();
     if (!hhBuilt(t)) return `<span class="dim">${Object.keys(HH_TOOLS[t].parts).filter((p) => hhTS()[t][p]).length} of 3 parts fitted</span>`;
-    if (t === "wand") return `Bolts ${Math.round(hhStat("wand", "rate") * 100)}% faster \xB7 ${Math.round((0.85 + hhStat("wand", "dmg")) * 100)}% damage${hhStat("wand", "range") ? ` \xB7 +${hhStat("wand", "range")} reach` : ""}`;
-    if (t === "staff") return `Bolts hit ${Math.round(hhStat("staff", "dmg") * 100)}% harder \xB7 a little slower${hhStat("staff", "range") ? ` \xB7 +${hhStat("staff", "range")} reach` : ""}`;
-    return `Hop on after ${hhMountT().toFixed(1)}s of running \xB7 ${Math.round((hhRideMul() - 1) * 100)}% faster aloft`;
+    if (t === "wand") return `Bolts ${Math.round(hhStat("wand", "rate") * 100)}% faster \u00B7 ${Math.round((0.85 + hhStat("wand", "dmg")) * 100)}% damage${hhStat("wand", "range") ? ` \u00B7 +${hhStat("wand", "range")} reach` : ""}`;
+    if (t === "staff") return `Bolts hit ${Math.round(hhStat("staff", "dmg") * 100)}% harder \u00B7 a little slower${hhStat("staff", "range") ? ` \u00B7 +${hhStat("staff", "range")} reach` : ""}`;
+    return `Hop on after ${hhMountT().toFixed(1)}s of running \u00B7 ${Math.round((hhRideMul() - 1) * 100)}% faster aloft`;
   }
   z.craft = () => {
     let S = I.S,
@@ -14476,7 +14476,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
               .map((o) => {
                 let on = T[t][p] === o.id,
                   ok = hhCanPay(o.cost),
-                  st = [o.rate ? `+${Math.round(o.rate * 100)}% speed` : "", o.dmg ? `+${Math.round(o.dmg * 100)}% power` : "", o.spd ? `+${Math.round(o.spd * 100)}% flight` : "", o.mount ? `mount −${o.mount}s` : "", o.turn ? "steadier" : "", o.range ? `+${o.range} reach` : "", o.mana ? `+${o.mana} mana` : "", o.fx === "double" ? "double casts" : o.fx === "chain" ? "chain bolts" : o.fx === "slow" ? "slows" : o.fx === "crit" ? "crits" : ""].filter(Boolean).join(" \xB7 ");
+                  st = [o.rate ? `+${Math.round(o.rate * 100)}% speed` : "", o.dmg ? `+${Math.round(o.dmg * 100)}% power` : "", o.spd ? `+${Math.round(o.spd * 100)}% flight` : "", o.mount ? `mount −${o.mount}s` : "", o.turn ? "steadier" : "", o.range ? `+${o.range} reach` : "", o.mana ? `+${o.mana} mana` : "", o.fx === "double" ? "double casts" : o.fx === "chain" ? "chain bolts" : o.fx === "slow" ? "slows" : o.fx === "crit" ? "crits" : ""].filter(Boolean).join(" \u00B7 ");
                 return `<div class="tpart ${on ? "on" : ""}" style="--pc:${o.c}"><i class="sw"></i><b>${o.n}</b><em>${st}</em><small>${o.d}</small><button class="mini" data-a="cfit" data-v="${t}:${p}:${o.id}" ${on || !ok ? "disabled" : ""}>${on ? "Fitted" : hhCostTxt(o.cost)}</button></div>`;
               })
               .join("")}</div>`,
@@ -14575,7 +14575,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       d = Math.hypot(dx, dz),
       left = Math.max(0, (V.until - I.S.clock) * 60);
     el.querySelector("b").textContent = V.v.who;
-    el.querySelector("small").textContent = `${Math.round(d)} paces \xB7 leaves about ${hhFmt(V.until)}`;
+    el.querySelector("small").textContent = `${Math.round(d)} paces \u00B7 leaves about ${hhFmt(V.until)}`;
     el.querySelector(".dir").style.transform = `rotate(${Math.atan2(dx, -dz)}rad)`;
     el.classList.toggle("ring", (HW.bellT = Math.max(0, (HW.bellT || 0) - 0.1)) > 0);
   }
@@ -14598,7 +14598,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       for (let q of HW.enc)
         q.st === "idle" &&
           nt(E.x, E.z, q.x, q.z) > 9 &&
-          rows.push(`<p><i class="yc ${q.def.cat}"></i><b>${q.def.who}</b><small>${hhWhere(q.x, q.z)} \xB7 gone about ${hhFmt(q.until)}</small></p>`);
+          rows.push(`<p><i class="yc ${q.def.cat}"></i><b>${q.def.who}</b><small>${hhWhere(q.x, q.z)} \u00B7 gone about ${hhFmt(q.until)}</small></p>`);
     }
     let html = rows.length ? `<h6>Around the house <em>map</em></h6>${rows.join("")}` : "";
     el.hidden = !rows.length;
@@ -14718,7 +14718,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhOrdersTick() {
     let S = I.S;
     for (let o of S.orders || [])
-      !o.done && !o.late && S.clock > o.due && ((o.late = 1), (S.trust = Dt(S.trust - 2, 0, 100)), z.toast(`${o.who} gave up waiting for ${o.n > 1 ? o.n + " \xD7 " : ""}${Re[o.k].n}. Trust slips.`, 3200), hhBoardRefresh());
+      !o.done && !o.late && S.clock > o.due && ((o.late = 1), (S.trust = Dt(S.trust - 2, 0, 100)), z.toast(`${o.who} gave up waiting for ${o.n > 1 ? o.n + " \u00D7 " : ""}${Re[o.k].n}. Trust slips.`, 3200), hhBoardRefresh());
   }
   z.board = () => {
     let S = I.S,
@@ -14728,7 +14728,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         L.map((o, i) => {
           let have = S.pot[o.k] || 0,
             kn = Da(o.k);
-          return `<button class="choice row2" data-a="orderdo" data-v="${i}" ${o.done || o.late || have < o.n ? "disabled" : ""}><img src="${rn(kn ? o.k : "unknown")}" alt=""><span>${o.n > 1 ? o.n + " \xD7 " : ""}${kn ? Re[o.k].n : `Something with ${et[Re[o.k].r[0]].n} in it`}<small>${o.done ? "Delivered. Thank you!" : o.late ? "Too late. They went elsewhere." : `${o.who} pays ${o.pay}g \xB7 by ${hhFmt(o.due)} \xB7 you have ${have}`}</small></span></button>`;
+          return `<button class="choice row2" data-a="orderdo" data-v="${i}" ${o.done || o.late || have < o.n ? "disabled" : ""}><img src="${rn(kn ? o.k : "unknown")}" alt=""><span>${o.n > 1 ? o.n + " \u00D7 " : ""}${kn ? Re[o.k].n : `Something with ${et[Re[o.k].r[0]].n} in it`}<small>${o.done ? "Delivered. Thank you!" : o.late ? "Too late. They went elsewhere." : `${o.who} pays ${o.pay}g \u00B7 by ${hhFmt(o.due)} \u00B7 you have ${have}`}</small></span></button>`;
         }).join("") || '<p class="hint">Nothing pinned up today.</p>'
       }</div>${
         S.errOffer
@@ -14872,7 +14872,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         .filter(([k]) => +k <= L)
         .map(([k, v]) => `<li>${v}</li>`)
         .join("");
-    return `<div class="homelv"><h3>Home level ${L}${L >= HH_HOMEMAX ? " (the most it can be)" : ""}</h3><p class="dim">Cottage holds ${Jn()} torches \xB7 ${S.garden.length} garden beds</p>${perks ? `<ul class="perks">${perks}</ul>` : ""}${
+    return `<div class="homelv"><h3>Home level ${L}${L >= HH_HOMEMAX ? " (the most it can be)" : ""}</h3><p class="dim">Cottage holds ${Jn()} torches \u00B7 ${S.garden.length} garden beds</p>${perks ? `<ul class="perks">${perks}</ul>` : ""}${
       L < HH_HOMEMAX
         ? `<button class="choice" data-a="homeup" ${can ? "" : "disabled"}><span>Expand to home level ${L + 1}: ${HH_HOMEPERK[L + 1] || "sturdier walls"}</span><small>${nights >= need ? "" : `Needs ${need} nights survived (you have ${nights}). `}Costs ${c.gold} gold (have ${S.gold}), ${c.thorn} Thornroot (have ${S.inv.thorn || 0}), ${c.moon} Moonpetal (have ${S.inv.moon || 0}).</small></button>`
         : ""
@@ -15229,12 +15229,12 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     return ["d", "w", "m"]
       .map((p) => {
         let C = hhCal(p);
-        return `<h3>${HH_CALN[p]}<small> \xB7 ${p === "d" ? "new ones at midnight" : p === "w" ? "new ones on Monday" : "new ones on the 1st"}</small></h3><div class="caltasks">${C.ids
+        return `<h3>${HH_CALN[p]}<small> \u00B7 ${p === "d" ? "new ones at midnight" : p === "w" ? "new ones on Monday" : "new ones on the 1st"}</small></h3><div class="caltasks">${C.ids
           .map((id) => {
             let T = HH_CAL[p].find((t) => t[0] === id),
               v = Math.min(T[2], C.prog[id] || 0),
               dn = !!C.done[id];
-            return `<div class="ct hasmedal ${dn ? "done" : ""}"><i class="medal m-${p}" style="--p:${(v / T[2]).toFixed(3)}"></i><span>${T[3]}</span><span class="bar"><b style="width:${((v / T[2]) * 100).toFixed(0)}%"></b></span><em>${dn ? "Done" : `${v}/${T[2]}`} \xB7 ${T[4]}<i class="shard"></i></em></div>`;
+            return `<div class="ct hasmedal ${dn ? "done" : ""}"><i class="medal m-${p}" style="--p:${(v / T[2]).toFixed(3)}"></i><span>${T[3]}</span><span class="bar"><b style="width:${((v / T[2]) * 100).toFixed(0)}%"></b></span><em>${dn ? "Done" : `${v}/${T[2]}`} \u00B7 ${T[4]}<i class="shard"></i></em></div>`;
           })
           .join("")}</div>`;
       })
@@ -15248,8 +15248,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let S = I.S,
       sea = HH_SEAS[hhSeason()],
       W0 = HH_WX[hhWx()],
-      er = (S.errands || []).map((e) => `<div class="ct"><span>${e.t}</span><span class="bar"><b style="width:${((e.have / e.need) * 100).toFixed(0)}%"></b></span><em>${e.have}/${e.need} \xB7 ${e.rw}</em></div>`).join("");
-    return `<div class="seabox"><b>${sea.ic} ${sea.n}${hhWx() !== "clear" ? ` \xB7 ${W0.ic} ${W0.n}` : ""}</b><p class="dim">${sea.d}${W0.d ? " " + W0.d : ""}</p></div><h3>Errands</h3>${er || '<p class="hint">None taken. The notice board offers one each morning.</p>'}${hhCalHtml()}`;
+      er = (S.errands || []).map((e) => `<div class="ct"><span>${e.t}</span><span class="bar"><b style="width:${((e.have / e.need) * 100).toFixed(0)}%"></b></span><em>${e.have}/${e.need} \u00B7 ${e.rw}</em></div>`).join("");
+    return `<div class="seabox"><b>${sea.ic} ${sea.n}${hhWx() !== "clear" ? ` \u00B7 ${W0.ic} ${W0.n}` : ""}</b><p class="dim">${sea.d}${W0.d ? " " + W0.d : ""}</p></div><h3>Errands</h3>${er || '<p class="hint">None taken. The notice board offers one each morning.</p>'}${hhCalHtml()}`;
   }
 
   // ---------- a light per-frame tick for all of the above ----------
@@ -15442,7 +15442,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       lines = [3, 2, 1].map((s) => `<rect x="${140 - s * 40}" y="${140 - s * 40}" width="${s * 80}" height="${s * 80}"/>`).join("") + `<path d="M140 20V100M140 180V260M20 140H100M180 140H260"/>`,
       done = !!M.over;
     ci(
-      `<p class="kick">On the porch, with Brother Aldous</p><h2>Nine men's morris</h2><p class="dim">Three in a row (a mill) lets you take one of his pieces. Take him down to two, or leave him no move. With three left, you may fly anywhere.</p><div class="mmside"><span><i class="wi"></i>${M.hand[0] ? M.hand[0] + " in hand" : mmCount(M.b, 1) + " left"}</span><span class="${M.turn === 1 && !done ? "turn" : ""}">${done ? "" : M.turn === 1 ? "Your move" : `Aldous<span class="mmthink"><i></i><i></i><i></i></span>`}</span><span>${M.hand[1] ? M.hand[1] + " in hand" : mmCount(M.b, 2) + " left"}<i class="bi"></i></span></div><svg class="mmb" viewBox="0 0 280 280">${mmDefs}<g class="ln">${lines}</g><g class="ln2">${lines}</g>${fxs}${pts}</svg><p class="mmmsg">${M.msg}</p><p class="hint">You: ${M.hand[0] ? M.hand[0] + " in hand, " : ""}${mmCount(M.b, 1)} on the board \xB7 Aldous: ${M.hand[1] ? M.hand[1] + " in hand, " : ""}${mmCount(M.b, 2)} on the board</p><div class="row">${
+      `<p class="kick">On the porch, with Brother Aldous</p><h2>Nine men's morris</h2><p class="dim">Three in a row (a mill) lets you take one of his pieces. Take him down to two, or leave him no move. With three left, you may fly anywhere.</p><div class="mmside"><span><i class="wi"></i>${M.hand[0] ? M.hand[0] + " in hand" : mmCount(M.b, 1) + " left"}</span><span class="${M.turn === 1 && !done ? "turn" : ""}">${done ? "" : M.turn === 1 ? "Your move" : `Aldous<span class="mmthink"><i></i><i></i><i></i></span>`}</span><span>${M.hand[1] ? M.hand[1] + " in hand" : mmCount(M.b, 2) + " left"}<i class="bi"></i></span></div><svg class="mmb" viewBox="0 0 280 280">${mmDefs}<g class="ln">${lines}</g><g class="ln2">${lines}</g>${fxs}${pts}</svg><p class="mmmsg">${M.msg}</p><p class="hint">You: ${M.hand[0] ? M.hand[0] + " in hand, " : ""}${mmCount(M.b, 1)} on the board \u00B7 Aldous: ${M.hand[1] ? M.hand[1] + " in hand, " : ""}${mmCount(M.b, 2)} on the board</p><div class="row">${
         done ? `<button class="go" data-a="mmend">Thank him</button>` : `<button class="ghost" data-a="mmaway">Excuse yourself (he will wait)</button><button class="ghost" data-a="mmquit">Concede</button>`
       }</div>`,
       () => Ye.mmaway(),
@@ -15616,7 +15616,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     }
     let Q = R.qs[R.i];
     ci(
-      `<div class="rdhead">${hhFaeSvg()}<div><p class="kick">The fae on the toadstool \xB7 riddle ${R.i + 1} of 3</p><div class="rdpips">${R.qs.map((q, k) => `<i class="${k < R.i ? ((R.res || [])[k] ? "y" : "n") : ""}"></i>`).join("")}</div></div></div>${feedback ? `<p class="last ${R.lastOk ? "ok" : "no"}">${feedback}</p>` : ""}<blockquote>${Q.q}</blockquote><div class="choices">${Q.o.map((o, k) => `<button class="choice" data-a="rd" data-v="${k}"><span>${o}</span></button>`).join("")}</div>`,
+      `<div class="rdhead">${hhFaeSvg()}<div><p class="kick">The fae on the toadstool \u00B7 riddle ${R.i + 1} of 3</p><div class="rdpips">${R.qs.map((q, k) => `<i class="${k < R.i ? ((R.res || [])[k] ? "y" : "n") : ""}"></i>`).join("")}</div></div></div>${feedback ? `<p class="last ${R.lastOk ? "ok" : "no"}">${feedback}</p>` : ""}<blockquote>${Q.q}</blockquote><div class="choices">${Q.o.map((o, k) => `<button class="choice" data-a="rd" data-v="${k}"><span>${o}</span></button>`).join("")}</div>`,
       null,
       "low",
     );
@@ -16518,7 +16518,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       f = Dt((n.mp ?? mx) / mx, 0, 1);
     (m.style.setProperty("--m", f.toFixed(3)), m.classList.toggle("nomp", hhLvl() < 2));
     let L = I.M.look;
-    L && L.wn && (m.title = L.wn + " \xB7 " + m.title + ` \xB7 mana ${Math.floor(n.mp ?? mx)}/${mx}`);
+    L && L.wn && (m.title = L.wn + " \u00B7 " + m.title + ` \u00B7 mana ${Math.floor(n.mp ?? mx)}/${mx}`);
   }
 
   // =====================================================================
@@ -16575,7 +16575,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   var hhAthTxt = () => {
     let a = hhAth();
-    return `Cuts ${a.reach.toFixed(1)} paces round you \xB7 ${Math.round((a.luck - 1) * 100)}% more finds \xB7 ${Math.round(a.sheaf * 100)}% extra wheat`;
+    return `Cuts ${a.reach.toFixed(1)} paces round you \u00B7 ${Math.round((a.luck - 1) * 100)}% more finds \u00B7 ${Math.round(a.sheaf * 100)}% extra wheat`;
   };
   var hhAthSvg = () => {
     let P = (p) => {
@@ -16870,13 +16870,13 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       `<p class="kick">The hearth</p><h2>Bake</h2><p class="dim">You have <b>${S.inv.wheat || 0} wheat</b> in the pantry. Wheat you are carrying needs to go in the pantry crate first.${zt("oven") ? " Your oven bakes two of everything." : ""}</p><div class="choices">${HH_BREADK.map((k) => {
         let B = HH_BREAD[k],
           ok = hhCanBake(B);
-        return `<button class="choice" data-a="bake" data-v="${k}" ${ok ? "" : "disabled"}><span>${B.n} <em class="dim">\xB7 sells ~${Ia(k)}g \xB7 have ${S.pot[k] || 0}</em></span><small>${hhNeedTxt(B)}. ${B.d}</small></button>`;
+        return `<button class="choice" data-a="bake" data-v="${k}" ${ok ? "" : "disabled"}><span>${B.n} <em class="dim">\u00B7 sells ~${Ia(k)}g \u00B7 have ${S.pot[k] || 0}</em></span><small>${hhNeedTxt(B)}. ${B.d}</small></button>`;
       }).join("")}</div><h3>Lace a loaf</h3>${
         have.length
           ? `<p class="hint">Fold a potion into a loaf to give to someone at the door. What happens depends on the potion, and on them.</p><div class="choices">${
               hhSpikeable()
                 .slice(0, 10)
-                .map((k) => `<button class="choice" data-a="spike" data-v="${k}"><span>Fold in ${Re[k].n} <em class="dim">\xB7 have ${S.pot[k]}</em></span></button>`)
+                .map((k) => `<button class="choice" data-a="spike" data-v="${k}"><span>Fold in ${Re[k].n} <em class="dim">\u00B7 have ${S.pot[k]}</em></span></button>`)
                 .join("") || '<p class="hint">You have no potions to fold in.</p>'
             }</div>`
           : '<p class="hint">Bake a loaf first, then you can fold a potion into it.</p>'
@@ -17054,7 +17054,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       T = hhTurf(),
       s = hhTurfS(),
       opts = Object.keys(HH_TURF).filter((k) => !HH_TURF[k].un || Ht(HH_TURF[k].un));
-    return `<div class="homelv"><h3>Home turf: ${T.n}</h3><p class="dim">${T.d}</p>${S.turf && S.turf !== "meadow" ? `<p class="hint">Grown ${Math.round(s * 100)}% \xB7 ${T.lean}</p><span class="bar"><b style="width:${Math.round(s * 100)}%;background:#9ccf6a"></b></span>` : ""}${
+    return `<div class="homelv"><h3>Home turf: ${T.n}</h3><p class="dim">${T.d}</p>${S.turf && S.turf !== "meadow" ? `<p class="hint">Grown ${Math.round(s * 100)}% \u00B7 ${T.lean}</p><span class="bar"><b style="width:${Math.round(s * 100)}%;background:#9ccf6a"></b></span>` : ""}${
       opts.length > 1
         ? `<div class="lkacc">${opts.map((k) => `<button data-a="turf" data-v="${k}" aria-pressed="${(S.turf || "meadow") === k}">${HH_TURF[k].n}</button>`).join("")}</div><p class="hint">Changing turf starts the new one small.</p>`
         : '<p class="hint">Unlock other turfs on the Witch\'s Wheel: forest, flowers, swamp, mushrooms, a fae sanctuary.</p>'
@@ -17395,7 +17395,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhEvTitle() {
     let e = hhEvNow(),
       nx = hhEvNext();
-    return `<button class="choice row2 evtitle" data-a="evcard" style="--ec:${(e || nx || { c: "#bfaaf7" }).c}">${hhMoonSvg((e || nx || { c: "#bfaaf7" }).c, e ? Dt((Date.now() - e.start) / (e.end - e.start), 0, 1) : 0.15)}<span>${e ? `The ${e.n} is up` : "The coven's moon"}</span><small>${e ? `${hhEvMine(e).pts} ${e.tok} gathered \xB7 ${hhLeft(e.end - Date.now())} left` : nx ? `The ${nx.n} rises in ${hhLeft(nx.start - Date.now())}` : ""}</small></button>`;
+    return `<button class="choice row2 evtitle" data-a="evcard" style="--ec:${(e || nx || { c: "#bfaaf7" }).c}">${hhMoonSvg((e || nx || { c: "#bfaaf7" }).c, e ? Dt((Date.now() - e.start) / (e.end - e.start), 0, 1) : 0.15)}<span>${e ? `The ${e.n} is up` : "The coven's moon"}</span><small>${e ? `${hhEvMine(e).pts} ${e.tok} gathered \u00B7 ${hhLeft(e.end - Date.now())} left` : nx ? `The ${nx.n} rises in ${hhLeft(nx.start - Date.now())}` : ""}</small></button>`;
   }
 
   // =====================================================================
@@ -17739,42 +17739,42 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     scare: {
       n: "Murder-of-Crows Scarecrow",
       p: 140,
-      tag: "Ranged \xB7 light damage",
+      tag: "Ranged \u00B7 light damage",
       d: "Straw on the outside, spite on the inside. Comes with two crows who peck at anyone carrying a torch.",
       up: ["Talk a third crow into it", "A fourth crow, and sharper beaks", "A proper murder: five crows"],
-      st: (lv) => `${2 + lv} crows \xB7 reach ${(6 + lv * 0.8).toFixed(1)} \xB7 peck ${(0.35 + lv * 0.12).toFixed(2)}`,
+      st: (lv) => `${2 + lv} crows \u00B7 reach ${(6 + lv * 0.8).toFixed(1)} \u00B7 peck ${(0.35 + lv * 0.12).toFixed(2)}`,
     },
     bog: {
       n: "Bog-Standard Swamp Puddle",
       p: 160,
-      tag: "Close range \xB7 grabs and slows",
+      tag: "Close range \u00B7 grabs and slows",
       d: "An ordinary puddle with an extraordinary grip. Whatever lives in it grabs ankles, holds on, and nibbles. Do not let children paddle.",
       up: ["Longer tentacles", "Hungrier tentacles: longer hold", "Something much bigger moves in"],
-      st: (lv) => `reach ${(2.2 + lv * 0.5).toFixed(1)} \xB7 hold ${(0.9 + lv * 0.4).toFixed(1)}s \xB7 nibble ${(0.3 + lv * 0.15).toFixed(2)}`,
+      st: (lv) => `reach ${(2.2 + lv * 0.5).toFixed(1)} \u00B7 hold ${(0.9 + lv * 0.4).toFixed(1)}s \u00B7 nibble ${(0.3 + lv * 0.15).toFixed(2)}`,
     },
     salt: {
       n: "A-Salt Line",
       p: 70,
-      tag: "Area \xB7 slows",
+      tag: "Area \u00B7 slows",
       d: "Kitchen salt, consecrated by a very tired priest. Torch-bearers slow to a shuffle crossing it. Cheap, and it never misses.",
       up: ["Coarser salt", "Rock salt, blessed twice", "Salt from the Dead Sea (allegedly)"],
-      st: (lv) => `radius ${(2.4 + lv * 0.4).toFixed(1)} \xB7 slows to ${Math.round((0.55 - lv * 0.08) * 100)}% pace`,
+      st: (lv) => `radius ${(2.4 + lv * 0.4).toFixed(1)} \u00B7 slows to ${Math.round((0.55 - lv * 0.08) * 100)}% pace`,
     },
     cat: {
       n: "Bad-Luck Black Cat",
       p: 190,
-      tag: "Area \xB7 trips and stuns",
+      tag: "Area \u00B7 trips and stuns",
       d: "Crosses paths professionally. Not responsible for sprained ankles, dropped torches or lost nerve. Does not come when called.",
       up: ["A longer tail to trip over", "Two cats (they do not get on)", "The cat of ill omen itself"],
-      st: (lv) => `radius ${(4 + lv * 0.5).toFixed(1)} \xB7 ${Math.round((0.18 + lv * 0.07) * 100)}% a second to trip someone`,
+      st: (lv) => `radius ${(4 + lv * 0.5).toFixed(1)} \u00B7 ${Math.round((0.18 + lv * 0.07) * 100)}% a second to trip someone`,
     },
     bottle: {
       n: "Witch-Bottle Tree",
       p: 210,
-      tag: "Area \xB7 breaks nerve",
+      tag: "Area \u00B7 breaks nerve",
       d: "Blue glass, bent nails and something we are not legally allowed to list. It rattles in the wind and rattles nerves for yards around.",
       up: ["More bottles", "Bottles with things in them", "The bottles start to whisper"],
-      st: (lv) => `radius ${(4.5 + lv * 0.5).toFixed(1)} \xB7 ${(0.25 + lv * 0.12).toFixed(2)} dread a second`,
+      st: (lv) => `radius ${(4.5 + lv * 0.5).toFixed(1)} \u00B7 ${(0.25 + lv * 0.12).toFixed(2)} dread a second`,
     },
   };
   var HH_DEFK = ["scare", "bog", "salt", "cat", "bottle"],
@@ -18034,7 +18034,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       S = I.S;
     ((I.pause = !0),
       ci(
-        `<p class="kick">Curse & Effect \xB7 in your yard</p><h2>${Df.n}</h2><p class="dim">${Df.d}</p><p class="defst"><b>${["Standard", "Mk II", "Mk III", "Deluxe"][it.lv]}</b> \xB7 ${Df.st(it.lv)}</p>${it.lv < 3 ? `<p class="hint">Next: ${Df.up[it.lv]} (${Df.st(it.lv + 1)})</p>` : '<p class="hint">Fully upgraded. Curse & Effect have nothing left to sell you for it, and they are upset about that.</p>'}<div class="row">${it.lv < 3 ? `<button class="go" data-a="defup" data-v="${it.id}" ${S.gold < c ? "disabled" : ""}>Upgrade \xB7 ${c}g</button>` : ""}<button class="ghost" data-a="defmove" data-v="${it.id}">Pick it up and move it</button><button class="ghost" data-a="defx">Leave it</button></div>`,
+        `<p class="kick">Curse & Effect \u00B7 in your yard</p><h2>${Df.n}</h2><p class="dim">${Df.d}</p><p class="defst"><b>${["Standard", "Mk II", "Mk III", "Deluxe"][it.lv]}</b> \u00B7 ${Df.st(it.lv)}</p>${it.lv < 3 ? `<p class="hint">Next: ${Df.up[it.lv]} (${Df.st(it.lv + 1)})</p>` : '<p class="hint">Fully upgraded. Curse & Effect have nothing left to sell you for it, and they are upset about that.</p>'}<div class="row">${it.lv < 3 ? `<button class="go" data-a="defup" data-v="${it.id}" ${S.gold < c ? "disabled" : ""}>Upgrade \u00B7 ${c}g</button>` : ""}<button class="ghost" data-a="defmove" data-v="${it.id}">Pick it up and move it</button><button class="ghost" data-a="defx">Leave it</button></div>`,
         () => Ye.defx(),
         "low",
       ));
@@ -18090,7 +18090,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       post =
         (P.carry ? `<div class="defrow carry">${icon(P.carry.k)}<span><b>${HH_DEF[P.carry.k].n}</b><small>In your arms. Walk somewhere in the yard and press Set down.</small></span></div>` : "") +
         P.porch.map((it) => `<div class="defrow porch">${icon(it.k)}<span><b>${HH_DEF[it.k].n}</b><small>On the porch, waiting for you to pick it up.</small></span></div>`).join("") +
-        P.ord.map((o) => `<div class="defrow ord">${icon(o.k)}<span><b>${HH_DEF[o.k].n}</b><small>On its way \xB7 ${days(o.due)}</small></span><button class="mini" data-a="defcancel" data-v="${o.id}">Cancel</button></div>`).join(""),
+        P.ord.map((o) => `<div class="defrow ord">${icon(o.k)}<span><b>${HH_DEF[o.k].n}</b><small>On its way \u00B7 ${days(o.due)}</small></span><button class="mini" data-a="defcancel" data-v="${o.id}">Cancel</button></div>`).join(""),
       yard = P.put
         .map((it) => {
           let c = hhDefUpCost(it);
@@ -18103,7 +18103,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
 <h3>Catalogue <small>prices include the curse</small></h3>
 <div class="defcat">${HH_DEFK.map((k) => {
       let Df = HH_DEF[k];
-      return `<div class="defc">${icon(k)}<div><b>${Df.n}</b><small class="tag">${Df.tag}</small><p>${Df.d}</p><small class="st">${Df.st(0)}</small><div class="row"><button class="go" data-a="deford" data-v="${k}:0" ${S.gold < Df.p ? "disabled" : ""}>Order \xB7 ${Df.p}g</button><button class="ghost" data-a="deford" data-v="${k}:1" ${S.gold < Df.p + HH_DEF_POST ? "disabled" : ""}>Broom Post \xB7 ${Df.p + HH_DEF_POST}g</button></div></div></div>`;
+      return `<div class="defc">${icon(k)}<div><b>${Df.n}</b><small class="tag">${Df.tag}</small><p>${Df.d}</p><small class="st">${Df.st(0)}</small><div class="row"><button class="go" data-a="deford" data-v="${k}:0" ${S.gold < Df.p ? "disabled" : ""}>Order \u00B7 ${Df.p}g</button><button class="ghost" data-a="deford" data-v="${k}:1" ${S.gold < Df.p + HH_DEF_POST ? "disabled" : ""}>Broom Post \u00B7 ${Df.p + HH_DEF_POST}g</button></div></div></div>`;
     }).join("")}</div>
 <h3>In your yard <small>${P.put.length ? P.put.length + " set" : "nothing yet"}</small></h3>${yard || '<p class="hint">Nothing out yet. The torches will be pleased.</p>'}`;
   }
@@ -18263,11 +18263,11 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     if (!W || !W.rt || !S) return null;
     if (W.phase === "wait") {
       let s = Ut.filter((a) => Re[a].cat === "ward").reduce((a, o) => a + (S.pot[o] || 0), 0);
-      return `<div class="rp"><b>Torches at ${hhFmt(S.raidAt)}</b><span>${s} ward potion${s === 1 ? "" : "s"} \xB7 set them on the glowing rings</span></div>`;
+      return `<div class="rp"><b>Torches at ${hhFmt(S.raidAt)}</b><span>${s} ward potion${s === 1 ? "" : "s"} \u00B7 set them on the glowing rings</span></div>`;
     }
     if (W.phase !== "raid") return null;
     let n = W.q.length + W.rs.filter((i) => !i.gone && i.st !== "flee").length;
-    return `<div class="rp"><b>${W.boss2 || W.varn ? "Varn's night " + S.day : "Night " + S.day}</b><span>${n} still coming \xB7 ${W.hex} free hex${W.hex === 1 ? "" : "es"}${vl(E.x, E.z) ? " \xB7 door barred" : ""}</span></div>`;
+    return `<div class="rp"><b>${W.boss2 || W.varn ? "Varn's night " + S.day : "Night " + S.day}</b><span>${n} still coming \u00B7 ${W.hex} free hex${W.hex === 1 ? "" : "es"}${vl(E.x, E.z) ? " \u00B7 door barred" : ""}</span></div>`;
   }
 
   // ---------- the Action button ----------
@@ -18314,7 +18314,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
   }
   function hhToolNext() {
     let L = hhTools();
-    ((hhTool.i = (hhTool.i + 1) % L.length), (hhTool.armed = null), Pe.ui(), hhToolBtn(), z.toast(`${L[hhTool.i].n}${L[hhTool.i].sub ? " \xB7 " + L[hhTool.i].sub : ""}`, 1500));
+    ((hhTool.i = (hhTool.i + 1) % L.length), (hhTool.armed = null), Pe.ui(), hhToolBtn(), z.toast(`${L[hhTool.i].n}${L[hhTool.i].sub ? " \u00B7 " + L[hhTool.i].sub : ""}`, 1500));
   }
   // pressing the button arms it; the next tap on the ground fires it there
   function hhToolPress() {
@@ -18673,7 +18673,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
       ]
         .map(([n, s, r], k) => `<div class="${tier === k ? "on" : ""}">${hhMedal(r, 26)}<span>${n}</span><b>${s}<i class="shardi" style="display:inline-block;width:10px;height:13px;margin-left:3px;vertical-align:-1px"></i></b></div>`)
         .join("");
-    return `<div class="evhead">${hhMoonSvg(e.c, f)}<div><p class="kick">The coven's moon</p><h2>${e.n}</h2><div class="evtime"><span class="bar"><b style="width:${((1 - f) * 100).toFixed(0)}%"></b></span><small>${hhLeft(e.end - Date.now())} left \xB7 sets ${hhWhen(e.end)}</small></div></div></div>
+    return `<div class="evhead">${hhMoonSvg(e.c, f)}<div><p class="kick">The coven's moon</p><h2>${e.n}</h2><div class="evtime"><span class="bar"><b style="width:${((1 - f) * 100).toFixed(0)}%"></b></span><small>${hhLeft(e.end - Date.now())} left \u00B7 sets ${hhWhen(e.end)}</small></div></div></div>
       <p class="dim">Gather ${e.tok} wherever they glimmer: in the wilds, in the yard, in the wheat. Every one is offered to the coven.</p>
       <div class="evpod" style="--ec:${e.c}">${pod}</div>${rows ? `<ol class="evb" start="4" style="counter-reset:r 3;--ec:${e.c}">${rows}</ol>` : ""}
       <div class="evme"><b>${meI + 1}${["st", "nd", "rd"][meI] || "th"}</b><span>${me.p ? `You have given ${me.p} ${e.tok}.` : `Nothing given yet.`} ${above ? `${above.p - me.p + 1} more to pass ${Bs(above.n)}.` : "You lead the coven."}</span></div>
