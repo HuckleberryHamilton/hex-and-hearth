@@ -16701,6 +16701,43 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     setTimeout(() => z.toast("Gifts from the Moon Path and the daily chain have been left in your pantry and purse.", 4200), 1500);
   }
 
+  // ---------- reward tiles: icon and amount, the name on hover or tap ----------
+  var HH_ZONES = {
+    wand: [(c) => `<line x1="8" y1="40" x2="30" y2="18" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`, (c) => `<circle cx="35" cy="13" r="7" fill="${c}"/>`, (c) => `<path d="M40 6l3-3M42 14h5M36 4V0" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`],
+    staff: [(c) => `<line x1="12" y1="43" x2="32" y2="12" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`, (c) => `<circle cx="34" cy="9" r="8" fill="none" stroke="${c}" stroke-width="4"/>`, (c) => `<circle cx="21" cy="28" r="4" fill="${c}"/>`],
+    broom: [(c) => `<line x1="6" y1="10" x2="32" y2="32" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`, (c) => `<path d="M30 28l14-4-2 18-13-4z" fill="${c}"/>`, (c) => `<line x1="31" y1="30" x2="35" y2="40" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`],
+    athame: [(c) => `<path d="M14 36L34 8l5 4-20 29z" fill="${c}"/>`, (c) => `<line x1="12" y1="38" x2="8" y2="44" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`, (c) => `<circle cx="7" cy="45" r="4" fill="${c}"/>`],
+  };
+  function hhPartIcon(id) {
+    let [t, p, oid] = id.split(":"),
+      keys = Object.keys(HH_TOOLS[t].parts),
+      o = HH_TOOLS[t].parts[p].o.find((q) => q.id === oid),
+      Z = HH_ZONES[t] || HH_ZONES.wand;
+    return `<svg class="ri" viewBox="0 0 48 48">${keys.map((k, i) => (Z[i] || Z[0])(k === p ? o.c : "#5b6b60")).join("")}</svg>`;
+  }
+  function hhRwIcon(r) {
+    if (r.k === "gold") return '<span class="ri coin"></span>';
+    if (r.k === "shard") return '<svg class="ri" viewBox="0 0 48 48"><path d="M24 3L39 19 24 45 9 19z" fill="#9a82e6"/><path d="M24 3L39 19H9z" fill="#e6dcff"/><path d="M24 19v26L9 19z" fill="#7a62c8"/></svg>';
+    if (r.k === "herb" || r.k === "rare") return `<img class="ri" src="${rn(r.id)}" alt="">`;
+    if (r.k === "part" || r.k === "mpart") return hhPartIcon(r.id);
+    let w = wt[r.id],
+      pal = (w.pal || [_i[w.st].c]).slice(0, 3);
+    return `<span class="ri fsw" style="--sc:${_i[w.st].c}">${pal.map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
+  }
+  function hhTile(r, cls = "") {
+    let txt = hhRwTxt(r).replace(/"/g, "&quot;"),
+      amt = r.k === "gold" || r.k === "shard" ? r.n : r.k === "herb" || r.k === "rare" ? "×" + r.n : "",
+      free = r.k === "part" || r.k === "mpart" || r.k === "furn";
+    return `<button type="button" class="rw ${r.k === "mpart" ? "mst" : ""} ${cls}" data-a="rwinfo" title="${txt}" aria-label="${txt}">${hhRwIcon(r)}${amt !== "" ? `<em>${amt}</em>` : ""}${free ? "<u>Free</u>" : ""}</button>`;
+  }
+  Ye.rwinfo = (v, el) => {
+    let box = document.getElementById("rwinfo");
+    if (!box || !el) return;
+    ((box.textContent = el.title), box.classList.add("on"));
+    document.querySelectorAll("#card .rw.sel").forEach((x) => x.classList.remove("sel"));
+    el.classList.add("sel");
+  };
+
   // ---------- the daily gift chain: a missed day only pauses it ----------
   var HH_DBL_SHARDS = 6,
     HH_DBL_GOLD = 250;
@@ -16764,12 +16801,12 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
           let n = cur - d + i,
             rw = hhLoginRw(n, 0),
             done = i < d || (i === d && !st.can);
-          return `<div class="gc ${done ? "done" : ""} ${i === d && st.can ? "now" : ""}"><b>Day ${i + 1}</b><small>${rw.map(hhRwTxt).join(" + ")}</small>${done ? "<em>Taken</em>" : ""}</div>`;
+          return `<div class="gc ${done ? "done" : ""} ${i === d && st.can ? "now" : ""} ${i === 6 ? "d7" : ""}"><b>Day ${i + 1}</b><div class="gt">${rw.map((r) => hhTile(r, done ? "taken" : "")).join("")}</div></div>`;
         })
         .join(""),
       title = st.can ? "A gift is waiting" : "Come back tomorrow";
     ci(
-      `<p class="kick">Week ${w + 1} of 4 · a missed day only pauses the chain</p><h2>${title}</h2><div class="gifts">${cells}</div>${
+      `<p class="kick">Week ${w + 1} of 4 · a missed day only pauses the chain</p><h2>${title}</h2><div class="gifts">${cells}</div><p id="rwinfo" class="rwinfo">Tap a gift to see what it is.</p>${
         st.can
           ? `<div class="row"><button class="go" data-a="gclaim" data-v="n">Take today's gift</button></div><div class="row"><button class="ghost" data-a="gclaim" data-v="s" ${M.shards < HH_DBL_SHARDS ? "disabled" : ""}>Double it: ${HH_DBL_SHARDS} moonshards</button>${
               I.S ? `<button class="ghost" data-a="gclaim" data-v="g" ${I.S.gold < hhScale(HH_DBL_GOLD) ? "disabled" : ""}>Double it: ${hhScale(HH_DBL_GOLD)} gold</button>` : ""
@@ -16923,14 +16960,14 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       let f = hhPathFree(t, P.key),
         p = hhPathPrem(t, P.key),
         got = t <= T;
-      rows += `<div class="pr ${got ? "reach" : ""} ${t > HH_PATH_BASE ? "endless" : ""}"><b>${t}</b><span class="${P.cf[t] ? "taken" : ""}">${hhRwTxt(f)}${P.cf[t] ? " ✓" : ""}</span><span class="prem ${P.prem ? "" : "lock"} ${P.cp[t] ? "taken" : ""}">${hhRwTxt(p)}${P.cp[t] ? " ✓" : ""}</span></div>`;
+      rows += `<div class="pr ${got ? "reach" : ""} ${t > HH_PATH_BASE ? "endless" : ""}"><b>${t}</b><div class="pl">${hhTile(f, P.cf[t] ? "taken" : got ? "rdy" : "")}</div><div class="pl">${hhTile(p, P.cp[t] ? "taken" : !P.prem ? "lock" : got ? "rdy" : "")}</div></div>`;
     }
     let d = new Date(),
       left = new Date(d.getFullYear(), d.getMonth() + 1, 1) - d;
     ci(
       `<p class="kick">${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()]} · ${Math.ceil(left / 864e5)} days left · ${M.shards} moonshards</p><h2>The Moon Path</h2><p class="dim">Everything you do pays Path XP. Tier 30 is not the end: it goes on, every tier a gift. Anything left uncollected at the month's end is collected for you.</p><div class="ct"><span>Tier ${T}</span><span class="bar"><b style="width:${Math.min(100, (into / nxt) * 100).toFixed(0)}%"></b></span><em>${Math.floor(into)}/${nxt} XP</em></div><div class="row"><button class="go" data-a="pathclaim" ${pend ? "" : "disabled"}>Collect ${pend || "all"}</button>${
         P.prem ? "" : `<button class="ghost" data-a="pathbuy" ${M.shards < HH_PATH_PRICE ? "disabled" : ""}>Unlock Moonlit lane: ${HH_PATH_PRICE} moonshards</button>`
-      }</div><div class="pathhead"><b>Tier</b><b>Free</b><b>Moonlit</b></div><div class="pathrows">${rows}</div><div class="row"><button class="ghost" data-a="pathpg" data-v="${pg - 1}" ${pg <= 0 ? "disabled" : ""}>Earlier</button><button class="ghost" data-a="pathpg" data-v="${pg + 1}">Later</button></div><div class="row"><button class="ghost" data-a="pathboost" ${M.shards < 8 ? "disabled" : ""}>+100 XP: 8 moonshards</button>${
+      }</div><div class="pathhead"><b>Tier</b><b>Free</b><b>Moonlit</b></div><div class="pathrows">${rows}</div><p id="rwinfo" class="rwinfo">Tap a reward to see what it is.</p><div class="row"><button class="ghost" data-a="pathpg" data-v="${pg - 1}" ${pg <= 0 ? "disabled" : ""}>Earlier</button><button class="ghost" data-a="pathpg" data-v="${pg + 1}">Later</button></div><div class="row"><button class="ghost" data-a="pathboost" ${M.shards < 8 ? "disabled" : ""}>+100 XP: 8 moonshards</button>${
         I.S ? `<button class="ghost" data-a="pathskip" ${I.S.gold < skipC ? "disabled" : ""}>Skip to tier ${T + 1}: ${skipC} gold</button>` : ""
       }</div><div class="row"><button class="ghost" data-a="gift">Daily gift</button><button class="ghost" data-a="pathback">Close</button></div>`,
       () => Ye.pathback(),
@@ -16941,7 +16978,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   (function hhPathPopup() {
     let st = document.createElement("style");
     st.textContent =
-      ".gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:8px 0}.gc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:3px;text-align:left}.gc b{font:15px/1.1 'IM Fell English',serif}.gc small{font-size:12px;color:var(--dim);line-height:1.25}.gc em{font-style:normal;font-size:11px;color:var(--moss);font-weight:800}.gc.done{opacity:.55}.gc.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.pathhead,.pr{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center;padding:5px 6px;font-size:13px}.pathhead{color:var(--dim);margin-top:8px}.pr{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-top:4px}.pr.reach{border-color:var(--moss)}.pr.endless b{color:var(--lilac)}.pr .prem{color:var(--lilac)}.pr .lock{opacity:.5}.pr .taken{opacity:.55}";
+      ".gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.gc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 4px 8px;display:grid;justify-items:center;gap:4px}.gc.d7{grid-column:span 2}.gc b{font:14px/1.1 'IM Fell English',serif}.gc .gt{display:flex;gap:4px;justify-content:center}.gc.done{opacity:.6}.gc.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rw{position:relative;width:52px;height:52px;padding:0;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;flex:none;cursor:pointer;color:var(--ink)}.rw .ri{width:34px;height:34px;display:block;object-fit:contain}.rw .coin{border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1b0,#e2a93a 60%,#9a6a1c);box-shadow:0 0 8px #e2a93a88}.rw .fsw{display:grid;grid-template-columns:repeat(3,1fr);border-radius:8px;overflow:hidden;border:2px solid var(--sc)}.rw .fsw i{display:block}.rw em{position:absolute;right:2px;bottom:2px;font:800 11px/1 'Alegreya Sans',sans-serif;font-style:normal;color:#fff;background:rgba(0,0,0,.72);border-radius:7px;padding:2px 4px}.rw u{position:absolute;left:2px;bottom:2px;text-decoration:none;font:800 8px/1 'Alegreya Sans',sans-serif;color:var(--moss);background:rgba(0,0,0,.72);border-radius:6px;padding:2px 3px;text-transform:uppercase;letter-spacing:.04em}.rw.mst{border-color:var(--gold);box-shadow:0 0 8px #f3d07a55}.rw.rdy{border-color:var(--moss);box-shadow:0 0 10px #86b97f77}.rw.sel{outline:2px solid var(--lilac);outline-offset:1px}.rw.taken .ri{opacity:.4}.rw.taken::after{content:'\\2713';position:absolute;top:1px;right:5px;color:var(--moss);font:900 15px/1 sans-serif}.rw.lock .ri{opacity:.35}.rw.lock::after{content:'';position:absolute;top:4px;right:5px;width:9px;height:7px;border-radius:2px;background:var(--lilac);box-shadow:0 -4px 0 -2px var(--lilac)}.rwinfo{min-height:22px;text-align:center;font-size:14px;color:var(--dim);margin:6px 0 2px}.rwinfo.on{color:var(--ink)}.pathhead,.pr{display:grid;grid-template-columns:30px 1fr 1fr;gap:6px;align-items:center;padding:4px 6px}.pathhead{color:var(--dim);margin-top:8px;font-size:13px;text-align:center}.pr{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-top:4px}.pr.reach{border-color:var(--moss)}.pr.endless b{color:var(--lilac)}.pr .pl{display:flex;justify-content:center}.pr>b{text-align:center}";
     document.head.appendChild(st);
     let _t = z.title;
     z.title = () => {
