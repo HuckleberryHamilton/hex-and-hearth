@@ -4723,11 +4723,12 @@ void main() {
       t = e ? "med" : "high";
     }
     N.q = t;
-    N.rs = 1;
+    N.lv = hhLvMin();
     try {
-      let rs = (localStorage.getItem("hh.rs") || "").split(":");
-      rs[0] === t && +rs[1] > 0 && (N.rs = Math.min(1, +rs[1]));
+      let lv = (localStorage.getItem("hh.lv") || "").split(":");
+      lv[0] === t && lv[1] !== "" && (N.lv = Math.max(N.lv, Math.min(HH_LADDER.length - 1, +lv[1] | 0)));
     } catch {}
+    N.rs = HH_LADDER[N.lv][1];
     let i = new ua({ canvas: n, antialias: !1, powerPreference: "high-performance", stencil: !1 });
     ((i.outputColorSpace = jt),
       (i.toneMapping = wa),
@@ -4777,7 +4778,8 @@ void main() {
       u = new Bt(new pr(200, 24, 12), h);
     if (((u.renderOrder = -10), s.add(u), (N.sky = u), (N.skyMat = h), t !== "low")) {
       // render into a multisampled target so edges stay smooth through bloom and tone mapping
-      let rt = new ln(1, 1, { type: ti, samples: i.capabilities.isWebGL2 && i.extensions.has("EXT_color_buffer_float") ? (t === "high" ? 4 : 2) : 0 });
+      N.msaaOk = i.capabilities.isWebGL2 && i.extensions.has("EXT_color_buffer_float");
+      let rt = new ln(1, 1, { type: ti, samples: N.msaaOk ? HH_LADDER[N.lv][0] : 0 });
       rt.texture.name = "hh.scene";
       let d = new $h(i, rt);
       d.addPass(new qh(s, r));
@@ -4883,16 +4885,40 @@ void main() {
   // are easy again, and notices a hard frame cap (low power mode) so it does not blur
   // the picture for nothing. The settled scale is remembered for the next launch.
   var HH_GOV = { last: 0, ema: 0, best: 99, tgt: 16.67, bad: 0, good: 0, cool: 3000, lock: 0, upAt: -1e9, pre: 0, chk: 0, noGain: 0, acc: 0, skip: 0, saveT: 0 };
-  function hhRsMin() {
-    return Math.max(0.5, 0.62 / (N.dprMax || 1));
+  // the ladder it walks: first fewer anti-aliasing samples, then a lower drawing scale
+  var HH_LADDER = [
+    [4, 1],
+    [2, 1],
+    [0, 1],
+    [0, 0.85],
+    [0, 0.72],
+    [0, 0.61],
+    [0, 0.52],
+  ];
+  function hhLvMin() {
+    return N.q === "high" ? 0 : N.q === "med" ? 1 : 2;
   }
-  function hhRsSet(v) {
-    v = Dt(v, hhRsMin(), 1);
-    if (Math.abs(v - (N.rs || 1)) < 0.01) return !1;
-    N.rs = v;
+  function hhLvMax() {
+    let k = HH_LADDER.length - 1;
+    for (; k > 2 && HH_LADDER[k][1] * (N.dprMax || 1) < 0.6; ) k--;
+    return k;
+  }
+  function hhLvApply() {
+    let [sm, rs] = HH_LADDER[N.lv],
+      c = N.comp;
+    if (c && c.renderTarget1.samples !== sm && N.msaaOk)
+      for (let t of [c.renderTarget1, c.renderTarget2]) ((t.samples = sm), t.dispose());
+    N.rs = rs;
     Pp();
+  }
+  function hhLvSet(v) {
+    v = Dt(Math.round(v), hhLvMin(), hhLvMax());
+    if (v === N.lv) return !1;
+    N.lv = v;
+    hhLvApply();
     HH_GOV.cool = 1200;
     HH_GOV.saveT = 4000;
+    HH_GOV.dr = 0;
     return !0;
   }
   function hhGovern() {
@@ -4902,6 +4928,8 @@ void main() {
     g.last = now;
     if (!(d > 0) || d > 250 || document.hidden) return;
     g.ema = g.ema ? g.ema + (d - g.ema) * 0.08 : d;
+    // share of frames that missed the display's beat
+    g.dr = (g.dr || 0) + ((d > g.tgt * 1.45 ? 1 : 0) - (g.dr || 0)) * 0.04;
     if ((g.cool -= d) > 0) return;
     g.lock -= d;
     if (g.ema < g.best) {
@@ -4911,33 +4939,33 @@ void main() {
     }
     if (g.saveT > 0 && (g.saveT -= d) <= 0)
       try {
-        localStorage.setItem("hh.rs", N.q + ":" + N.rs.toFixed(3));
+        localStorage.setItem("hh.lv", N.q + ":" + N.lv);
       } catch {}
     // after a step down, see whether it helped at all: a capped frame rate never improves
     if (g.chk && now > g.chk) {
       g.chk = 0;
-      if (g.ema > g.pre * 0.95) {
+      if (g.ema * (1 + g.dr) > g.pre * 0.95) {
         if (++g.noGain >= 2) {
           g.noGain = 0;
           g.tgt = Math.max(g.tgt, g.ema * 0.98);
           g.lock = 6e4;
-          hhRsSet(1);
+          hhLvSet(hhLvMin());
           return;
         }
       } else g.noGain = 0;
     }
-    let slow = g.ema > g.tgt * 1.25 + 1.5,
-      easy = g.ema < g.tgt * 1.08 + 0.6;
+    let slow = g.dr > 0.1 || g.ema > g.tgt * 1.25 + 1.5,
+      easy = g.dr < 0.02 && g.ema < g.tgt * 1.08 + 0.6;
     slow ? (g.bad += d) : (g.bad = Math.max(0, g.bad - d * 0.5));
     easy ? (g.good += d) : (g.good = 0);
-    if (g.bad > 1400 && N.rs > hhRsMin() + 0.005) {
+    if (g.bad > 1400 && N.lv < hhLvMax()) {
       // stepping back down soon after stepping up means the step up was too greedy
       now - g.upAt < 5000 && (g.lock = 3e4);
-      g.pre = g.ema;
-      hhRsSet(N.rs * 0.85) && (g.chk = now + 2600);
+      g.pre = g.ema * (1 + g.dr);
+      hhLvSet(N.lv + 1) && (g.chk = now + 2600);
       g.bad = g.good = 0;
-    } else if (g.good > 9000 && N.rs < 0.999 && g.lock <= 0) {
-      hhRsSet(N.rs / 0.9);
+    } else if (g.good > 9000 && N.lv > hhLvMin() && g.lock <= 0) {
+      hhLvSet(N.lv - 1);
       g.upAt = now;
       g.good = 0;
     }
@@ -17490,7 +17518,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     mjReady() && D0.push({ id: "jars", x: HH_JARS.x, z: HH_JARS.z + 0.9, r: 1.1, kind: "tap", name: "Mote jars" });
   }
   HH_P5ST.jars = "Sort";
-  var HH_BUILD = "hh-2612052215";
+  var HH_BUILD = "hh-2612052240";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
@@ -17846,6 +17874,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     save: () => hhSaveNow(),
     life: () => (I.S ? { awake: I.S.awake, whp: I.S.whp, max: hhWMax(), lvl: hhFatLvl(), away: I.S.awayH, held: z.held } : null),
     ui: z,
+    gov: () => ({ ...HH_GOV, lv: N.lv, rs: N.rs, dpr: N.dpr, samples: N.comp ? N.comp.renderTarget1.samples : 0 }),
+    lv: (v) => hhLvSet(v),
     mini: (k) => ({ skein: hhSkeinOpen, ward: hhWardOpen, jars: hhJarOpen, morris: () => mmStart(), kids: () => kidsStart(), riddle: () => rdStart() })[k](),
   };
   O2();
