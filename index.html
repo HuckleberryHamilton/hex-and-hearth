@@ -9736,12 +9736,12 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       (W = {
         q: a,
         rs: [],
-        wards: Array(za.length).fill(null),
+        wards: hhPours,
         toads: [],
         shots: [],
         arrows: [],
         puddles: [],
-        hex: nu(),
+        hex: nu() + (v8Relic("sigil") ? 1 : 0),
         t: 0,
         phase: "prep",
         prepT: 40,
@@ -9818,7 +9818,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   function tm(n) {
     let e = W.wards[n];
-    e && (e.fired || (I.S.pot[e.pk] = (I.S.pot[e.pk] || 0) + 1), G.group.remove(e.o), (W.wards[n] = null));
+    e && (G.group.remove(e.o), (W.wards[n] = null));
   }
   function m2(n, e) {
     let t = new ie.Group();
@@ -10008,7 +10008,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (
       ((W.ringAt = t),
       G.wardRings.forEach((i, s) => {
-        i.visible = W.phase === "prep" || !!W.wards[s];
+        i.visible = !1;
         let r = i.userData.ring;
         ((r.material.opacity = W.wards[s] ? 0.2 : t === s ? 0.72 : 0.38 + Math.sin(e * 3 + s) * 0.14), (r.rotation.y += n * 0.5));
       }),
@@ -10509,8 +10509,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function wu(n) {
     if (!W) return {};
     let e = [];
-    (W.wards.forEach((s, r) => {
-      (s && !s.fired && !s.spent && ((I.S.pot[s.pk] = (I.S.pot[s.pk] || 0) + 1), e.push(s.pk)), s && G.group.remove(s.o));
+    (W.wards.forEach((s) => {
+      s && !s.pour && G.group.remove(s.o);
     }),
       W.rs.forEach((s) => {
         (G.group.remove(s.m), s.lb && vi(s.lb));
@@ -12234,8 +12234,11 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         (dl.uP.value.set(r.x * N.dpr, (N.H - r.y) * N.dpr), (dl.uD.value = -a.z), (dl.uR.value = (t === "title" || t === "end" ? 0 : 95) * N.dpr));
       }
       if (t === "home" || (t === "raid" && S)) {
-        let p = hhPalette();
-        ((t === "raid" || hhRaidOn()) && (p = fx(p, si.raid, 0.6)), Ra(p, 1 - Math.exp(-e * 1.5)), Kh((t === "raid" || hhRaidOn()) && Math.hypot(E.x, E.z) < 30 ? by() : hhLights()));
+        if (v8Dun.on) (Ra(V8_PAL, 1 - Math.exp(-e * 4)), Kh(v8DunLights()));
+        else {
+          let p = hhPalette();
+          ((t === "raid" || hhRaidOn()) && (p = fx(p, si.raid, 0.6)), Ra(p, 1 - Math.exp(-e * 1.5)), Kh((t === "raid" || hhRaidOn()) && Math.hypot(E.x, E.z) < 30 ? by() : hhLights()));
+        }
       } else {
         Ra(si.title, 1 - Math.exp(-e * 1.5));
         let o = G.liquidMat.color;
@@ -13323,7 +13326,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       S.raidTonight
         ? hhBossKind(S.day)
           ? `Varn's torches are gathering. They'll be here at ${hhFmt(S.raidAt)}.`
-          : `Torches are gathering in the village. They'll be here at ${hhFmt(S.raidAt)}. Set wards on the rings, lay traps, then meet them.`
+          : `Torches are gathering in the village. They'll be here at ${hhFmt(S.raidAt)}. Pour your wards, lay traps, then meet them.`
         : `A quiet night, by the look of it. The wilds grow teeth after dark${far ? ", and you are out in them" : ""}.`,
     ),
       Pe.bell());
@@ -13490,7 +13493,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhSnap() {
     let S = I.S;
     if (!S || !HW.built) return;
-    let R = { x: +E.x.toFixed(2), z: +E.z.toFixed(2), plants: {}, chests: {}, vis: HW.vis && HW.vis.st !== "leave" ? HW.vis.v.id || null : null };
+    let R = { x: +v8DunSavePos().x.toFixed(2), z: +v8DunSavePos().z.toFixed(2), plants: {}, chests: {}, vis: HW.vis && HW.vis.st !== "leave" ? HW.vis.v.id || null : null };
     for (let C of HW.list)
       C.sk !== "H" &&
         ((R.plants[C.sk] = C.plants.filter((p) => !p.gone).map((p) => [p.k, +p.x.toFixed(2), +p.z.toFixed(2), p.q || 0])),
@@ -18428,7 +18431,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     (hhDefPost(), hhDefSync(), hhDefFrame());
     if (P.carry && nt(E.x, E.z, HH_DOOR.x, HH_DOOR.z) > 2.6) return void D0.push({ id: "defput", x: E.x, z: E.z, r: 9, kind: "tap", name: "Set down: " + HH_DEF[P.carry.k].n });
     P.porch.forEach((it, i) => D0.push({ id: "defpkg", it, x: HH_PORCH.x + (i % 3) * 0.72, z: HH_PORCH.z + Math.floor(i / 3) * 0.6 + 0.5, r: 0.9, kind: "tap", name: "Parcel: " + HH_DEF[it.k].n }));
-    W && W.rt && W.phase !== "lost" && za.forEach((r, i) => nt(E.x, E.z, r.x, r.z) < 2 && D0.push({ id: "wring", i, x: r.x, z: r.z, r: 1.3, kind: "tap", name: "Ward ring" }));
+    !1 && za.forEach((r, i) => nt(E.x, E.z, r.x, r.z) < 2 && D0.push({ id: "wring", i, x: r.x, z: r.z, r: 1.3, kind: "tap", name: "Ward ring" }));
     P.put.forEach((it) => D0.push({ id: "defit", it, x: it.x, z: it.z, r: 1.3, kind: "tap", name: HH_DEF[it.k].n }));
   }
   HH_P5ST.defpkg = "Pick up";
@@ -18533,7 +18536,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
       let Df = HH_DEF[k];
       return `<div class="defc">${icon(k)}<div><b>${Df.n}</b><small class="tag">${Df.tag}</small><p>${Df.d}</p><small class="st">${Df.st(0)}</small><div class="row"><button class="go" data-a="deford" data-v="${k}:0" ${S.gold < Df.p ? "disabled" : ""}>Order \u00B7 ${Df.p}g</button><button class="ghost" data-a="deford" data-v="${k}:1" ${S.gold < Df.p + HH_DEF_POST ? "disabled" : ""}>Broom Post \u00B7 ${Df.p + HH_DEF_POST}g</button></div></div></div>`;
     }).join("")}</div>
-<h3>In your yard <small>${P.put.length ? P.put.length + " set" : "nothing yet"}</small></h3>${yard || '<p class="hint">Nothing out yet. The torches will be pleased.</p>'}`;
+<h3>In your yard <small>${P.put.length ? P.put.length + " set" : "nothing yet"}</small></h3>${yard || '<p class="hint">Nothing out yet. The torches will be pleased.</p>'}${v8BuildNote()}`;
   }
 
 
@@ -18582,7 +18585,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     );
   }
   function hhRTRingVis() {
-    G.wardRings && G.wardRings.forEach((r, i) => (r.visible = !!(W && W.rt) && (W.phase === "wait" || !!W.wards[i])));
+    G.wardRings && G.wardRings.forEach((r) => (r.visible = !1));
   }
   // the torches gathering in the village and coming down the lanes, the last hour and a half before they arrive
   function hhRTProcs(dt) {
@@ -18668,10 +18671,6 @@ ${post ? `<h3>The post</h3>${post}` : ""}
   }
   function hhRTRingTick(dt, t) {
     hhRTRingVis();
-    G.wardRings.forEach((r, s) => {
-      let m = r.userData.ring;
-      m && ((m.material.opacity = W.wards[s] ? 0.2 : 0.38 + Math.sin(t * 3 + s) * 0.14), (m.rotation.y += dt * 0.5));
-    });
   }
   function hhRTDone() {
     // Z2 does the bookkeeping and opens the recap; here the night keeps going, so the recap is a note instead
@@ -18691,7 +18690,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     if (!W || !W.rt || !S) return null;
     if (W.phase === "wait") {
       let s = Ut.filter((a) => Re[a].cat === "ward").reduce((a, o) => a + (S.pot[o] || 0), 0);
-      return `<div class="rp"><b>Torches at ${hhFmt(S.raidAt)}</b><span>${s} ward potion${s === 1 ? "" : "s"} \u00B7 set them on the glowing rings</span></div>`;
+      return `<div class="rp"><b>Torches at ${hhFmt(S.raidAt)}</b><span>${s} ward potion${s === 1 ? "" : "s"} \u00B7 pour them anywhere in the yard</span></div>`;
     }
     if (W.phase !== "raid") return null;
     let n = W.q.length + W.rs.filter((i) => !i.gone && i.st !== "flee").length;
@@ -18703,14 +18702,17 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     HH_TRAPS = [];
   function hhTools() {
     let S = I.S,
-      L = [{ id: "blink", n: "Blink", ic: "✦" }];
-    if (!S) return L;
-    hhRaidOn() && L.push({ id: "hex", n: "Toad hex", ic: "\u{1F438}", sub: W.hex > 0 ? `${W.hex} free` : "3 mana" });
+      L = [{ id: "blink", n: "Blink", ic: "blink" }];
+    if (!S || v8Dun.on) return L;
+    hhRaidOn() && L.push({ id: "hex", n: "Toad hex", ic: "hex", sub: W.hex > 0 ? `${W.hex} free` : "3 mana" });
     Ut.filter((k) => Re[k].cat === "throw" && S.pot[k] > 0)
-      .slice(0, 3)
-      .forEach((k) => L.push({ id: "trap", k, n: "Trap: " + Re[k].n, ic: "⊗", sub: `${S.pot[k]} left`, c: Re[k].c }));
-    W && W.rt && W.phase !== "lost" && L.push({ id: "ward", n: "Ward", ic: "❂", sub: "on a ring" });
-    (S.inv.fae || 0) > 0 && L.push({ id: "bait", n: "Faery bait", ic: "✧", sub: `${S.inv.fae} dust` });
+      .slice(0, 4)
+      .forEach((k) => L.push({ id: "trap", k, n: "Trap: " + Re[k].n, ic: "trap", sub: `${S.pot[k]} left`, cnt: S.pot[k], c: Re[k].c }));
+    hhInWild() ||
+      Ut.filter((k) => Re[k].cat === "ward" && Re[k].w && S.pot[k] > 0)
+        .slice(0, 4)
+        .forEach((k) => L.push({ id: "pour", k, n: "Pour: " + Re[k].n, ic: "pour", sub: `${S.pot[k]} left`, cnt: S.pot[k], c: Re[k].c }));
+    (S.inv.fae || 0) > 0 && L.push({ id: "bait", n: "Faery bait", ic: "bait", sub: `${S.inv.fae} dust`, cnt: S.inv.fae });
     return L;
   }
   function hhToolCur() {
@@ -18723,22 +18725,18 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     let i = Oe("#sec");
     if (!i) return;
     let T = hhToolCur(),
-      sig = T.id + (T.k || "") + (T.sub || "") + (hhTool.armed ? 1 : 0);
+      many = hhTools().length > 1,
+      sig = T.id + (T.k || "") + (T.sub || "") + (hhTool.armed ? 1 : 0) + (many ? 1 : 0);
     if (i.dataset.k !== "tool" || i.dataset.sig !== sig) {
       ((i.dataset.k = "tool"), (i.dataset.sig = sig));
-      i.innerHTML = `<i class="tic" ${T.c ? `style="color:${T.c}"` : ""}>${T.ic}</i><span>${T.n.replace(/^Trap: /, "Trap")}</span>${T.sub ? `<small>${T.sub}</small>` : ""}<i class="cd"></i>`;
+      i.innerHTML = `<i class="tic" ${T.c ? `style="color:${T.c}"` : ""}>${v8ToolFace(T)}</i><span>${T.n.replace(/^(Trap|Pour): .*/, "$1")}</span>${T.sub ? `<small>${T.sub}</small>` : ""}<i class="cd"></i>`;
       i.classList.toggle("armed", !!hhTool.armed);
-      i.title = hhTool.armed ? "Tap the ground to use it (tap here again to cancel)" : `${T.n}: tap, then tap where`;
+      i.classList.toggle("many", many);
+      i.title = hhTool.armed ? "Tap the ground to use it (tap here again to cancel)" : `${T.n}: tap, then tap where. Hold for more.`;
     }
     let nx = Oe("#toolnx");
-    if (!nx) {
-      i.insertAdjacentHTML("afterend", '<button id="toolnx" aria-label="Next action" title="Next action (R)">↻</button>');
-      nx = Oe("#toolnx");
-      nx.addEventListener("pointerdown", (e) => {
-        (e.preventDefault(), e.stopPropagation(), hhToolNext());
-      });
-    }
-    nx.hidden = i.hidden || hhTools().length < 2;
+    nx && (nx.hidden = !0);
+    I.S && many && !I.S.f.v8hint && !i.hidden && ((I.S.f.v8hint = 1), z.toast("Tap to use it. Hold the button for the rest.", 3200));
   }
   function hhToolNext() {
     let L = hhTools();
@@ -18746,7 +18744,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
   }
   // pressing the button arms it; the next tap on the ground fires it there
   function hhToolPress() {
-    if (I.mode !== "home") return;
+    if (I.mode !== "home" || v8Dun.busy) return;
     let T = hhToolCur();
     if (hhTool.armed) return ((hhTool.armed = null), hhToolBtn(), document.body.classList.remove("aiming"));
     if (hhTool.cd > 0 && T.id === "blink") return Pe.fail();
@@ -18803,19 +18801,14 @@ ${post ? `<h3>The post</h3>${post}` : ""}
       (g.add(D(b.cyl(0.16, 0.2, 0.3, 7), ke(col, 1.4, { transparent: !0, opacity: 0.9 }), 0, 0.15, 0), D(b.ring(0.5, 0.62, 18), ke(col, 1.2, { transparent: !0, opacity: 0.55, depthWrite: !1 }), 0, 0.04, 0)), g.position.set(p.x, 0, p.z));
       let L = yn(col, 1.4, 0.4);
       ((L.position.y = 0.5), g.add(L));
-      ((C && C.sk !== "H" && C.g ? C.g : G.group).add(g), HH_TRAPS.push({ k: T.k, x: p.x, z: p.z, o: g, C, arm: 0.8, life: 600 }));
+      ((C && C.sk !== "H" && C.g ? C.g : G.group).add(g), HH_TRAPS.push({ k: T.k, x: p.x, z: p.z, o: g, C, arm: 0.8, life: 600 * (v8Relic("locket") ? 1.5 : 1) }));
       (Pe.ward(), at({ p: [p.x, 0.4, p.z], c: [col, "#ffffff"], n: 14, sp: 1.2, up: 1.4, s: 0.2, life: 0.6 }), z.hud());
       return !0;
     }
-    if (T.id === "ward") {
-      let best = -1,
-        bd = 4.5;
-      za.forEach((r, i) => {
-        let q = nt(p.x, p.z, r.x, r.z);
-        q < bd && ((bd = q), (best = i));
-      });
-      if (best < 0) return (Pe.fail(), z.toast("Wards go on the glowing rings by the roads. Tap one.", 2400), !0);
-      return ((I.pause = !0), z.wardPick(best), !0);
+    if (T.id === "pour") {
+      if (hhInWild()) return (Pe.fail(), z.toast("Pour your wards in your own yard.", 1800), !0);
+      if (d > 12) return (Pe.fail(), z.toast("Too far. Pour nearer to you.", 1800), !0);
+      return (v8PourAt(T.k, p.x, p.z), !0);
     }
     if (T.id === "bait") {
       let S = I.S;
@@ -18840,8 +18833,10 @@ ${post ? `<h3>The post</h3>${post}` : ""}
   // traps: torch-bearers at home, beasts in the wilds
   function hhTrapTick(dt) {
     hhTool.cd > 0 && ((hhTool.cd -= dt), z.cd(Dt(1 - hhTool.cd / 1.8, 0, 1), "#sec"));
+    v8Tick(dt);
     if (!HH_TRAPS.length) return;
     for (let T of HH_TRAPS) {
+      T.life < 120 && T.life > 0 && T.o.scale.setScalar(Math.max(0.4, T.life / 120));
       if (((T.arm -= dt), (T.life -= dt), T.arm > 0)) continue;
       T.o.rotation.y += dt * 1.2;
       let th = Re[T.k].th || { k: "bolt", rad: 2, dmg: 1 },
@@ -18930,7 +18925,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     let ring = (x, z, r, n) => Array.from({ length: n }, (_, i) => `<rect x="${X(x) + Math.cos((i / n) * 6.28) * r - 2}" y="${Y(z) + Math.sin((i / n) * 6.28) * r - 3}" width="4" height="6" fill="#8a8a80" stroke="${ink}" stroke-width=".8"/>`).join("");
     o += ring(12, -9, 13, 9) + lab(12, -13.4, "Wayring") + ring(-6.6, 9.4, 9, 7) + lab(-6.6, 13.2, "ward stones", "sm");
     // ward rings on a raid night
-    W && W.rt && za.forEach((r, i) => (o += `<circle cx="${X(r.x)}" cy="${Y(r.z)}" r="6" fill="${W.wards[i] ? "#bfaaf7" : "none"}" stroke="#6a4ab0" stroke-width="1.4" stroke-dasharray="3 2"/>`));
+    hhPours.forEach((q) => (o += `<circle cx="${X(q.x)}" cy="${Y(q.z)}" r="6" fill="${Re[q.pk].c}" fill-opacity=".55" stroke="#6a4ab0" stroke-width="1.2"/>`));
     // defences you have set
     S.def && S.def.put.forEach((it) => (o += `<circle cx="${X(it.x)}" cy="${Y(it.z)}" r="5" fill="#6a4a8a" stroke="${ink}"/><text x="${X(it.x)}" y="${Y(it.z) + 3}" class="ylab tiny" fill="#fff">${HH_DEF[it.k].n[0]}</text>`));
     S.def && S.def.porch.length && (o += `<rect x="${X(2.7) - 5}" y="${Y(6.4) + 4}" width="10" height="8" fill="#a87a4a" stroke="${ink}"/>`);
@@ -18962,7 +18957,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     return `<div class="ymap"><h4>Hollow Hill <small>your yard, drawn from memory</small></h4><svg viewBox="0 0 360 360"><defs><filter id="ywob"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><radialGradient id="yparch" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#efe0b8"/><stop offset=".8" stop-color="#d8c08a"/><stop offset="1" stop-color="#b8985a"/></radialGradient></defs><rect x="2" y="2" width="356" height="356" rx="10" fill="url(#yparch)" filter="url(#ywob)"/><g filter="url(#ywob)">${o}</g></svg></div>`;
   }
 
-  var HH_BUILD = "hh-2612060330";
+  var HH_BUILD = "hh-2612061330";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
@@ -19326,6 +19321,1122 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     plan: () => hhPlanVisitors(),
     mini: (k) => ({ skein: hhSkeinOpen, ward: hhWardOpen, jars: hhJarOpen, morris: () => mmStart(), kids: () => kidsStart(), riddle: () => rdStart() })[k](),
   };
+
+  // =====================================================================
+  //  v8 · THE ACTION RING, POURS THAT LINGER, AND POP-UP DUNGEONS
+  //
+  //  Tap the Action button to use the tool it shows. Hold it for half a
+  //  second and the rest of your tools fan out around it.
+  //
+  //  The glowing rings are gone. Wards are potions you pour on the ground
+  //  wherever you want them, anywhere in the yard. They linger for a day
+  //  or two, fade, and are never given back.
+  //
+  //  Out in the wilds a cave mouth or a stone tower will sometimes pop up
+  //  for a day. Walk in. Every one is a seeded labyrinth with reagents,
+  //  chests, a small errand, and now and then something unique.
+  // =====================================================================
+  var hhPours = [];
+  var v8H = (s) => {
+    let h = 2166136261;
+    s = String(s);
+    for (let i = 0; i < s.length; i++) ((h ^= s.charCodeAt(i)), (h = Math.imul(h, 16777619)));
+    return h >>> 0;
+  };
+  var v8R = (seed) => {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  var v8Relic = (k) => !!(I.S && I.S.relics && I.S.relics[k]);
+  var v8Svg = (p, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
+  var V8_IC = {
+    blink: v8Svg('<path d="M3 20.5c2.6-.8 4.8-2.5 6.4-4.8" stroke-dasharray="1 3.4"/><path d="M15.2 3.2l1.7 4.3 4.3 1.7-4.3 1.7-1.7 4.3-1.7-4.3-4.3-1.7 4.3-1.7z" fill="currentColor"/>'),
+    hex: v8Svg('<path d="M3.5 14.6C3.5 10.2 7 7.8 12 7.8s8.5 2.4 8.5 6.8-3.5 5-8.5 5-8.5-.6-8.5-5z"/><circle cx="7.7" cy="7.4" r="2.4"/><circle cx="16.3" cy="7.4" r="2.4"/><path d="M8 14.6c2.4 1.6 5.6 1.6 8 0"/>'),
+    trap: v8Svg('<path d="M3 18.5h18"/><path d="M4.2 18.5l2.2-7.5 2.2 7.5 2.2-7.5 2.2 7.5 2.2-7.5 2.2 7.5"/><circle cx="19.6" cy="9" r="1.1" fill="currentColor"/>'),
+    pour: v8Svg('<path d="M8 3.2h8"/><path d="M9.8 3.2v5.3L5 16.8a2.6 2.6 0 0 0 2.3 3.9h9.4a2.6 2.6 0 0 0 2.3-3.9L14.2 8.5V3.2"/><path d="M7.4 14.8h9.2"/>'),
+    bait: v8Svg('<path d="M12 2.8v4.6M12 16.6v4.6M2.8 12h4.6M16.6 12h4.6M5.5 5.5l3.2 3.2M15.3 15.3l3.2 3.2M18.5 5.5l-3.2 3.2M8.7 15.3l-3.2 3.2"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/>'),
+    relic: v8Svg('<path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1 5.6L12 15.6 7.1 18.4l1-5.6L4 8.9l5.6-.7z"/>'),
+  };
+
+  // ---------------------------------------------------------------
+  //  new reagents and the potions they make
+  // ---------------------------------------------------------------
+  (function v8Reagents() {
+    let R = {
+      geode: { n: "Geode heart", r: 2, c: "#cfa8ff", c2: "#5a3a9a", shape: "crystal", src: "Caves: split from the walls and the vault chests" },
+      deepmoss: { n: "Deepmoss", r: 2, c: "#58d6a8", c2: "#1a4a3a", shape: "moss", src: "Caves: grows where no sun reaches" },
+      glowsilk: { n: "Glow-worm silk", r: 2, c: "#9cfff0", c2: "#2a6a7a", shape: "cocoon", src: "Caves: hung from the ceilings" },
+      vaultdust: { n: "Vault dust", r: 2, c: "#e8d6a0", c2: "#6a5a2a", shape: "bone", src: "Towers: swept from sealed floors" },
+      ironrose: { n: "Iron rose", r: 2, c: "#d0743a", c2: "#3a2a1a", shape: "flower", src: "Towers: blooms in the mortar" },
+      starfall: { n: "Starfall tear", r: 2, ultra: 1, c: "#fff1b0", c2: "#ff9fe6", shape: "star", src: "Ultra rare. Only ever in a dungeon vault" },
+      hollowpearl: { n: "Hollow pearl", r: 2, ultra: 1, c: "#d8f4ff", c2: "#7a8aff", shape: "orb", src: "Ultra rare. Only ever in a dungeon vault" },
+    };
+    for (let k in R) ((et[k] = { b: "home", ...R[k], dun: 1 }), xn.push(k));
+    let P = [
+      { k: "deepcord", n: "Deepmoss Cordial", cat: "heal", r: ["deepmoss", "moon"], v: 34, c: "#58d6a8", tags: ["heal"], d: "Cold, green and very good for the chest." },
+      { k: "geodetea", n: "Geode Tonic", cat: "trade", r: ["geode", "salt"], v: 46, c: "#cfa8ff", tags: ["luck", "coin"], d: "Tastes of struck flint. Merchants pay for the sparkle." },
+      { k: "wormlamp", n: "Glow-worm Lamp", cat: "trade", r: ["glowsilk", "glow"], v: 38, c: "#9cfff0", tags: ["luck"], d: "A little light in a bottle that does not go out." },
+      { k: "vaultwash", n: "Vault Wash", cat: "heal", r: ["vaultdust", "bone"], v: 36, c: "#e8d6a0", tags: ["heal"], d: "Scours out old sickness. Smells of a shut room." },
+      { k: "rosetea", n: "Iron Rose Tea", cat: "trade", r: ["ironrose", "ash"], v: 40, c: "#d0743a", tags: ["luck", "love"], d: "Bitter, warm and strangely romantic." },
+      { k: "starelix", n: "Starfall Elixir", cat: "trade", r: ["starfall", "moon"], v: 140, c: "#fff1b0", tags: ["luck", "coin"], d: "One drop of a star. Sells like a small fortune." },
+      { k: "pearldew", n: "Pearl Dew", cat: "trade", r: ["hollowpearl", "dew"], v: 130, c: "#d8f4ff", tags: ["luck", "beauty"], d: "Dew that remembers the deep. Very dear." },
+    ];
+    for (let q of P) {
+      let key = Ls(q.r);
+      if (xx[key]) continue;
+      ((Re[q.k] = { n: q.n, cat: q.cat, r: q.r, v: q.v, c: q.c, tags: q.tags, d: q.d }), Ut.push(q.k), (xx[key] = q.k));
+    }
+  })();
+  var V8_RELICS = {
+    sigil: { n: "Warden's Sigil", c: "#9ef07a", d: "One more free toad hex every night." },
+    locket: { n: "Ember Locket", c: "#ff9a6a", d: "Potions you pour and traps you lay last half again as long." },
+    ladle: { n: "Brewer's Ladle", c: "#bfaaf7", d: "Poured potions reach a quarter further." },
+    lamp: { n: "Miner's Lamp", c: "#f3d07a", d: "Your light carries further underground, and chests glint through the walls." },
+    trowel: { n: "Seeker's Trowel", c: "#cfe3ef", d: "Reagent nodes underground give one extra pinch." },
+  };
+
+  // ---------------------------------------------------------------
+  //  POURS: potions on the ground, anywhere in the yard
+  // ---------------------------------------------------------------
+  var V8_POUR_LIFE = 48; // game hours until a pour has faded away
+  var v8PourOwner = null,
+    v8PourT = 0;
+  var v8PourLife = () => V8_POUR_LIFE * (v8Relic("locket") ? 1.5 : 1);
+  // nearest point on any road: which lane, how far along it, how far off it
+  function v8NearLane(x, z) {
+    let best = { lane: 0, s: 0, d: 1e9, x, z };
+    Os.forEach((n, li) => {
+      for (let i = 1; i < n.p.length; i++) {
+        let [ax, az] = n.p[i - 1],
+          [bx, bz] = n.p[i],
+          dx = bx - ax,
+          dz = bz - az,
+          u = Dt(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1),
+          px = ax + dx * u,
+          pz = az + dz * u,
+          d = Math.hypot(x - px, z - pz);
+        d < best.d && (best = { lane: li, s: n.cum[i - 1] + Math.hypot(dx, dz) * u, d, x: px, z: pz });
+      }
+    });
+    return best;
+  }
+  function v8PourMake(rec) {
+    let k = rec.pk,
+      def = Re[k],
+      i = def.w,
+      near = v8NearLane(rec.x, rec.z),
+      a = i.k === "thorn" && nn("hedge") ? 1.5 : 1,
+      grp = m2(i.k, def.c),
+      rad = (i.rad || 1.5) * (v8Relic("ladle") ? 1.25 : 1);
+    grp.position.set(rec.x, 0, rec.z);
+    let pd = new ie.Mesh(
+      new ie.CircleGeometry(Math.min(3.4, 0.6 + rad * 0.55), 28).rotateX(-Math.PI / 2),
+      new ie.MeshBasicMaterial({ color: def.c, transparent: !0, opacity: 0.5, depthWrite: !1 }),
+    );
+    ((pd.position.y = 0.05), (pd.renderOrder = 2), grp.add(pd), (grp.userData.pd = pd));
+    G.group.add(grp);
+    return {
+      pk: k,
+      ...i,
+      rad,
+      hp: rec.hp != null ? rec.hp : (i.hp || 0) * a,
+      hp0: (i.hp || 0) * a,
+      chg: rec.chg != null ? rec.chg : i.ch || 0,
+      ch0: i.ch || 0,
+      uses: rec.uses != null ? rec.uses : i.k === "fire" && nn("ember") ? 2 : 1,
+      act: 0,
+      cd: rec.cd || 0,
+      fired: !1,
+      spent: !1,
+      o: grp,
+      lane: near.lane,
+      s: near.s,
+      x: rec.x,
+      z: rec.z,
+      rec,
+      pour: !0,
+    };
+  }
+  function v8PourAt(k, x, z) {
+    let S = I.S,
+      def = Re[k];
+    if (!S || !def || !def.w || !(S.pot[k] > 0)) return !1;
+    if (def.w.k === "thorn") {
+      let n = v8NearLane(x, z);
+      if (n.d > 5.5) return (Pe.fail(), z_.toast("Thorns only hold a road. Pour them right on the lane.", 2600), !1);
+      ((x = n.x), (z = n.z));
+    }
+    S.pot[k]--;
+    let rec = { pk: k, x: +x.toFixed(2), z: +z.toFixed(2), born: hhAbsH() };
+    ((S.pours = S.pours || []).push(rec), hhPours.push(v8PourMake(rec)));
+    (Pe.ward(),
+      at({ p: [x, 0.5, z], c: [Re[k].c, "#ffffff"], n: 26, sp: 2.2, up: 2.4, grav: 5, s: 0.22, life: 0.8 }),
+      kn({ p: [x, 0.3, z], c: Re[k].c, n: 5, sp: 0.6, up: 0.5, s: 1.2, grow: 1, life: 1.1, a: 0.4 }),
+      z_.hud());
+    return !0;
+  }
+  function v8PourSync() {
+    let S = I.S;
+    if (!S || !G || !G.group) return;
+    for (let o of hhPours) G.group.remove(o.o);
+    hhPours.length = 0;
+    v8PourOwner = S;
+    S.pours = (S.pours || []).filter((r) => Re[r.pk] && Re[r.pk].w && hhAbsH() - r.born < v8PourLife());
+    for (let r of S.pours) hhPours.push(v8PourMake(r));
+  }
+  function v8PourTick(dt) {
+    let S = I.S;
+    if (!S) return;
+    if (v8PourOwner !== S) v8PourSync();
+    if (((v8PourT -= dt), v8PourT > 0)) return;
+    v8PourT = 0.5;
+    let now = hhAbsH(),
+      L = v8PourLife();
+    for (let i = hhPours.length - 1; i >= 0; i--) {
+      let o = hhPours[i],
+        r = o.rec,
+        age = now - r.born;
+      if (o.spent || age >= L) {
+        (G.group.remove(o.o), o.spent || kn({ p: [o.x, 0.4, o.z], c: "#9a9a9a", n: 4, sp: 0.4, up: 0.5, s: 1, grow: 1, life: 1, a: 0.3 }));
+        o.o.userData.pd && (o.o.userData.pd.geometry.dispose(), o.o.userData.pd.material.dispose());
+        (hhPours.splice(i, 1), (S.pours = S.pours.filter((q) => q !== r)));
+        continue;
+      }
+      let f = Dt((age - L / 2) / (L / 2), 0, 1),
+        pd = o.o.userData.pd;
+      (pd && (pd.material.opacity = 0.5 * (1 - 0.88 * f)), o.k !== "thorn" && o.o.scale.setScalar(1 - 0.45 * f));
+      ((r.hp = o.hp), (r.chg = o.chg), (r.uses = o.uses), (r.cd = o.cd));
+    }
+  }
+  var z_ = null; // the UI object, filled in once the game has built it (see v8Boot)
+
+  // ---------------------------------------------------------------
+  //  THE ACTION RING: tap to use, hold for the rest
+  // ---------------------------------------------------------------
+  var v8Rad = { el: null, open: !1, down: !1, t: 0, hov: -1, pts: [], pid: -1 };
+  function v8ToolFace(T) {
+    return T.k ? `<img src="${rn(T.k)}" alt=""><em class="rbadge">${V8_IC[T.ic]}</em>` : V8_IC[T.ic] || "";
+  }
+  function v8RadEl() {
+    if (v8Rad.el) return v8Rad.el;
+    let el = document.createElement("div");
+    ((el.id = "radial"), (el.hidden = !0), (el.innerHTML = '<div class="rscrim"></div><div class="rcap"></div>'));
+    Oe("#app").appendChild(el);
+    el.querySelector(".rscrim").addEventListener("pointerdown", (e) => (e.preventDefault(), e.stopPropagation(), v8RadClose()));
+    return (v8Rad.el = el);
+  }
+  function v8RadClose() {
+    v8Rad.open = !1;
+    v8Rad.hov = -1;
+    v8Rad.el && (v8Rad.el.hidden = !0);
+  }
+  function v8RadOpen() {
+    let L = hhTools();
+    if (L.length < 2 || I.mode !== "home") return !1;
+    let el = v8RadEl(),
+      sec = Oe("#sec"),
+      r = sec.getBoundingClientRect(),
+      ap = Oe("#app").getBoundingClientRect(),
+      cx = r.left + r.width / 2 - ap.left,
+      cy = r.top + r.height / 2 - ap.top,
+      a0 = Math.PI * 0.9,
+      a1 = Math.PI * 1.58,
+      rings = [],
+      left = L.length,
+      rad = 82;
+    for (; left > 0; rad += 62) {
+      let cap = Math.max(2, Math.floor(((a1 - a0) * rad) / 58) + 1),
+        n = Math.min(cap, left);
+      (rings.push([rad, n]), (left -= n));
+    }
+    el.querySelectorAll(".rdl").forEach((x) => x.remove());
+    v8Rad.pts = [];
+    let idx = 0;
+    for (let [rr, n] of rings)
+      for (let j = 0; j < n; j++, idx++) {
+        let ang = n === 1 ? (a0 + a1) / 2 : a0 + ((a1 - a0) * j) / (n - 1),
+          x = Dt(cx + Math.cos(ang) * rr, 34, ap.width - 34),
+          y = Dt(cy + Math.sin(ang) * rr, 96, ap.height - 34),
+          T = L[idx],
+          bt = document.createElement("button");
+        ((bt.className = "rdl" + (idx === hhTool.i ? " cur" : "")),
+          (bt.style.left = x + "px"),
+          (bt.style.top = y + "px"),
+          bt.style.setProperty("--dx", cx - x + "px"),
+          bt.style.setProperty("--dy", cy - y + "px"),
+          bt.style.setProperty("--d", idx * 22 + "ms"),
+          (bt.setAttribute("aria-label", T.n)),
+          (bt.innerHTML = v8ToolFace(T) + (T.cnt != null ? `<small>${T.cnt}</small>` : "")));
+        if (T.c) bt.style.setProperty("color", T.c);
+        const ii = idx;
+        (bt.addEventListener("pointerdown", (e) => (e.preventDefault(), e.stopPropagation(), !v8Rad.down && v8RadPick(ii))), el.appendChild(bt), v8Rad.pts.push({ x, y, i: idx }));
+      }
+    let cap = el.querySelector(".rcap");
+    ((cap.style.top = Math.max(70, cy - rad - 6) + "px"), (cap.textContent = L[hhTool.i] ? L[hhTool.i].n : ""));
+    (el.style.setProperty("--cx", cx + "px"), el.style.setProperty("--cy", cy + "px"));
+    ((el.hidden = !1), (v8Rad.open = !0), (v8Rad.hov = -1), Pe.ui(), navigator.vibrate && navigator.vibrate(8));
+    return !0;
+  }
+  function v8RadHover(clientX, clientY) {
+    if (!v8Rad.open) return;
+    let ap = Oe("#app").getBoundingClientRect(),
+      x = clientX - ap.left,
+      y = clientY - ap.top,
+      best = -1,
+      bd = 38;
+    for (let p of v8Rad.pts) {
+      let d = Math.hypot(p.x - x, p.y - y);
+      d < bd && ((bd = d), (best = p.i));
+    }
+    if (best === v8Rad.hov) return;
+    v8Rad.hov = best;
+    v8Rad.el.querySelectorAll(".rdl").forEach((b2, i) => b2.classList.toggle("hov", i === best));
+    let L = hhTools();
+    v8Rad.el.querySelector(".rcap").textContent = L[best >= 0 ? best : hhTool.i] ? L[best >= 0 ? best : hhTool.i].n : "";
+    best >= 0 && navigator.vibrate && navigator.vibrate(4);
+  }
+  function v8RadPick(i) {
+    let L = hhTools();
+    if (!L[i]) return v8RadClose();
+    (v8RadClose(), (hhTool.i = i), (hhTool.armed = null), document.body.classList.remove("aiming"), hhToolBtn(), hhToolPress());
+  }
+  function v8RadWire() {
+    let ctl = Oe("#ctl");
+    if (!ctl || ctl.dataset.v8) return;
+    ctl.dataset.v8 = "1";
+    ctl.addEventListener(
+      "pointerdown",
+      (e) => {
+        let sec = e.target.closest && e.target.closest("#sec");
+        if (!sec || sec.hidden || document.body.dataset.mode !== "home" || z_.held) return;
+        (e.preventDefault(), e.stopPropagation(), Er());
+        ((v8Rad.down = !0), (v8Rad.pid = e.pointerId), clearTimeout(v8Rad.t));
+        v8Rad.t = setTimeout(() => v8Rad.down && v8RadOpen(), 450);
+      },
+      !0,
+    );
+    addEventListener("pointermove", (e) => v8Rad.open && v8RadHover(e.clientX, e.clientY));
+    let up = (e) => {
+      if (!v8Rad.down) return;
+      ((v8Rad.down = !1), clearTimeout(v8Rad.t));
+      if (e.type === "pointercancel") return v8RadClose();
+      if (!v8Rad.open) return void hhToolPress();
+      v8Rad.hov >= 0 && v8RadPick(v8Rad.hov);
+    };
+    (addEventListener("pointerup", up, !0), addEventListener("pointercancel", up, !0));
+    addEventListener("keydown", (e) => e.key === "Escape" && v8Rad.open && v8RadClose());
+  }
+
+  // ---------------------------------------------------------------
+  //  DUNGEONS: a cave mouth or a stone tower pops up in the wilds
+  // ---------------------------------------------------------------
+  var V8_PAL = ["#a8a4d0", "#2a2230", 2.0, "#ffd2a0", 0.45, "#0b0910", 26, 66, "#04040a", "#0b0910", 0.25, 1.2];
+  var V8_NAMES = {
+    cave: ["Hollow Gullet", "Mossmouth Cave", "Weeping Grotto", "Badger's Throat", "Glimmer Cleft", "Old Wyrm Burrow", "Drip Hollow"],
+    tower: ["Toppled Watchtower", "Hermit's Keep", "Drowned Belfry", "Tithe Tower", "Lantern Spire", "Brickmaid's Folly", "Crow Stair"],
+  };
+  var v8Dun = { on: !1, busy: !1, rec: null, g: null, saveWalls: null, walls: [], items: [], haz: [], fires: [], disp: [], labels: [], t: 0, gain: null, exit: null, gate: null, cool: 0, chip: null, owner: null, rollT: 0, syncT: 0 };
+  var v8Ent = [];
+
+  // a perfect maze, braided a little. towers are mirrored left to right; caves are cut to a round
+  function v8Maze(kind, seed, tier) {
+    let R = v8R(seed),
+      P = 4,
+      W,
+      H,
+      rad = 0,
+      inside;
+    if (kind === "tower") {
+      ((W = 7 + 2 * (tier - 1)), (H = 9 + 2 * (tier - 1)));
+      inside = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+    } else {
+      ((rad = 4 + (tier - 1)), (W = H = rad * 2 + 1));
+      inside = (x, y) => x >= 0 && x < W && y >= 0 && y < H && (x - rad) ** 2 + (y - rad) ** 2 <= rad * rad + 0.5;
+    }
+    let open = new Set(),
+      eKey = (ax, ay, bx, by) => (bx !== ax ? "h" + Math.min(ax, bx) + "," + ay : "v" + ax + "," + Math.min(ay, by)),
+      isOpen = (ax, ay, bx, by) => open.has(eKey(ax, ay, bx, by)),
+      link = (ax, ay, bx, by) => open.add(eKey(ax, ay, bx, by)),
+      dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]],
+      cx = (W - 1) / 2,
+      lim = kind === "tower" ? (x, y) => x >= 0 && x <= cx && y >= 0 && y < H : inside,
+      sx = kind === "tower" ? cx : rad,
+      sy = H - 1,
+      seen = new Set([sx + "," + sy]),
+      stack = [[sx, sy]];
+    while (stack.length) {
+      let [x, y] = stack[stack.length - 1],
+        opts = dirs.filter(([dx, dy]) => lim(x + dx, y + dy) && !seen.has(x + dx + "," + (y + dy)));
+      if (!opts.length) {
+        stack.pop();
+        continue;
+      }
+      let [dx, dy] = opts[Math.floor(R() * opts.length)];
+      (link(x, y, x + dx, y + dy), seen.add(x + dx + "," + (y + dy)), stack.push([x + dx, y + dy]));
+    }
+    if (kind === "tower") {
+      for (let k = 0, n = Math.floor(W * H * 0.05); k < n; k++) {
+        let x = Math.floor(R() * (cx + 1)),
+          y = Math.floor(R() * H),
+          [dx, dy] = dirs[Math.floor(R() * 4)];
+        lim(x + dx, y + dy) && link(x, y, x + dx, y + dy);
+      }
+      for (let key of [...open]) {
+        let m = key.match(/^([hv])(\d+),(\d+)$/),
+          x = +m[2],
+          y = +m[3];
+        m[1] === "h" ? open.add("h" + (W - 2 - x) + "," + y) : x < cx && open.add("v" + (W - 1 - x) + "," + y);
+      }
+    } else {
+      let all = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) inside(x, y) && all.push([x, y]);
+      for (let k = 0, n = Math.floor(all.length * 0.14); k < n; k++) {
+        let [x, y] = all[Math.floor(R() * all.length)],
+          [dx, dy] = dirs[Math.floor(R() * 4)];
+        inside(x + dx, y + dy) && link(x, y, x + dx, y + dy);
+      }
+    }
+    let nb = (x, y) => dirs.map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => inside(a, b) && isOpen(x, y, a, b)),
+      dist = new Map([[sx + "," + sy, 0]]),
+      q = [[sx, sy]];
+    for (let i = 0; i < q.length; i++) {
+      let [x, y] = q[i];
+      for (let [a, b] of nb(x, y)) dist.has(a + "," + b) || (dist.set(a + "," + b, dist.get(x + "," + y) + 1), q.push([a, b]));
+    }
+    let d = (c) => dist.get(c[0] + "," + c[1]),
+      dead = q.filter(([x, y]) => nb(x, y).length === 1 && !(x === sx && y === sy)).sort((a, b) => d(b) - d(a));
+    return { kind, W, H, P, rad, sx, sy, inside, isOpen, nb, dist, cells: q, dead, d };
+  }
+  var v8Cp = (M, bx, bz, x, y) => ({ x: bx + (x - (M.W - 1) / 2) * M.P, z: bz + (y - (M.H - 1) / 2) * M.P });
+  function v8Walls(M, bx, bz) {
+    let out = [],
+      h = M.P / 2;
+    for (let y = 0; y < M.H; y++)
+      for (let x = 0; x < M.W; x++) {
+        if (!M.inside(x, y)) continue;
+        let p = v8Cp(M, bx, bz, x, y);
+        (!M.inside(x + 1, y) || !M.isOpen(x, y, x + 1, y)) && out.push([p.x + h, p.z - h, p.x + h, p.z + h]);
+        (!M.inside(x, y + 1) || !M.isOpen(x, y, x, y + 1)) && out.push([p.x - h, p.z + h, p.x + h, p.z + h]);
+        !M.inside(x - 1, y) && out.push([p.x - h, p.z - h, p.x - h, p.z + h]);
+        !M.inside(x, y - 1) && out.push([p.x - h, p.z - h, p.x + h, p.z - h]);
+      }
+    return out;
+  }
+  function v8TowerMesh(bd, walls, R) {
+    let cols = ["#8e4c3c", "#9c5a46", "#82443a", "#a86a50", "#7a4a40"],
+      pil = new Set(),
+      T = 0.8;
+    for (let [x1, z1, x2, z2] of walls) {
+      let hz = Math.abs(x2 - x1) > 0.1,
+        L = (hz ? Math.abs(x2 - x1) : Math.abs(z2 - z1)) + T,
+        mx = (x1 + x2) / 2,
+        mz = (z1 + z2) / 2;
+      bd.add(b.box(hz ? L : T - 0.1, 1.4, hz ? T - 0.1 : L), "#3c2e2a", mx, 0.7, mz);
+      for (let c = 0; c < 3; c++) {
+        let seg = c % 2 ? [L / 6, L / 3, L / 3, L / 6] : [L / 3, L / 3, L / 3],
+          pos = -L / 2;
+        for (let len of seg) {
+          let cc = pos + len / 2;
+          pos += len;
+          bd.add(b.box(hz ? len - 0.07 : T, 0.44, hz ? T : len - 0.07), cols[Math.floor(R() * cols.length)], mx + (hz ? cc : 0), 0.24 + c * 0.46, mz + (hz ? 0 : cc));
+        }
+      }
+      bd.add(b.box(hz ? L : T + 0.12, 0.14, hz ? T + 0.12 : L), "#6c6c76", mx, 1.45, mz);
+      for (let [px, pz] of [[x1, z1], [x2, z2]]) {
+        let k = px.toFixed(1) + "," + pz.toFixed(1);
+        pil.has(k) || (pil.add(k), bd.add(b.box(1.0, 1.62, 1.0), "#7c7c86", px, 0.81, pz));
+      }
+    }
+  }
+  function v8CaveMesh(bd, walls, M, base, R) {
+    let cols = ["#7a6e64", "#8a7e72", "#6a5f56", "#9a8a78", "#6f7c62"],
+      pick = () => cols[Math.floor(R() * cols.length)];
+    for (let [x1, z1, x2, z2] of walls) {
+      let len = Math.hypot(x2 - x1, z2 - z1),
+        nx = -(z2 - z1) / len,
+        nz = (x2 - x1) / len;
+      for (let i = 0; i < 3; i++) {
+        let t = (i + 0.5) / 3,
+          jl = (R() - 0.5) * 0.7,
+          r = 0.5 + R() * 0.35,
+          hg = 0.7 + R() * 0.7;
+        bd.add(b.ico(1, 0), pick(), x1 + (x2 - x1) * t + nx * jl, hg * 0.42, z1 + (z2 - z1) * t + nz * jl, R() * 3, R() * 6, R() * 3, r * 1.15, hg, r * 1.15, 0.55);
+      }
+      if (R() < 0.2) {
+        let t = R();
+        bd.add(b.cone(0.5, 2.3, 5), pick(), x1 + (x2 - x1) * t, 1.05, z1 + (z2 - z1) * t, 0, R() * 6, 0, 1, 1, 1, 0.3);
+      }
+    }
+    let ring = (M.rad + 0.5) * M.P + 2.2,
+      cn = Math.floor(ring * 1.3);
+    for (let i = 0; i < cn; i++) {
+      let a = (i / cn) * Math.PI * 2,
+        rr = ring + R() * 2.2;
+      bd.add(b.ico(1, 0), pick(), base.x + Math.cos(a) * rr, 0.8, base.z + Math.sin(a) * rr, R() * 3, R() * 6, R() * 3, 1.8 + R() * 1.4, 1.0 + R() * 0.9, 1.8 + R() * 1.4, 0.5);
+    }
+    for (let i = 0; i < 34; i++) {
+      let c = M.cells[Math.floor(R() * M.cells.length)],
+        p = v8Cp(M, base.x, base.z, c[0], c[1]);
+      bd.add(b.ico(1, 0), "#3a342e", p.x + (R() - 0.5) * 3, 0.02, p.z + (R() - 0.5) * 3, 0, R() * 6, 0, 1.1 + R(), 0.05, 1.1 + R(), 0.3);
+    }
+  }
+  function v8FloorTex(R) {
+    let c = document.createElement("canvas");
+    c.width = c.height = 128;
+    let g = c.getContext("2d");
+    ((g.fillStyle = "#2a2830"), g.fillRect(0, 0, 128, 128));
+    for (let y = 0; y < 2; y++)
+      for (let x = 0; x < 2; x++) {
+        let l = 38 + Math.floor(R() * 12);
+        ((g.fillStyle = `rgb(${l},${l - 2},${l + 6})`), g.fillRect(x * 64 + 3, y * 64 + 3, 58, 58));
+      }
+    let t = new ie.CanvasTexture(c);
+    return ((t.wrapS = t.wrapT = 1000), t);
+  }
+
+  // what is in a dungeon, by seed. returns the list of things placed in it
+  function v8DunPlan(rec, M, R) {
+    let S = I.S,
+      cave = rec.kind === "cave",
+      used = new Set([M.sx + "," + M.sy]),
+      key = (c) => c[0] + "," + c[1],
+      dead = M.dead.slice(),
+      free = () => M.cells.filter((c) => !used.has(key(c)) && M.d(c) > 2),
+      shuffle = (a) => {
+        for (let i = a.length - 1; i > 0; i--) {
+          let j = Math.floor(R() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      },
+      take = (c) => (used.add(key(c)), c),
+      items = [],
+      goal = take(dead.length ? dead.shift() : M.cells.slice().sort((a, b) => M.d(b) - M.d(a))[0]),
+      rare = cave ? ["geode", "geode", "deepmoss", "deepmoss", "glowsilk", "glowsilk", "glow", "frost"] : ["vaultdust", "vaultdust", "ironrose", "ironrose", "iron", "bone"],
+      ultra = cave ? "hollowpearl" : "starfall",
+      sigilQ = rec.q.t === "sigils";
+    items.push({ id: "G", k: sigilQ ? "vault" : "locket", cell: goal });
+    if (sigilQ) {
+      let far = dead.slice(0, 3);
+      while (far.length < 3) {
+        let f = free().sort((a, b) => M.d(b) - M.d(a));
+        far.push(f[Math.min(far.length, f.length - 1)]);
+      }
+      far.forEach((c, i) => (dead.includes(c) && dead.splice(dead.indexOf(c), 1), items.push({ id: "s" + i, k: "sigil", cell: take(c) })));
+    }
+    let nc = 1 + rec.tier,
+      pool = shuffle(dead.slice()).concat(shuffle(free()));
+    for (let i = 0; i < nc && pool.length; i++) {
+      let c = pool.shift();
+      used.has(key(c)) || items.push({ id: "c" + i, k: "chest", cell: take(c) });
+    }
+    for (let i = 0, nn2 = 3 + rec.tier; i < nn2; i++) {
+      let f = free();
+      if (!f.length) break;
+      let c = take(f[Math.floor(R() * f.length)]),
+        ul = R() < 0.03 + rec.tier * 0.015;
+      items.push({ id: "n" + i, k: "node", cell: c, rg: ul ? ultra : rare[Math.floor(R() * rare.length)] });
+    }
+    let haz = [];
+    for (let i = 0, nh = 2 + rec.tier * 2; i < nh; i++) {
+      let f = M.cells.filter((c) => !used.has(key(c)) && M.nb(c[0], c[1]).length >= 2 && M.d(c) > 1);
+      if (!f.length) break;
+      haz.push({ cell: take(f[Math.floor(R() * f.length)]), ph: R() * 3 });
+    }
+    let fires = [],
+      f2 = shuffle(M.cells.filter((c) => !(c[0] === M.sx && c[1] === M.sy)));
+    for (let i = 0; i < Math.min(7, f2.length); i++) fires.push(f2[i]);
+    return { items, haz, fires, goal, ultra };
+  }
+  var v8Pickup = {
+    chest(gold) {
+      let g = new ie.Group(),
+        wood = K(gold ? "#c8a040" : "#6a4a2a"),
+        trim = K(gold ? "#fff0a0" : "#2a1c10"),
+        lid = D(b.box(1.06, 0.22, 0.72), wood, 0, 0.62, 0);
+      (g.add(D(b.box(1.0, 0.5, 0.66), wood, 0, 0.25, 0), D(b.box(1.08, 0.08, 0.7), trim, 0, 0.5, 0), lid, D(b.box(0.14, 0.2, 0.06), K("#ffd27a"), 0, 0.5, 0.38)), (g.userData.lid = lid));
+      return g;
+    },
+    sigil() {
+      let g = new ie.Group(),
+        o = D(b.oct(0.34), ke("#c9a6ff", 2.6), 0, 0.95, 0, 0, 0, 0, 1, 1.5, 1),
+        s = yn("#b48aff", 2.2, 0.7);
+      return (s.position.y = 0.95, g.add(o, s), (g.userData.spin = o), g);
+    },
+    locket() {
+      let g = new ie.Group(),
+        o = D(b.tor(0.17, 0.05, 10, 6), ke("#ffd27a", 2), 0, 0.75, 0),
+        s = yn("#ffd27a", 1.8, 0.7);
+      return (s.position.y = 0.75, g.add(o, D(b.sph(0.13, 8, 6), ke("#ffe9a8", 2.2), 0, 0.5, 0), s), (g.userData.spin = o), g);
+    },
+    node(rg) {
+      let g = new ie.Group(),
+        m = Tr(rg),
+        s = yn(et[rg].c, 2, 0.6);
+      return (m.scale.setScalar(2), (m.position.y = 0.55), (s.position.y = 0.6), g.add(m, s), (g.userData.spin = m), g);
+    },
+    spikes() {
+      let g = new ie.Group(),
+        sp = new ie.Group();
+      g.add(D(b.cyl(0.8, 0.85, 0.08, 8), K("#34303a"), 0, 0.04, 0));
+      for (let i = 0; i < 6; i++) {
+        let a = (i / 6) * 6.283,
+          r = i ? 0.45 : 0;
+        sp.add(D(b.cone(0.1, 0.6, 4), K("#c4c4d0"), Math.cos(a) * r, 0.3, Math.sin(a) * r));
+      }
+      return (sp.position.y = -0.7, g.add(sp), (g.userData.sp = sp), g);
+    },
+    brazier(R) {
+      let g = new ie.Group();
+      g.add(D(b.cyl(0.07, 0.1, 1.0, 5), K("#4a3220"), 0, 0.5, 0), D(b.cyl(0.26, 0.14, 0.2, 7), K("#2a2220"), 0, 1.05, 0));
+      let f = yn("#ffa04a", 1.9, 0.9);
+      return (f.position.y = 1.4, g.add(f), (g.userData.flame = f), g);
+    },
+  };
+
+  // the scene itself
+  function v8DunBuild(rec) {
+    let M = v8Maze(rec.kind, rec.seed, rec.tier),
+      R = v8R(rec.seed ^ 0x9e3779b9),
+      base = { x: 4000 + (rec.id % 16) * 260, z: 4000 + Math.floor(rec.id / 16) * 260 },
+      g = new ie.Group(),
+      cave = rec.kind === "cave",
+      walls = v8Walls(M, base.x, base.z),
+      bd = new Ns(),
+      disp = [];
+    N.scene.add(g);
+    cave ? v8CaveMesh(bd, walls, M, base, R) : v8TowerMesh(bd, walls, R);
+    let plan = v8DunPlan(rec, M, R),
+      cp = (c) => v8Cp(M, base.x, base.z, c[0], c[1]),
+      mesh = bd.build();
+    (g.add(mesh), disp.push(mesh.geometry, mesh.material));
+    // floors and the dark around them
+    let span = Math.max(M.W, M.H) * M.P,
+      dark = new ie.Mesh(new ie.CircleGeometry(160, 24).rotateX(-Math.PI / 2), new ie.MeshBasicMaterial({ color: "#07060b" }));
+    ((dark.position.set(base.x, -0.08, base.z)), g.add(dark), disp.push(dark.geometry, dark.material));
+    if (cave) {
+      let fl = new ie.Mesh(new ie.CircleGeometry((M.rad + 0.5) * M.P + 4.5, 40).rotateX(-Math.PI / 2), new ie.MeshLambertMaterial({ color: "#2f2a26" }));
+      (fl.position.set(base.x, 0, base.z), (fl.receiveShadow = !0), g.add(fl), disp.push(fl.geometry, fl.material));
+    } else {
+      let tex = v8FloorTex(R),
+        fl = new ie.Mesh(new ie.PlaneGeometry(M.W * M.P + 2, M.H * M.P + 2).rotateX(-Math.PI / 2), new ie.MeshLambertMaterial({ map: tex }));
+      (tex.repeat.set((M.W * M.P + 2) / 4, (M.H * M.P + 2) / 4), fl.position.set(base.x, 0, base.z), (fl.receiveShadow = !0), g.add(fl), disp.push(fl.geometry, fl.material, tex));
+    }
+    // the way out
+    let sp = cp([M.sx, M.sy]),
+      exit = { x: sp.x, z: sp.z + M.P / 2 - 0.85 },
+      arch = new ie.Group();
+    (arch.add(D(b.box(0.3, 2.0, 0.3), K("#c8b890"), -0.9, 1.0, 0), D(b.box(0.3, 2.0, 0.3), K("#c8b890"), 0.9, 1.0, 0), D(b.box(2.1, 0.3, 0.34), K("#c8b890"), 0, 2.05, 0), D(b.box(1.5, 0.05, 1.0), ke("#fff0c0", 1.2, { transparent: !0, opacity: 0.55, depthWrite: !1 }), 0, 0.05, 0.1)),
+      arch.position.set(exit.x, 0, exit.z + 0.55),
+      g.add(arch));
+    let lbExit = ll("<b>Out</b>", "st-way");
+    (lbExit.p.set(exit.x, 2.7, exit.z + 0.5), (lbExit.on = !0));
+    let labels = [lbExit];
+    // things inside
+    let items = [],
+      lamp = v8Relic("lamp");
+    for (let it of plan.items) {
+      let p = cp(it.cell),
+        ox = (R() - 0.5) * 1.4,
+        oz = (R() - 0.5) * 1.0,
+        o,
+        r = 1.15;
+      if (rec.taken[it.id]) continue;
+      if (it.k === "chest" || it.k === "vault") o = v8Pickup.chest(it.k === "vault");
+      else if (it.k === "sigil") o = v8Pickup.sigil();
+      else if (it.k === "locket") o = v8Pickup.locket();
+      else o = v8Pickup.node(it.rg);
+      if (it.k === "vault") (o.scale.setScalar(1.35), (r = 1.6));
+      o.position.set(p.x + ox, 0, p.z + oz);
+      if (lamp && (it.k === "chest" || it.k === "vault")) {
+        let gs = yn("#ffd27a", 1.4, 0.55);
+        (gs.material.depthTest = !1, (gs.position.y = 1.4), o.add(gs));
+      }
+      g.add(o);
+      items.push({ ...it, o, x: p.x + ox, z: p.z + oz, r, ph: R() * 6, done: !1 });
+    }
+    // the sealed door on a vault
+    let gate = null,
+      goalIt = items.find((i) => i.k === "vault");
+    if (plan.items[0].k === "vault" && rec.q.got < 3) {
+      let a = plan.goal,
+        nbc = M.nb(a[0], a[1])[0],
+        pa = cp(a),
+        pb = cp(nbc),
+        h = M.P / 2,
+        mx = (pa.x + pb.x) / 2,
+        mz = (pa.z + pb.z) / 2,
+        horiz = Math.abs(pa.x - pb.x) < 0.1,
+        seg = horiz ? [mx - h, mz, mx + h, mz] : [mx, mz - h, mx, mz + h],
+        door = new ie.Group();
+      (door.add(D(b.box(horiz ? 3.6 : 0.5, 1.6, horiz ? 0.5 : 3.6), K("#4a3a6a"), 0, 0.8, 0), D(b.box(horiz ? 1.6 : 0.56, 1.0, horiz ? 0.56 : 1.6), ke("#c9a6ff", 1.6, { transparent: !0, opacity: 0.8 }), 0, 0.85, 0)), door.position.set(mx, 0, mz), g.add(door));
+      gate = { seg, o: door, t: 0, opening: !1 };
+      let lb = ll("<b>Sealed: 3 sigils</b>", "st-way");
+      (lb.p.set(mx, 2.3, mz), labels.push(lb), (gate.lb = lb));
+    }
+    // spikes
+    let haz = plan.haz.map((h) => {
+      let p = cp(h.cell),
+        o = v8Pickup.spikes();
+      return (o.position.set(p.x, 0, p.z), g.add(o), { o, x: p.x, z: p.z, ph: h.ph });
+    });
+    // torches
+    let fires = plan.fires.map((c) => {
+      let p = cp(c),
+        o = v8Pickup.brazier();
+      return (o.position.set(p.x + (R() < 0.5 ? -1.55 : 1.55), 0, p.z + (R() < 0.5 ? -1.55 : 1.55)), g.add(o), { o, x: o.position.x, z: o.position.z, ph: R() * 6 });
+    });
+    if (cave) {
+      let gl = [];
+      for (let i = 0; i < 26; i++) {
+        let c = M.cells[Math.floor(R() * M.cells.length)],
+          p = cp(c),
+          col = ["#7ae8ff", "#9cffb0", "#d8a6ff"][i % 3],
+          m = D(b.sph(0.13, 6, 4), ke(col, 2.4), p.x + (R() - 0.5) * 3.4, 0.12, p.z + (R() - 0.5) * 3.4);
+        (g.add(m), gl.push(m));
+      }
+    }
+    // walls to collide with: every wall, and the vault door while it holds
+    let col = walls.slice();
+    gate && col.push(gate.seg);
+    Object.assign(v8Dun, { on: !0, rec, g, M, base, items, haz, fires, gate, exit, disp, labels, walls: col, t: 0, enteredAt: performance.now(), gain: { gold: 0, rg: {}, relics: [] }, plan });
+    return { spawn: { x: sp.x, z: sp.z - 0.9 } };
+  }
+  function v8DunQuestChip() {
+    let rec = v8Dun.rec;
+    if (!rec) return;
+    let el = v8Dun.chip;
+    if (!el) {
+      ((el = document.createElement("div")), (el.id = "v8q"), Oe("#app").appendChild(el), (v8Dun.chip = el));
+    }
+    let q = rec.q,
+      left = v8Dun.items.filter((i) => i.k === "chest" && !i.done).length,
+      line = q.t === "sigils" ? (q.got >= 3 ? "The vault is open" : `Sigils ${q.got}/3`) : q.done ? "Locket found" : "Find the lost locket";
+    el.innerHTML = `<b>${rec.name}</b><span>${line}${left ? ` · ${left} chest${left === 1 ? "" : "s"}` : ""}</span>`;
+  }
+  function v8DunEnter(rec) {
+    if (v8Dun.on || v8Dun.busy) return;
+    v8Dun.busy = !0;
+    let wipe = Oe("#wipe");
+    (wipe.classList.add("on"), Pe.door());
+    hhDismount();
+    hhTool.armed = null;
+    document.body.classList.remove("aiming");
+    setTimeout(() => {
+      try {
+        let { spawn } = v8DunBuild(rec);
+        ((v8Dun.saveWalls = HW.walls), (HW.walls = v8Dun.walls));
+        (Di(spawn.x, spawn.z, Math.PI), (HW.px = E.x), (HW.pz = E.z), hhTrack(), Ca(1, Me(E.x, 0, E.z), 1, !0));
+        v8DunQuestChip();
+        z_.toast(`${rec.name}. ${rec.kind === "cave" ? "Water drips somewhere ahead." : "Cold air and old brick."}`, 3200);
+      } catch (e) {
+        hhErr(e);
+      }
+      v8Dun.busy = !1;
+      setTimeout(() => wipe.classList.remove("on"), 140);
+    }, 340);
+  }
+  function v8DunLeave(why) {
+    if (!v8Dun.on || v8Dun.busy) return;
+    v8Dun.busy = !0;
+    let wipe = Oe("#wipe"),
+      rec = v8Dun.rec;
+    wipe.classList.add("on");
+    setTimeout(() => {
+      try {
+        for (let o of v8Dun.disp) o && o.dispose && o.dispose();
+        (N.scene.remove(v8Dun.g), v8Dun.labels.forEach(vi), v8Dun.chip && (v8Dun.chip.remove(), (v8Dun.chip = null)));
+        HW.walls = v8Dun.saveWalls;
+        let gain = v8Dun.gain,
+          ent = v8Ent.find((e) => e.rec === rec),
+          fx2 = ent ? { x: ent.tx, z: ent.tz } : { x: rec.x + rec.dx * 2.6, z: rec.z + rec.dz * 2.6 };
+        Object.assign(v8Dun, { on: !1, rec: null, g: null, items: [], haz: [], fires: [], disp: [], labels: [], walls: [], gate: null, cool: performance.now() + 2500 });
+        (Di(fx2.x, fx2.z, Math.atan2(rec.dx, rec.dz)), (HW.px = E.x), (HW.pz = E.z), hhTrack(), Ca(1, Me(E.x, 0, E.z), 1, !0));
+        let parts = [];
+        gain.gold && parts.push(`${gain.gold} gold`);
+        for (let k in gain.rg) parts.push(`${gain.rg[k]} ${et[k].n}`);
+        gain.relics.forEach((k) => parts.push(V8_RELICS[k].n));
+        why === "bell"
+          ? z_.banner("The bell rings", "Torches on the hill. You climb out of the dark and run for home.", { free: 1 })
+          : z_.toast(parts.length ? `Back in the daylight: ${parts.join(", ")}.` : "Back in the daylight, empty-handed.", 4200);
+        if (rec.done && !rec.gone) {
+          rec.gone = 1;
+          ent && v8EntKill(ent, !0);
+          z_.toast(`${rec.name} has done what it set out to do. The way shuts behind you.`, 3600);
+        }
+        hhSaveNow();
+      } catch (e) {
+        hhErr(e);
+      }
+      v8Dun.busy = !1;
+      setTimeout(() => wipe.classList.remove("on"), 140);
+    }, 340);
+  }
+  // hurting the witch without dropping her haul into a cell she is not standing in
+  function v8Hurt(n, label) {
+    if (E.inv > 0) return;
+    ((E.inv = 1.3), (E.stun = 0.45), (N.shake = 0.5), Pe.hurt(), hhHurt(n), tn(Me(E.x, 3, E.z), `${label} −${n}`, "#ff9a8a"));
+  }
+  function v8Give(k, n) {
+    let S = I.S,
+      G2 = v8Dun.gain;
+    ((S.inv[k] = (S.inv[k] || 0) + n), (I.M.seen[k] = 1));
+    G2 && (G2.rg[k] = (G2.rg[k] || 0) + n);
+    return n;
+  }
+  function v8Gold(n) {
+    let S = I.S;
+    ((S.gold += n), (S.stats.earned += n), v8Dun.gain && (v8Dun.gain.gold += n), Pe.coin(), z_.hud());
+  }
+  function v8Burst(x, z, cols) {
+    at({ p: [x, 0.8, z], c: cols, n: 30, sp: 2.5, up: 6, grav: 14, s: 0.22, life: 1.1 });
+  }
+  function v8DunLoot(it, rec, R) {
+    let S = I.S,
+      cave = rec.kind === "cave",
+      mul = 1 + (rec.tier - 1) * 0.35,
+      gold = Math.round((ol(16, 32) + S.day * 2.5) * mul),
+      rare = cave ? ["geode", "deepmoss", "glowsilk"] : ["vaultdust", "ironrose"],
+      txt = [];
+    v8Gold(gold);
+    tn(Me(it.x, 2, it.z), `+${gold} gold`, "#f3d07a", !0);
+    if (R() < 0.7) {
+      let k = rare[Math.floor(R() * rare.length)];
+      (v8Give(k, 1), setTimeout(() => tn(Me(it.x, 2.8, it.z), `+1 ${et[k].n}`, et[k].c, !0), 350));
+    }
+    R() < 0.04 + rec.tier * 0.02 && (v8Give(cave ? "hollowpearl" : "starfall", 1), setTimeout(() => z_.toast(`Something rare was at the bottom: a ${et[cave ? "hollowpearl" : "starfall"].n}.`, 3200), 700));
+    hhFindBag("Deep in a dungeon chest");
+  }
+  function v8DunVault(it, rec, R) {
+    let S = I.S,
+      cave = rec.kind === "cave",
+      mul = 1 + (rec.tier - 1) * 0.35;
+    v8Gold(Math.round((ol(50, 80) + S.day * 4) * mul));
+    let rare = cave ? ["geode", "deepmoss", "glowsilk"] : ["vaultdust", "ironrose"];
+    for (let k of rare) v8Give(k, 1 + (R() < 0.5 ? 1 : 0));
+    let big = R() < 0.45 ? (cave ? "hollowpearl" : "starfall") : null;
+    big && v8Give(big, 1);
+    let rk = v8RelicGrant(R);
+    rk ? v8Dun.gain.relics.push(rk) : v8Gold(120);
+    hhXP(14);
+    v8Burst(it.x, it.z, ["#c9a6ff", "#fff1b0", "#ffffff"]);
+    return rk;
+  }
+  function v8RelicGrant(R) {
+    let S = I.S;
+    S.relics = S.relics || {};
+    let pool = Object.keys(V8_RELICS).filter((k) => !S.relics[k]);
+    if (!pool.length) return null;
+    let k = pool[Math.floor(R() * pool.length)];
+    return ((S.relics[k] = 1), k);
+  }
+  function v8RelicCard(k, extra) {
+    let r = V8_RELICS[k];
+    I.pause = !0;
+    ci(
+      `<p class="kick">A unique find</p><h2>${r.n}</h2><div class="v8relic" style="color:${r.c}">${V8_IC.relic}</div><p class="dim">${r.d}</p>${extra ? `<p class="hint">${extra}</p>` : ""}<div class="row"><button class="go" data-a="v8ok">Keep it</button></div>`,
+      () => Ye.v8ok(),
+      "low",
+    );
+    Pe.bless();
+  }
+  Ye.v8ok = () => (vn(), (I.pause = !1));
+  function v8DunTake(it) {
+    let rec = v8Dun.rec,
+      S = I.S,
+      R = v8R(rec.seed + v8H(it.id) + (rec.taken ? Object.keys(rec.taken).length : 0));
+    if (it.k === "vault" && rec.q.got < 3) return;
+    ((it.done = !0), (rec.taken[it.id] = 1));
+    if (it.k === "chest") {
+      ((it.o.userData.lid.rotation.x = -1.2), (it.o.userData.lid.position.z = -0.25), (it.o.userData.lid.position.y = 0.8), Pe.chest(), hhXP(3), v8Burst(it.x, it.z, ["#f3d07a", "#fff1b0"]), v8DunLoot(it, rec, R));
+    } else if (it.k === "node") {
+      let n = 1 + (v8Relic("trowel") ? 1 : 0);
+      (v8Give(it.rg, n), Pe.bless(), (it.o.visible = !1), v8Burst(it.x, it.z, [et[it.rg].c, "#ffffff"]), tn(Me(it.x, 2, it.z), `+${n} ${et[it.rg].n}`, et[it.rg].c, !0), et[it.rg].ultra && (hhXP(10), Ds(`Found a ${et[it.rg].n} underground.`), z_.toast(`${et[it.rg].n}. You have never seen one of these.`, 3600)));
+    } else if (it.k === "sigil") {
+      (rec.q.got++, Pe.bless(), (it.o.visible = !1), v8Burst(it.x, it.z, ["#c9a6ff", "#ffffff"]), tn(Me(it.x, 2, it.z), `Sigil ${rec.q.got}/3`, "#c9a6ff", !0));
+      rec.q.got >= 3 && v8Dun.gate && ((v8Dun.gate.opening = !0), Pe.door(), (v8Dun.walls = v8Dun.walls.filter((w) => w !== v8Dun.gate.seg)), (HW.walls = v8Dun.walls), z_.toast("All three sigils hum. Somewhere a heavy door gives way.", 3600));
+    } else if (it.k === "locket") {
+      (Pe.bless(), (it.o.visible = !1), v8Burst(it.x, it.z, ["#ffd27a", "#ffffff"]), v8Gold(Math.round((ol(40, 70) + S.day * 3) * (1 + (rec.tier - 1) * 0.35))), Ua({ trust: 4 }), hhXP(12), v8Give(rec.kind === "cave" ? "deepmoss" : "vaultdust", 2), (rec.q.done = !0), (rec.done = !0), Ds("Found a lost locket in " + rec.name + "."));
+      let rk = R() < 0.28 ? v8RelicGrant(R) : null;
+      (rk && v8Dun.gain.relics.push(rk), rk ? setTimeout(() => v8RelicCard(rk, "It was in the locket's box."), 500) : z_.toast("Somebody will be glad of this. The valley hears of it.", 3200));
+    } else if (it.k === "vault") {
+      (((it.o.userData.lid.rotation.x = -1.2), (it.o.userData.lid.position.z = -0.35), (it.o.userData.lid.position.y = 1.0)), Pe.chest());
+      let rk = v8DunVault(it, rec, R);
+      ((rec.q.done = !0), (rec.done = !0), Ds("Opened the vault in " + rec.name + "."));
+      rk && setTimeout(() => v8RelicCard(rk), 600);
+      rk || z_.toast("The vault is picked clean, and heavy with coin.", 3200);
+    }
+    v8DunQuestChip();
+  }
+  function v8DunTick(dt) {
+    let S = I.S,
+      D2 = v8Dun;
+    if (!D2.on) return;
+    if (hhRaidOn()) return v8DunLeave("bell");
+    if (D2.busy) return;
+    D2.t += dt;
+    hhAuto && (hhAuto.on = !1);
+    for (let it of D2.items) {
+      if (it.done) continue;
+      if (it.k === "chest" || it.k === "vault") it.k === "vault" && it.o.rotation.set(0, Math.sin(D2.t) * 0.06, 0);
+      else if (it.o.userData.spin) ((it.o.userData.spin.rotation.y += dt * 1.8), (it.o.position.y = Math.sin(D2.t * 2 + it.ph) * 0.1));
+      Math.hypot(E.x - it.x, E.z - it.z) < it.r && v8DunTake(it);
+    }
+    for (let h of D2.haz) {
+      let up = (D2.t + h.ph) % 2.8,
+        k = up < 0.5 ? up / 0.5 : up < 1.2 ? 1 : up < 1.6 ? 1 - (up - 1.2) / 0.4 : 0;
+      h.o.userData.sp.position.y = -0.7 + k * 0.78;
+      k > 0.7 && Math.hypot(E.x - h.x, E.z - h.z) < 0.95 && v8Hurt(1, "Spikes");
+    }
+    for (let f of D2.fires) f.o.userData.flame.material.opacity = 0.75 + Math.sin(D2.t * 9 + f.ph) * 0.15;
+    if (D2.gate && D2.gate.opening) {
+      ((D2.gate.t += dt), (D2.gate.o.position.y = -D2.gate.t * 1.8), D2.gate.t > 1 && (D2.g.remove(D2.gate.o), D2.gate.lb && vi(D2.gate.lb), (D2.gate = null)));
+    }
+    if (performance.now() - D2.enteredAt > 1500 && Math.hypot(E.x - D2.exit.x, E.z - D2.exit.z) < 0.85) v8DunLeave("out");
+  }
+  function v8DunLights() {
+    let D2 = v8Dun,
+      lamp = v8Relic("lamp"),
+      L = [[Me(E.x, 2.8, E.z), "#ffcf8a", lamp ? 7 : 5.6, lamp ? 21 : 17]],
+      near = D2.fires
+        .map((f) => [Math.hypot(f.x - E.x, f.z - E.z), f])
+        .sort((a, b) => a[0] - b[0])
+        .slice(0, 3);
+    for (let [d, f] of near) d < 26 && L.push([Me(f.x, 1.8, f.z), "#ff8a3a", 3, 10]);
+    D2.exit && L.push([Me(D2.exit.x, 1.6, D2.exit.z + 0.4), "#fff0c0", 2.2, 8]);
+    return L;
+  }
+  var v8DunSavePos = () => (v8Dun.on && v8Dun.rec ? { x: v8Dun.rec.x + v8Dun.rec.dx * 2.6, z: v8Dun.rec.z + v8Dun.rec.dz * 2.6 } : { x: E.x, z: E.z });
+
+  // ---- the pop-up entrances out in the wilds ----
+  function v8EntMake(rec, C) {
+    let g = new ie.Group(),
+      cave = rec.kind === "cave",
+      R = v8R(rec.seed + 7),
+      bd = new Ns(),
+      dark = new ie.MeshBasicMaterial({ color: "#040306" }),
+      loc = [];
+    (g.position.set(rec.x, 0, rec.z), (g.rotation.y = Math.atan2(rec.dx, rec.dz)));
+    if (cave) {
+      let cols = ["#6a625a", "#5a524c", "#756a5e", "#4a443f", "#52604a"],
+        pick = () => cols[Math.floor(R() * cols.length)];
+      for (let i = 0; i < 10; i++) {
+        let th = Math.PI * (i / 9),
+          rr = 2.0 + R() * 0.4,
+          s = 0.95 + R() * 0.55;
+        bd.add(b.ico(1, 0), pick(), Math.cos(th) * rr, s * 0.55, -Math.sin(th) * rr - 0.2, R() * 3, R() * 6, R() * 3, s * 1.2, s * (0.9 + R() * 0.5), s * 1.2, 0.5);
+      }
+      for (let i = 0; i < 5; i++) {
+        let th = Math.PI * (0.1 + (i / 4) * 0.8),
+          s = 1.1 + R() * 0.5;
+        bd.add(b.ico(1, 0), pick(), Math.cos(th) * 1.2, 1.5 + R() * 0.3, -Math.sin(th) * 1.2 - 0.3, R() * 3, R() * 6, R() * 3, s * 1.2, s, s * 1.2, 0.5);
+      }
+      bd.add(b.ico(1, 0), pick(), -1.45, 0.95, 0.5, 0.2, 0.5, 0.1, 0.85, 1.35, 0.85, 0.45);
+      bd.add(b.ico(1, 0), pick(), 1.45, 0.95, 0.5, 0.4, 2.1, 0.1, 0.85, 1.35, 0.85, 0.45);
+      bd.add(b.ico(1, 0), pick(), 0, 2.0, 0.25, 0.1, 0.2, 0.0, 1.9, 0.6, 0.85, 0.45);
+      g.add(bd.build());
+      g.add(D(b.plane(2.1, 1.9), dark, 0, 0.95, 0.1));
+      let gl = yn("#ff9a4a", 3, 0.4);
+      (gl.position.set(0, 0.9, 1.0), g.add(gl));
+      loc = [[0, -0.9, 1.9], [-2.0, 0.3, 0.9], [2.0, 0.3, 0.9]];
+    } else {
+      bd.add(b.cyl(1.25, 1.5, 4.0, 10), "#8a8478", 0, 2.0, -0.7, 0, 0, 0, 1, 1, 1, 0.1);
+      for (let i = 0; i < 8; i++) {
+        let a = (i / 8) * 6.283;
+        i % 3 !== 0 && bd.add(b.box(0.55, 0.55, 0.55), "#7a7468", Math.cos(a) * 1.3, 4.25, -0.7 + Math.sin(a) * 1.3, 0, -a, 0);
+      }
+      bd.add(b.box(0.34, 2.0, 0.42), "#6a645a", -0.8, 1.0, 0.82);
+      bd.add(b.box(0.34, 2.0, 0.42), "#6a645a", 0.8, 1.0, 0.82);
+      bd.add(b.box(1.9, 0.4, 0.46), "#6a645a", 0, 2.1, 0.84);
+      bd.add(b.box(1.2, 0.25, 0.6), "#5a5448", 0, 0.12, 1.0);
+      g.add(bd.build());
+      g.add(D(b.plane(1.3, 1.9), dark, 0, 0.95, 0.8));
+      for (let sx of [-1.3, 1.3]) {
+        g.add(D(b.cyl(0.05, 0.07, 1.0, 5), K("#4a3220"), sx, 0.5, 1.2));
+        let f = yn("#ffa04a", 1.5, 0.9);
+        (f.position.set(sx, 1.2, 1.2), g.add(f));
+      }
+      loc = [[0, -0.7, 1.5], [-1.2, 0.9, 0.35], [1.2, 0.9, 0.35]];
+    }
+    C.g.add(g);
+    let dx = rec.dx,
+      dz = rec.dz,
+      px = dz,
+      pz = -dx,
+      solid = loc.map(([lx, lz, r]) => [rec.x + px * lx + dx * lz, rec.z + pz * lx + dz * lz, r]);
+    solid.forEach((s) => C.solid.push(s));
+    let lb = ll(`<b>${rec.name}</b>`, "st-way");
+    (lb.p.set(rec.x, cave ? 3.4 : 5.2, rec.z), (lb.on = !1));
+    return { rec, g, C, solid, lb, tx: rec.x + dx * 1.8, tz: rec.z + dz * 1.8, disp: [bd] };
+  }
+  function v8EntKill(e, boom) {
+    boom && (at({ p: [e.rec.x, 1, e.rec.z], c: ["#bfb8a8", "#ffffff"], n: 40, sp: 3, up: 4, grav: 8, s: 0.35, life: 1.2 }), kn({ p: [e.rec.x, 1, e.rec.z], c: "#6a625a", n: 8, sp: 1.2, up: 1.5, s: 1.8, grow: 2, life: 1.8, a: 0.5 }));
+    e.g.parent && e.g.parent.remove(e.g);
+    e.g.traverse((o) => {
+      o.isSprite && o.material && o.material.dispose();
+    });
+    e.solid.forEach((s) => {
+      let i = e.C.solid.indexOf(s);
+      i >= 0 && e.C.solid.splice(i, 1);
+    });
+    vi(e.lb);
+    let i = v8Ent.indexOf(e);
+    i >= 0 && v8Ent.splice(i, 1);
+  }
+  function v8DunRoll() {
+    let S = I.S,
+      C = HW.cur;
+    if (!C || C.sk === "H") return;
+    let D2 = (S.dun = S.dun || { n: 0, list: [], rolled: {} }),
+      key = S.day + ":" + C.sk;
+    if (D2.rolled[key]) return;
+    D2.rolled[key] = 1;
+    for (let k in D2.rolled) +k.split(":")[0] < S.day - 2 && delete D2.rolled[k];
+    let R = v8R(v8H(S.world.seed + "|" + key)),
+      active = D2.list.filter((r) => !r.gone);
+    if (R() > 0.55 || active.length >= 4 || active.some((r) => r.sk === C.sk)) return;
+    for (let t = 0; t < 40; t++) {
+      let a = R() * 6.283,
+        d = 8 + R() * 8,
+        x = E.x + Math.cos(a) * d,
+        z = E.z + Math.sin(a) * d;
+      if (Math.abs(x - C.ox) > 27 || Math.abs(z - C.oz) > 27 || Math.hypot(x - C.gate.x, z - C.gate.z) < 7) continue;
+      if (hhInCorridor(x - C.ox, z - C.oz, C.sides, 7) || C.solid.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + 3.8)) continue;
+      let l = Math.hypot(E.x - x, E.z - z) || 1,
+        kind = ["wood", "fen", "fae"].includes(C.B.id) ? (R() < 0.7 ? "cave" : "tower") : R() < 0.7 ? "tower" : "cave",
+        rec = {
+          id: ++D2.n,
+          sk: C.sk,
+          x: +x.toFixed(2),
+          z: +z.toFixed(2),
+          dx: (E.x - x) / l,
+          dz: (E.z - z) / l,
+          kind,
+          seed: (R() * 1e9) | 0,
+          born: hhAbsH(),
+          ttl: 34,
+          tier: Math.min(3, 1 + Math.floor(S.day / 8)),
+          name: V8_NAMES[kind][Math.floor(R() * V8_NAMES[kind].length)],
+          q: { t: R() < 0.55 ? "sigils" : "locket", got: 0 },
+          taken: {},
+          done: !1,
+        };
+      D2.list.push(rec);
+      let ent = v8EntMake(rec, C);
+      (v8Ent.push(ent), at({ p: [x, 1, z], c: ["#bfb8a8", "#ffffff"], n: 40, sp: 3, up: 4, grav: 8, s: 0.35, life: 1.2 }), (N.shake = 0.5), Pe.door(), z_.toast(`${kind === "cave" ? "The hillside shudders and a cave mouth opens" : "A stone tower grinds up out of the ground"} nearby: ${rec.name}.`, 4200));
+      return;
+    }
+  }
+  function v8EntTick(dt) {
+    let S = I.S;
+    if (v8Dun.owner !== S) {
+      v8Ent.slice().forEach((e) => v8EntKill(e, !1));
+      v8Dun.owner = S;
+    }
+    if (((v8Dun.syncT -= dt), v8Dun.syncT <= 0 && HW.built)) {
+      v8Dun.syncT = 1;
+      let D2 = S.dun;
+      if (D2) {
+        let now = hhAbsH();
+        for (let rec of D2.list) {
+          !rec.gone && now - rec.born > rec.ttl && ((rec.gone = 1), v8Dun.on || z_.toast(`${rec.name} has sunk back into the hill.`, 2600));
+          let live = v8Ent.find((e) => e.rec === rec);
+          if (rec.gone) live && !(v8Dun.on && v8Dun.rec === rec) && v8EntKill(live, !0);
+          else if (!live) {
+            let C = hhCellAt(rec.x, rec.z);
+            C && C.g && v8Ent.push(v8EntMake(rec, C));
+          }
+        }
+        D2.list = D2.list.filter((r) => !r.gone || now - r.born < 120);
+      }
+      for (let e of v8Ent) e.lb.on = !v8Dun.on && Math.hypot(E.x - e.rec.x, E.z - e.rec.z) < 20;
+    }
+    if (((v8Dun.rollT -= dt), v8Dun.rollT <= 0)) {
+      v8Dun.rollT = 1.5;
+      hhInWild() && !hhRaidOn() && v8DunRoll();
+    }
+    if (!v8Dun.on && !v8Dun.busy && performance.now() > v8Dun.cool && !hhRaidOn() && I.mode === "home")
+      for (let e of v8Ent)
+        if (!e.rec.gone && Math.hypot(E.x - e.tx, E.z - e.tz) < 1.0) {
+          v8DunEnter(e.rec);
+          break;
+        }
+  }
+  function v8Tick(dt) {
+    v8RadWire();
+    v8PourTick(dt);
+    I.S && (v8Dun.on ? v8DunTick(dt) : v8EntTick(dt));
+  }
+  // what the Defences sheet says about all of this
+  function v8BuildNote() {
+    let S = I.S,
+      rl = S.relics ? Object.keys(S.relics) : [];
+    return (
+      `<h3>Pours <small>${hhPours.length ? hhPours.length + " on the ground" : "nothing poured"}</small></h3><p class="hint">Ward potions are poured straight onto the yard: pick one from the Action button (hold it) and tap where you want it. They linger a day or two, fade, and are not given back.</p>` +
+      (rl.length ? `<h3>Relics <small>${rl.length} of ${Object.keys(V8_RELICS).length}</small></h3>` + rl.map((k) => `<div class="defrow"><i class="defic" style="color:${V8_RELICS[k].c}">${V8_IC.relic}</i><span><b>${V8_RELICS[k].n}</b><small>${V8_RELICS[k].d}</small></span></div>`).join("") : "")
+    );
+  }
+  // the stylesheet for all of it
+  (function v8Style() {
+    let s = document.createElement("style");
+    s.id = "hh-v8";
+    s.textContent = `
+#radial{position:absolute;inset:0;z-index:16}
+#radial[hidden]{display:none}
+#radial .rscrim{position:absolute;inset:0;background:radial-gradient(circle at var(--cx,90%) var(--cy,85%),rgba(8,10,14,.7) 0,rgba(8,10,14,.35) 45%,transparent 78%)}
+#radial .rdl{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;color:#f3e6c8;background:radial-gradient(circle at 38% 28%,#46372a,#1f160e);border:2px solid rgba(217,181,106,.6);box-shadow:0 4px 14px rgba(0,0,0,.55);animation:radpop .22s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:var(--d,0ms);transition:transform .1s,box-shadow .1s,border-color .1s}
+@keyframes radpop{from{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}to{transform:none;opacity:1}}
+#radial .rdl svg{width:26px;height:26px}
+#radial .rdl img{width:34px;height:34px;pointer-events:none}
+#radial .rdl .rbadge{position:absolute;left:-5px;top:-5px;width:20px;height:20px;border-radius:50%;background:#1b0e06;border:1px solid rgba(217,181,106,.7);display:grid;place-items:center;color:#f3d07a;font-style:normal}
+#radial .rdl .rbadge svg{width:12px;height:12px}
+#radial .rdl small{position:absolute;right:-6px;bottom:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#1b0e06;border:1px solid rgba(217,181,106,.5);font:800 11px/17px 'Alegreya Sans',sans-serif;text-align:center;color:#f3e6c8}
+#radial .rdl.hov,#radial .rdl:active{border-color:#fff4c8;box-shadow:0 0 0 3px rgba(255,244,200,.55),0 4px 14px rgba(0,0,0,.55);transform:scale(1.16)}
+#radial .rdl.cur{border-color:#bfaaf7}
+#radial .rcap{position:absolute;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(30,20,12,.92);border:1px solid rgba(217,181,106,.5);color:#fff4c8;font:600 14px/1.2 'Alegreya Sans',sans-serif;white-space:nowrap;pointer-events:none}
+#toolnx{display:none!important}
+#sec[data-k=tool]{position:relative}
+#sec[data-k=tool] .tic{display:grid;place-items:center;height:26px}
+#sec[data-k=tool] .tic svg{width:24px;height:24px}
+#sec[data-k=tool] .tic img{width:30px;height:30px}
+#sec[data-k=tool].many::after{content:"";position:absolute;right:9px;top:7px;width:4px;height:4px;border-radius:50%;background:#3a2a6a;box-shadow:-7px 0 #3a2a6a,-14px 0 #3a2a6a;opacity:.5}
+#v8q{position:absolute;z-index:9;right:8px;top:calc(var(--sat) + 96px);padding:6px 12px;border-radius:12px;background:rgba(8,12,10,.78);border:1px solid rgba(255,255,255,.1);text-align:right;pointer-events:none}
+#v8q b{display:block;font:16px/1.1 'IM Fell English',serif;font-weight:400;color:#f3e6c8}#v8q span{font-size:12px;color:#c9a6ff}
+.v8relic{display:grid;place-items:center;margin:8px 0}.v8relic svg{width:64px;height:64px;filter:drop-shadow(0 0 12px currentColor)}
+`;
+    document.head.appendChild(s);
+  })();
+
+  // handy for testing: __HH.v8
+  window.__HH &&
+    (window.__HH.v8 = {
+      dun: v8Dun,
+      ent: v8Ent,
+      enter: v8DunEnter,
+      leave: v8DunLeave,
+      pour: v8PourAt,
+      tools: () => hhTools(),
+      rad: v8Rad,
+      maze: v8Maze,
+      make(kind, tier, seed) {
+        let S = I.S,
+          C = HW.cur,
+          D2 = (S.dun = S.dun || { n: 0, list: [], rolled: {} }),
+          rec = { id: ++D2.n, sk: C.sk, x: +(E.x + 6).toFixed(2), z: +E.z.toFixed(2), dx: -1, dz: 0, kind, seed: seed || 12345, born: hhAbsH(), ttl: 34, tier: tier || 1, name: V8_NAMES[kind][0], q: { t: D2.n % 2 ? "sigils" : "locket", got: 0 }, taken: {}, done: !1 };
+        D2.list.push(rec);
+        let e = v8EntMake(rec, C);
+        v8Ent.push(e);
+        return e;
+      },
+    });
+
+  z_ = z;
   O2();
 })();
 </script>
