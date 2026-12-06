@@ -4990,8 +4990,13 @@ float lb=dot(B,L);gl_FragColor=vec4((lb<lo||lb>hi)?A:B,1.);}`,
     }
   }
   // a sheet or card covering the world: the world is paused underneath, so draw it at half rate
+  // (not the title card or the low cards along the bottom, where the world stays in view)
   function hhCovered() {
-    return I.mode !== "title" && I.mode !== "end" && !!(z.tab || Wa());
+    if (I.mode === "title" || I.mode === "end") return !1;
+    if (z.tab) return !0;
+    if (!Wa()) return !1;
+    let c = Oe("#card").classList;
+    return !c.contains("title") && !c.contains("low");
   }
   function px(n) {
     let g = HH_GOV;
@@ -17537,7 +17542,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     mjReady() && D0.push({ id: "jars", x: HH_JARS.x, z: HH_JARS.z + 0.9, r: 1.1, kind: "tap", name: "Mote jars" });
   }
   HH_P5ST.jars = "Sort";
-  var HH_BUILD = "hh-2612052300";
+  var HH_BUILD = "hh-2612052310";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
