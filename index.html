@@ -145,6 +145,7 @@ body:not([data-mode=home]) #ctl{bottom:calc(var(--sab) + 24px)}
   <button data-tab="brew"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 13h20l-2 10a5 5 0 0 1-5 4h-6a5 5 0 0 1-5-4z"/><path d="M4 13h24"/><circle cx="13" cy="8" r="1.6"/><circle cx="18" cy="5" r="1.2"/><path d="M8 27l-2 3M24 27l2 3" stroke-linecap="round"/></svg>Brew</button>
   <button data-tab="satchel"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 12h20v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M11 12V9a5 5 0 0 1 10 0v3"/><path d="M6 17h20M16 17v4"/></svg>Satchel</button>
   <button data-tab="garden"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 28V14"/><path d="M16 18c-6 0-9-4-9-9 5 0 9 3 9 9zM16 15c0-5 3-8 8-8 0 5-3 8-8 8z"/><path d="M8 28h16"/></svg>Garden</button>
+  <button data-tab="build"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 4v24M8 11h16"/><path d="M11 10h10l-2 9h-6z"/><circle cx="16" cy="6.5" r="2.5"/><path d="M5 28h22"/><path d="M24 5c1.5-1.2 3.5-1.2 5 0M3 17c1.5-1.2 3.5-1.2 5 0"/></svg>Build</button>
   <button data-tab="journal"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 5h15a3 3 0 0 1 3 3v19H10a3 3 0 0 1-3-3z"/><path d="M7 24a3 3 0 0 1 3-3h15M12 10h8M12 14h6"/></svg>Journal</button>
  </nav>
 <style>
@@ -9786,7 +9787,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   function my(n, e) {
     let t = I.S;
-    if (!W || W.phase !== "prep" || (W.wards[n] && tm(n), !e || !(t.pot[e] > 0))) return;
+    if (!W || (W.phase !== "prep" && !(W.rt && W.phase !== "lost")) || (W.wards[n] && tm(n), !e || !(t.pot[e] > 0))) return;
     t.pot[e]--;
     let i = Re[e].w,
       s = za[n],
@@ -9908,8 +9909,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         s: 0,
         x: r.x,
         z: r.z,
-        off: pe(-0.7, 0.7),
-        spd: e.spd * pe(0.9, 1.1),
+        off: pe(-1.5, 1.5),
+        spd: e.spd * pe(0.8, 1.25),
         nerve: a,
         max: a,
         st: "walk",
@@ -10024,6 +10025,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       return W.phase === "done" && W.endT <= 0 ? "done" : W.phase === "lost" && W.endT <= 0 ? "lost" : ((W.endT -= n), null);
     for (; W.q.length && W.q[0].at <= W.t; ) g2(W.q.shift());
     for (let i of W.wards) v2(i, n, e);
+    hhDefRaid(n);
     for (let i of W.rs) b2(i, n, e);
     if (((W.boltT -= n), W.boltT <= 0)) {
       let i = nm(E.x, E.z, 12 + hhRange());
@@ -10255,7 +10257,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function b2(n, e, t) {
     if (n.gone) return;
     let i = Os[n.lane],
-      s = n.spd * n.slowK * (zt("fence") && n.s > i.len - 12 ? 0.75 : 1);
+      s = n.spd * n.slowK * (zt("fence") && n.s > i.len - 12 ? 0.75 : 1) * hhLunge(n, e);
     if (((n.slowK = Math.min(1, n.slowK + e * 3)), n.st === "sleep" || n.st === "stun")) {
       ((n.tm -= e),
         n.st === "sleep" && ye() < e * 2 && tn(Me(n.x, 2.4, n.z), "z", "#bfd0ff"),
@@ -10629,7 +10631,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         let t = Au("#throws button")[+e - 1];
         t && t.click();
       }
-      (I.mode === "home" && (e === "b" && Ga("brew"), e === "i" && Ga("satchel"), e === "g" && Ga("garden"), e === "j" && Ga("journal"), e === "h" && Ye.autohome()),
+      (I.mode === "home" && (e === "r" && hhToolNext(), e === "b" && Ga("brew"), e === "i" && Ga("satchel"), e === "g" && Ga("garden"), e === "j" && Ga("journal"), e === "h" && Ye.autohome()),
         e === "escape" && Ye.menu());
     }
   }
@@ -10646,6 +10648,11 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let n = Oe("#touch");
     (n.addEventListener("pointerdown", (s) => {
       if ((Er(), Wa() || z.tab)) return;
+      if (hhTool.armed && I.mode === "home" && !I.pause) {
+        let x = s.clientX - z.rect.left,
+          y = s.clientY - z.rect.top;
+        if (hhToolTap(x, y)) return void z.tapFx(x, y);
+      }
       if (s.pointerType === "mouse") {
         if (s.button !== 0) return;
         un.mouse = !0;
@@ -10731,7 +10738,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (t === My) return;
     My = t;
     let f = Dt((h - 6) / 18, 0, 1);
-    ((Oe("#dayl").innerHTML = `<b>Day ${n.day}<span class="sw" title="${HH_SEAS[hhSeason()].n}${hhWx() !== "clear" ? ", " + HH_WX[hhWx()].n : ""}">${HH_SEAS[hhSeason()].ic}${HH_WX[hhWx()].ic}</span></b><span class="clk"><i class="sun ${h >= 20 || h < 6 ? "moon" : ""}" style="--f:${f.toFixed(3)}"></i>${ck} \xB7 ${e}${n.raidTonight && !n.raidDone && h >= 19 && I.mode !== "raid" ? ' \xB7 <em class="fe">torches at 9</em>' : ""}</span>`),
+    ((Oe("#dayl").innerHTML = `<b>Day ${n.day}<span class="sw" title="${HH_SEAS[hhSeason()].n}${hhWx() !== "clear" ? ", " + HH_WX[hhWx()].n : ""}">${HH_SEAS[hhSeason()].ic}${HH_WX[hhWx()].ic}</span></b><span class="clk"><i class="sun ${h >= 20 || h < 6 ? "moon" : ""}" style="--f:${f.toFixed(3)}"></i>${ck} \xB7 ${e}${n.raidTonight && !n.raidDone && h >= 19 && I.mode !== "raid" ? (hhRaidOn() ? ' \xB7 <em class="fe">torches on the hill</em>' : ` \xB7 <em class="fe">torches at ${hhFmt(n.raidAt || 21).replace(":00", "")}</em>`) : ""}</span>`),
       document.body.classList.toggle("night", h >= 19.5 || h < 6));
     let i = Oe("#gold");
     (+i.dataset.v !== n.gold && (i.classList.remove("bump"), i.offsetWidth, i.classList.add("bump")),
@@ -10833,7 +10840,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (((document.body.dataset.mode = n), (s.hidden = n !== "home"), (r.innerHTML = ""), (i.hidden = !0), n === "home"))
       (e.label ? ((t.hidden = !1), (t.innerHTML = `<span>${e.label}</span>`), (t.className = "big " + (e.cls || ""))) : (t.hidden = !0),
         (i.hidden = !1),
-        i.dataset.k !== "dash" && ((i.dataset.k = "dash"), (i.innerHTML = '<span>Dash</span><i class="cd"></i>')));
+        hhToolBtn());
     else if (n === "forage") ((t.hidden = !1), (t.className = "big dash"), (t.innerHTML = '<span>Dash</span><i class="cd"></i>'));
     else if (n === "prep")
       (e.label ? ((t.hidden = !1), (t.className = "big ward"), (t.innerHTML = `<span>${e.label}</span>`)) : (t.hidden = !0),
@@ -10854,6 +10861,9 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         .join("");
     } else t.hidden = !0;
     n !== "home" && n !== "raid" && n !== "prep" && (a.hidden = !0);
+    n !== "home" && ((hhTool.armed = null), document.body.classList.remove("aiming"));
+    let nx = Oe("#toolnx");
+    nx && (nx.hidden = n !== "home");
   };
   z.cd = (n, e = "#act") => {
     let t = Oe(e + " .cd");
@@ -10952,8 +10962,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let t = e.scrollTop;
     hhHsSave(e);
     ((e.innerHTML =
-      `<header class="sh"><h2>${{ brew: "The cauldron", satchel: "Pantry and shelf", garden: "Garden", journal: "Journal" }[n]}</h2><button class="x" data-a="close" aria-label="Close">\u2715</button></header>` +
-      { brew: R2, satchel: D2, garden: U2, journal: N2 }[n]()),
+      `<header class="sh"><h2>${{ brew: "The cauldron", satchel: "Pantry and shelf", garden: "Garden", build: "Defences", journal: "Journal" }[n]}</h2><button class="x" data-a="close" aria-label="Close">\u2715</button></header>` +
+      { brew: R2, satchel: D2, garden: U2, build: hhBuildSheet, journal: N2 }[n]()),
       (e.scrollTop = t),
       hhHsRestore(e, n));
   }
@@ -11153,7 +11163,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       ]
         .map(([i, s]) => `<button data-a="jtab" data-v="${i}" aria-pressed="${e === i}">${s}</button>`)
         .join("")}</div>`;
-    if (e === "map") t += hhMapSvg();
+    if (e === "map") t += hhYardMapSvg() + "<h4 class=\"vmh\">The valley</h4>" + hhMapSvg();
     else if (e === "tasks") t += hhTasksTab();
     else if (e === "village") {
       let i = au(),
@@ -11546,7 +11556,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   };
   function Py(n) {
     (ci(
-      `<h2>How to play</h2><div class="help"><p><b>Move</b> with the thumbstick (touch anywhere on the screen), WASD or arrow keys, or click where you want to go. <b>Dash</b> with the small button.</p><p><b>A full day is ten minutes</b>, dawn to dawn. The clock is at the top. Wander as far as you dare: the valley is one piece, the cottage in the middle and the wilds all round it.</p><p><b>The wilds</b> are walled by forest. Passages between them are often blocked: briars, webs, bog, rockslides, fey glamour. Walk up to one to see what clears it, usually a potion. Walk through herbs and they leap onto the haul on your back; carry it home to the pantry crate.</p><p><b>Wayrings</b> (standing stones) in each wild wake when you reach them; step in to travel between them and home. Tap the place name under the clock for a map.</p><p><b>The workbench</b> by the market stall builds a <b>wand</b> (bolts come faster), a <b>staff</b> (bolts hit harder) and a <b>broom</b>. Each is three parts in several styles. With a broom, run in one direction for a moment and you hop on; stop or turn hard to hop off.</p><p><b>At home</b>, brew at the cauldron. Recipes are secret until you find them: the pot hums when you are on to something. Sell at the stall, or fill orders on the notice board beside it for better pay and some Trust. Tap the easel on the porch steps to start furnishing: glowing spots appear wherever a piece can go, each with several styles. Tap the easel again when you are done.</p><p><b>People walk up and knock</b> through the day. If you are out, a bell appears at the top right pointing home (your phone buzzes too, where it can). Go and answer, or let them give up. Folk and creatures turn up around the yard too, depending on how much the valley fears and trusts you.</p><p><b>Night</b> falls at eight. The wilds get worse, and night-only herbs open. If torches are coming they climb the hill at nine: set wards on the glowing rings, bar the door, and toad-hex the worst of them. The porch bench passes the day.</p><p><b>You need sleep.</b> The rings round your portrait (top left) are your health, outside, and your energy, inside. Tap the portrait for details. A new day starts at six in the morning whether you slept or not. After a full day awake you are tired, slower and softer-hitting. Six hours later you are exhausted, and six hours after that you fall where you stand. Sleep in your bed at night, or nap there once you are worn out. Getting hit hurts you, and if your health runs out your familiar drags you home. Healing potions mend you: drink them from the Satchel shelf.</p><p><b>Seasons follow your real clock</b>: winter from midnight to six, spring to noon, summer to six, autumn to midnight. Each brings its own herb, weather and small advantages. The icon by the clock shows the season and weather.</p><p><b>Herbs come in qualities</b>: Common, Fine (they sparkle gold), Moonlit (only picked at night) and Blessed (from errands). Brewing uses your best herbs first, and finer potions sell for more, heal more and pay more on orders.</p><p><b>Your bag</b> starts at 20. Sew pockets into it from the Satchel, and look in chests for better bags, up to 100. <b>Levels</b>: you grow stronger as you work, and the cottage can be expanded from the Journal once enough nights have passed. There is no last night: see how far you can get. Varn comes every fifth night.</p><p><b>Staying out</b> has a cost. Half a day away and the garden goes thirsty. After longer, mice find the pantry, the village starts to gossip, and the thatch lets in the rain.</p><p>The notice board offers an errand each morning, and the title screen has daily, weekly and monthly tasks. Moonshards carry over to the Witch's Wheel.</p><p><b>Wheat</b> grows wild everywhere. Walk through it and your athame cuts it: wheat for the pantry, and sometimes coins, herbs, a moonshard or a lost potion hidden in the stalks. Glinting clumps always hide something, and silver wheat gives Moon-ear. Fit the athame with better parts at the workbench.</p><p><b>The hearth</b> by the fireplace bakes bread to sell at the stall. Fold a potion into a loaf and offer it to whoever knocks: what happens depends on the potion, and on them.</p><p><b>Mana</b> is the blue ring round your portrait. From level 2 the star button (or Q) casts spells. Some tool parts hold more mana.</p><p><b>Ward stones</b> in the yard can be unpicked once a day, and the <b>wardrobe</b> by the fireplace lets you name and dress your witch.</p><p><b>Games</b>: Brother Aldous knocks from day 2 with a morris board, the village children knock wanting tag, and a fae on a toadstool sometimes asks riddles in the yard. Once a day after seven in the morning there are tangled skeins on the porch, and from day 2 the ward stones in the yard and the mote jars on the porch.</p><p><b>The frame</b> round the screen grows from how you live: flowered vines for trust and thornvine for fear, fae dust or swamp mist from your home, and blue ward runes or red hex runes from how you fight. Tap your portrait to see the balance; turn it off in the pause menu.</p><p><b>Home turf</b>: unlock forest, flowers, swamp, mushrooms or a fae sanctuary on the Witch's Wheel and choose one in the Journal. It spreads while you live the way it likes, and shrinks when you do not.</p><p><b>The coven's moon</b> rises every few days for eight hours to two days. Gather its motes and see how you stand against the other witches on the title screen or the moon chip.</p></div><div class="row"><button class="go" data-a="helpback">Got it</button></div>`,
+      `<h2>How to play</h2><div class="help"><p><b>Move</b> with the thumbstick (touch anywhere on the screen), WASD or arrow keys, or click where you want to go. The round <b>Action</b> button blinks you to wherever you tap next; the small ↻ beside it (or R) switches it to potion traps, wards, faery bait and, on raid nights, toad hexes.</p><p><b>A full day is ten minutes</b>, dawn to dawn. The clock is at the top. Wander as far as you dare: the valley is one piece, the cottage in the middle and the wilds all round it.</p><p><b>The wilds</b> are walled by forest. Passages between them are often blocked: briars, webs, bog, rockslides, fey glamour. Walk up to one to see what clears it, usually a potion. Walk through herbs and they leap onto the haul on your back; carry it home to the pantry crate.</p><p><b>Wayrings</b> (standing stones) in each wild wake when you reach them; step in to travel between them and home. Tap the place name under the clock for a map.</p><p><b>The workbench</b> by the market stall builds a <b>wand</b> (bolts come faster), a <b>staff</b> (bolts hit harder) and a <b>broom</b>. Each is three parts in several styles. With a broom, run in one direction for a moment and you hop on; stop or turn hard to hop off.</p><p><b>At home</b>, brew at the cauldron. Recipes are secret until you find them: the pot hums when you are on to something. Sell at the stall, or fill orders on the notice board beside it for better pay and some Trust. Tap the easel on the porch steps to start furnishing: glowing spots appear wherever a piece can go, each with several styles. Tap the easel again when you are done.</p><p><b>People walk up and knock</b> through the day. If you are out, a bell appears at the top right pointing home (your phone buzzes too, where it can). Go and answer, or let them give up. Folk and creatures turn up around the yard too, depending on how much the valley fears and trusts you.</p><p><b>Night</b> falls at eight. The wilds get worse, and night-only herbs open. If torches are coming, dusk tells you when they will arrive, and you can see them gathering on the roads. Set wards on the glowing rings, lay traps, and meet them: the night does not stop for them. While you are inside, your door is barred. The porch bench passes the day.</p><p><b>You need sleep.</b> The rings round your portrait (top left) are your health, outside, and your energy, inside. Tap the portrait for details. A new day starts at six in the morning whether you slept or not. After a full day awake you are tired, slower and softer-hitting. Six hours later you are exhausted, and six hours after that you fall where you stand. Sleep in your bed at night, or nap there once you are worn out. Getting hit hurts you, and if your health runs out your familiar drags you home. Healing potions mend you: drink them from the Satchel shelf.</p><p><b>Seasons follow your real clock</b>: winter from midnight to six, spring to noon, summer to six, autumn to midnight. Each brings its own herb, weather and small advantages. The icon by the clock shows the season and weather.</p><p><b>Herbs come in qualities</b>: Common, Fine (they sparkle gold), Moonlit (only picked at night) and Blessed (from errands). Brewing uses your best herbs first, and finer potions sell for more, heal more and pay more on orders.</p><p><b>Your bag</b> starts at 20. Sew pockets into it from the Satchel, and look in chests for better bags, up to 100. <b>Levels</b>: you grow stronger as you work, and the cottage can be expanded from the Journal once enough nights have passed. There is no last night: see how far you can get. Varn comes every fifth night.</p><p><b>Staying out</b> has a cost. Half a day away and the garden goes thirsty. After longer, mice find the pantry, the village starts to gossip, and the thatch lets in the rain.</p><p>The notice board offers an errand each morning, and the title screen has daily, weekly and monthly tasks. Moonshards carry over to the Witch's Wheel.</p><p><b>Wheat</b> grows wild everywhere. Walk through it and your athame cuts it: wheat for the pantry, and sometimes coins, herbs, a moonshard or a lost potion hidden in the stalks. Glinting clumps always hide something, and silver wheat gives Moon-ear. Fit the athame with better parts at the workbench.</p><p><b>The hearth</b> by the fireplace bakes bread to sell at the stall. Fold a potion into a loaf and offer it to whoever knocks: what happens depends on the potion, and on them.</p><p><b>Mana</b> is the blue ring round your portrait. From level 2 the star button (or Q) casts spells. Some tool parts hold more mana.</p><p><b>Ward stones</b> in the yard can be unpicked once a day, and the <b>wardrobe</b> by the fireplace lets you name and dress your witch.</p><p><b>Games</b>: Brother Aldous knocks from day 2 with a morris board, the village children knock wanting tag, and a fae on a toadstool sometimes asks riddles in the yard. Once a day after seven in the morning there are tangled skeins on the porch, and from day 2 the ward stones in the yard and the mote jars on the porch.</p><p><b>The frame</b> round the screen grows from how you live: flowered vines for trust and thornvine for fear, fae dust or swamp mist from your home, and blue ward runes or red hex runes from how you fight. Tap your portrait to see the balance; turn it off in the pause menu.</p><p><b>Home turf</b>: unlock forest, flowers, swamp, mushrooms or a fae sanctuary on the Witch's Wheel and choose one in the Journal. It spreads while you live the way it likes, and shrinks when you do not.</p><p><b>The coven's moon</b> rises every few days for eight hours to two days. Gather its motes and see how you stand against the other witches on the title screen or the moon chip.</p></div><div class="row"><button class="go" data-a="helpback">Got it</button></div>`,
       n,
       "wide",
     ),
@@ -11836,6 +11846,14 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         break;
       case "jars":
         hhJarOpen();
+        break;
+      case "defpkg":
+      case "defput":
+      case "defit":
+        hhDefAct(n);
+        break;
+      case "wring":
+        ((I.pause = !0), z.wardPick(n.i));
         break;
       case "craft":
         ((I.pause = !0), hhDismount(), z.craft());
@@ -12190,7 +12208,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         if (!I.pause && !Wa() && !z.tab && !z.held) {
           if ((hhClock(e), I.mode === "home"))
             if (HW.ff) (Ui(e, hhCollide, 0), hhTrack(), z.ring(!1), z.objective(null), hhVisitTick(e));
-            else (vt.dash && ((vt.dash = !1), _u()), hhAutoTick(e), hhSysTick(e), kidsTick(e), H2(e), hhWildTick(e, N.t), hhVisitTick(e), hhEncTick(e), hhOrdersTick(), hhPanel(), z.cd(Dt(1 - E.dashCd / 1.6, 0, 1), "#sec"));
+            else (vt.dash && ((vt.dash = !1), hhToolPress()), hhAutoTick(e), hhSysTick(e), kidsTick(e), H2(e), hhWildTick(e, N.t), hhVisitTick(e), hhEncTick(e), hhRT(e, N.t), hhOrdersTick(), hhPanel());
         } else (Ui(e, hhCollide, 0), z.ring(!1));
         Ha(e, N.t, tm);
       } else
@@ -12217,7 +12235,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       }
       if (t === "home" || (t === "raid" && S)) {
         let p = hhPalette();
-        (t === "raid" && (p = fx(p, si.raid, 0.6)), Ra(p, 1 - Math.exp(-e * 1.5)), Kh(t === "raid" && Math.hypot(E.x, E.z) < 30 ? by() : hhLights()));
+        ((t === "raid" || hhRaidOn()) && (p = fx(p, si.raid, 0.6)), Ra(p, 1 - Math.exp(-e * 1.5)), Kh((t === "raid" || hhRaidOn()) && Math.hypot(E.x, E.z) < 30 ? by() : hhLights()));
       } else {
         Ra(si.title, 1 - Math.exp(-e * 1.5));
         let o = G.liquidMat.color;
@@ -12232,7 +12250,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         am <= 0 && ((am = pe(0.4, 1.4)), t === "home" && tm === "home" ? ye() < 0.5 && Pe.bird() : t !== "title" && ye() < 0.6 && Pe.cricket()),
         jx(),
         (rm -= e),
-        rm <= 0 && ((rm = 0.1), z.hud(), hhBellChip()),
+        rm <= 0 && ((rm = 0.1), z.hud(), hhBellChip(), document.body.dataset.mode === "home" && hhToolBtn()),
         gx());
     } catch (t) {
       (console.error(t), hhErr(t));
@@ -13227,6 +13245,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   // the panel under the HUD: where you are and how full your back is
   function hhPanel() {
+    let rtp = hhRTPanel();
+    if (rtp) return z.panel(rtp);
     let S = I.S,
       w = hhInWild(),
       full = S.carry.length + xl() >= Pi(!0);
@@ -13288,7 +13308,6 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       x(19) && hhDuskRoll(),
       x(19.5) && Ii(hhMusic()),
       x(20) && (hhNightfall(), hhEncNight()),
-      x(21) && S.raidTonight && !S.raidDone && hhStartRaid(),
       x(24) && z.toast("Midnight. The valley is asleep. You are not.", 4e3),
       Math.floor(b) !== Math.floor(a) && setTimeout(hhSaveNow, 0),
       b >= 30 && I.mode === "home" && hhDawnRoll());
@@ -13296,13 +13315,14 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhDuskRoll() {
     let S = I.S;
     S.raidTonight = S.raidTonight || ye() < au();
+    S.raidAt = S.raidTonight ? hhRaidAtPick(S) : null;
     let far = hhInWild();
     (z.banner(
       "Nightfall",
       S.raidTonight
         ? hhBossKind(S.day)
-          ? "Varn's torches are gathering. They climb the hill at nine."
-          : "Torches are gathering in the village. They will climb the hill at nine. Get home and set your wards."
+          ? `Varn's torches are gathering. They'll be here at ${hhFmt(S.raidAt)}.`
+          : `Torches are gathering in the village. They'll be here at ${hhFmt(S.raidAt)}. Set wards on the rings, lay traps, then meet them.`
         : `A quiet night, by the look of it. The wilds grow teeth after dark${far ? ", and you are out in them" : ""}.`,
     ),
       Pe.bell());
@@ -13386,7 +13406,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let S = I.S;
     if (I.mode !== "home" || HW.sleeping) return;
     let hurt = kind === "hurt";
-    if (!hurt && S.raidTonight && !S.raidDone && S.clock < 21) return ((S.clock = 21), hhStartRaid());
+    if (!hurt && S.raidTonight && !S.raidDone) return ((S.clock = Math.max(S.clock, S.raidAt || 21)), z.toast("You doze off, and wake to the bell.", 3500), hhRTArm(), hhRTGo());
     ((HW.sleeping = !0), (I.pause = !0), hhDismount(), hhAutoStop());
     let wild = hhInWild(),
       lost = 0;
@@ -13447,7 +13467,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhSleep() {
     let S = I.S;
     if (S.raidTonight && !S.raidDone) {
-      (z.toast("You have barely closed your eyes when the bell starts ringing.", 4e3), (S.clock = Math.max(S.clock, 21)), hhStartRaid());
+      (z.toast("You have barely closed your eyes when the bell starts ringing.", 4e3), (S.clock = Math.max(S.clock, S.raidAt || 21)), hhRTArm(), hhRTGo());
       return;
     }
     if (S.clock < 20 && !S.raidDone) {
@@ -13510,7 +13530,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     (hhEncClear(), hhVisClear(), R.vis && S.visQ.unshift({ at: S.clock, id: R.vis }), hhBoardRefresh(), hhDismount(), hhApplyHeld(), HW.furnish && hhFurnish(!1));
     (Di(R.x ?? 1.5, R.z ?? 6.5, 0), (HW.px = E.x), (HW.pz = E.z), (HW.cur = null), hhTrack(), rs(!0), wn(), bu(), Ii(hhMusic()), ml(0.12), Ca(1, Me(E.x, 0, E.z), 1, !0), Ra(hhPalette(), 1), wl(null), z.controls("home"));
     (document.body.classList.toggle("tired", hhFatLvl() === 2), document.body.classList.toggle("exh", hhFatLvl() === 3), (HW.resuming = 0), z.hud());
-    if (S.raidTonight && !S.raidDone && S.clock >= 21) return ((S.clock = 21), z.toast("You wake to the bell. The torches are on the hill again.", 4500), hhStartRaid());
+    if (S.raidTonight && !S.raidDone && S.clock >= 19) (hhRTArm(), W && W.phase === "raid" && z.toast("The torches are on the hill.", 4500));
     z.banner(`Day ${S.day}`, `${hhFmt(S.clock)}. You pick up where you left off.`);
   }
   // ---------- walk me home: a small button that steers you back to the cottage door ----------
@@ -13602,13 +13622,21 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   }
   function hhBenchTarget() {
     let S = I.S;
-    return S.clock < 20 ? 20 : S.raidTonight && !S.raidDone && S.clock < 21 ? 21 : 0;
+    let at = (S.raidAt || 21) - 0.05;
+    return S.raidTonight && !S.raidDone ? (S.clock < at ? at : 0) : S.clock < 20 ? 20 : 0;
+  }
+  // get up off the bench early (someone has come)
+  function hhBenchStop(msg) {
+    if (!HW.ff) return;
+    ((HW.ff = 0), z.controls("home"), wl(G.at), Oe("#banner").classList.remove("on"), msg && z.toast(msg, 3800), Pe.ui());
   }
   function hhBench() {
     let S = I.S,
       t = hhBenchTarget();
     if (!t) return z.toast("It is night already. Your bed is inside, by the east wall.");
-    ((HW.ff = t), HW.vis && HW.vis.st !== "leave" && (HW.vis.st = "leave"), (S.visQ = (S.visQ || []).filter((q) => q.at >= t)), z.controls("none"), z.banner(t === 20 ? "The day slips by" : "Waiting for torches", t === 20 ? "You sit on the porch and watch the shadows lengthen." : "", { free: 1 }), Pe.purr());
+    // waiting is waiting, not ignoring: nobody is sent away, and the bench stops when someone comes
+    if (HW.vis && HW.vis.st !== "leave") return z.toast(`${HW.vis.st === "wait" ? "Someone is at your door" : "Someone is coming up the path"}: ${HW.vis.v.who}. Answer first.`, 3200);
+    ((HW.ff = t), z.controls("none"), z.banner(t === 20 ? "The day slips by" : "Waiting for torches", t === 20 ? "You sit on the porch and watch the shadows lengthen." : "", { free: 1 }), Pe.purr());
   }
   // ---------- wayrings: travel between stone circles you have reached ----------
   z.travel = (from) => {
@@ -13699,6 +13727,12 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       let more = vx.filter((r) => (!r.when || r.when(S)) && !list.includes(r) && !(S.f["seen_" + r.id] >= S.day - 1));
       more.length && list.push(At(more));
     }
+    // Brother Aldous comes every day from day 2 until you have actually met him at the door.
+    // (He used to be one name in a big random pool, and the porch bench sent queued visitors away.)
+    if (S.day >= 2 && !S.f.aldous_met && !list.some((v) => v.id === "aldous")) {
+      let A = vx.find((v) => v.id === "aldous");
+      A && list.push(A);
+    }
     let sp = list.filter((v) => !v.id),
       rest = list.filter((v) => v.id),
       n = rest.length;
@@ -13723,7 +13757,14 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let S = I.S;
     if (!HW.vis) {
       let q = S.visQ && S.visQ[0];
-      q && S.clock >= q.at && (S.visQ.shift(), S.clock < 19.5 && !HW.ff && hhVisSpawn(q));
+      if (q && S.clock >= q.at) {
+        S.visQ.shift();
+        if (S.clock < 19.5) {
+          // someone coming up the path gets you off the porch bench
+          HW.ff && hhBenchStop(`You look up from the bench: someone is coming up the path. ${(hhVisDef(q.id) || {}).who || ""}`);
+          hhVisSpawn(q);
+        }
+      }
       return;
     }
     let V = HW.vis,
@@ -13754,6 +13795,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhTalkVisitor() {
     let V = HW.vis;
     if (!V || V.st !== "wait") return;
+    V.v.id === "aldous" && (I.S.f.aldous_met = I.S.day);
     if (HW.morris && V.v.id === "aldous") return mmShow();
     ((HW.talk = { def: V.v, kind: "vis" }), (I.pause = !0), z.visitor(V.v, "", "At your door"));
   }
@@ -14512,13 +14554,15 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   // ---------- someone at the door ----------
   function hhDoorAlert(strong) {
     let far = nt(E.x, E.z, HH_DOOR.x, HH_DOOR.z) > 9;
-    if (!far) return;
+    // the chime and buzz only ever mean: someone is standing at your door, right now
+    if (!far || !HW.vis || HW.vis.st !== "wait") return;
     try {
       navigator.vibrate && navigator.vibrate(strong ? [90, 70, 90, 70, 140] : [60, 50, 60]);
     } catch {}
     (Pe.doorbell(), (HW.bellT = 3.5), I.ui.flash("#f3d07a", strong ? 0.22 : 0.12));
   }
   function hhBellChip() {
+    hhYardChip();
     let el = Oe("#doorbell");
     if (!el) return;
     el.dataset.a || ((el.dataset.a = "bellgo"), (el.style.cursor = "pointer"), (el.title = "Walk home to answer"));
@@ -14534,6 +14578,32 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     el.querySelector("small").textContent = `${Math.round(d)} paces \xB7 leaves about ${hhFmt(V.until)}`;
     el.querySelector(".dir").style.transform = `rotate(${Math.atan2(dx, -dz)}rad)`;
     el.classList.toggle("ring", (HW.bellT = Math.max(0, (HW.bellT || 0) - 0.1)) > 0);
+  }
+  // ---------- who else is waiting around the house: a quiet list, never a chime ----------
+  function hhYardChip() {
+    let el = Oe("#yardchip");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "yardchip";
+      el.hidden = !0;
+      el.dataset.a = "openmap";
+      (Oe("#doorbell") || document.body).insertAdjacentElement("afterend", el);
+    }
+    let S = I.S,
+      V = HW.vis,
+      rows = [];
+    if (I.mode === "home" && S && !HW.ff) {
+      // someone still walking up the path (no alert until they are actually at the door)
+      V && V.st === "come" && rows.push(`<p><i class="yc walk"></i><b>${V.v.who}</b><small>coming up the path to the door</small></p>`);
+      for (let q of HW.enc)
+        q.st === "idle" &&
+          nt(E.x, E.z, q.x, q.z) > 9 &&
+          rows.push(`<p><i class="yc ${q.def.cat}"></i><b>${q.def.who}</b><small>${hhWhere(q.x, q.z)} \xB7 gone about ${hhFmt(q.until)}</small></p>`);
+    }
+    let html = rows.length ? `<h6>Around the house <em>map</em></h6>${rows.join("")}` : "";
+    el.hidden = !rows.length;
+    el.dataset.h !== html && ((el.dataset.h = html), (el.innerHTML = html));
+    el.classList.toggle("below", !!(V && V.st === "wait" && !Oe("#doorbell").hidden));
   }
   // ---------- iPhone / iPad niceties ----------
   var hhIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
@@ -15598,19 +15668,29 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       };
     return go(sp, 0);
   }
+  // difficulty: starts at five colours (it used to start at three) and climbs with every basket you finish
+  // and every few days: more colours, then taller spools, and the board has to be properly tangled
+  function skLevel(S) {
+    return ((S.f && S.f.skeinN) || 0) + Math.floor((S.day - 1) / 3);
+  }
   function skNew() {
     let S = I.S,
-      nc = Math.min(6, 3 + Math.floor((S.day - 1) / 4)),
-      cap = 4;
-    for (let tries = 0; tries < 40; tries++) {
-      let bag = [];
-      for (let c = 0; c < nc; c++) for (let k = 0; k < cap; k++) bag.push(c);
-      bag.sort(() => ye() - 0.5);
-      let sp = [];
-      for (let c = 0; c < nc; c++) sp.push(bag.slice(c * cap, c * cap + cap));
-      sp.push([], []);
-      if (sp.some((x) => x.length === cap && x.every((c) => c === x[0]))) continue;
-      if (skSolvable(sp, cap)) return { sp, cap, nc, sel: -1, hist: [], start: sp.map((x) => x.slice()) };
+      // [colours, spool height, empty spools]; the last tiers take away a spare spool, which is a big step
+      T = [[5, 4, 2], [5, 4, 2], [6, 4, 2], [6, 4, 2], [6, 5, 2], [7, 4, 2], [7, 5, 2], [5, 4, 1], [6, 4, 1], [6, 4, 1], [7, 4, 1]],
+      want = T[Math.min(skLevel(S), T.length - 1)];
+    // if a very hard board will not shuffle out solvable, step down a notch rather than give up
+    for (let [nc, cap, em] of [want, [want[0], want[1], 2], [want[0], 4, 2], [5, 4, 2], [4, 4, 2]]) {
+      for (let tries = 0; tries < 30; tries++) {
+        let bag = [];
+        for (let c = 0; c < nc; c++) for (let k = 0; k < cap; k++) bag.push(c);
+        bag.sort(() => ye() - 0.5);
+        let sp = [];
+        for (let c = 0; c < nc; c++) sp.push(bag.slice(c * cap, c * cap + cap));
+        for (let k = 0; k < em; k++) sp.push([]);
+        // properly tangled: no spool may already hold a run of three or more of one colour
+        if (sp.some((x) => skRuns(x).some((r) => r.n >= 3))) continue;
+        if (skSolvable(sp, cap)) return { sp, cap, nc, sel: -1, hist: [], start: sp.map((x) => x.slice()) };
+      }
     }
     return null;
   }
@@ -15620,7 +15700,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     I.pause = !0;
     let solved = P.sp.every((x) => !x.length || (x.length === P.cap && x.every((c) => c === x[0])));
     ci(
-      `<p class="kick">A basket of tangled skeins on the porch</p><h2>Untangle the thread</h2><p class="dim">Tap a spool, then another: the top clump of thread winds across whole, if it fits and the colours match or the spool is empty. Once wound together, a clump never splits. Finish with one colour to a spool.</p><div class="spools ${solved ? "solved" : ""}">${P.sp
+      `<p class="kick">A basket of tangled skeins on the porch</p><h2>Untangle the thread</h2><p class="dim">Tap a spool, then another: the top clump of thread winds across whole, if it fits and the colours match or the spool is empty. Once wound together, a clump never splits. Finish with one colour to a spool.</p><div class="spools c${P.cap} ${solved ? "solved" : ""}">${P.sp
         .map(
           (x, i) =>
             `<button class="spool ${P.sel === i ? "sel" : ""} ${x.length === P.cap && x.every((c) => c === x[0]) ? "full" : ""}" data-a="sk" data-v="${i}"><i class="rod"></i>${skRuns(x)
@@ -15717,8 +15797,8 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let P = HW.skein,
       S = I.S;
     if (!P) return;
-    let g = 10 + P.nc * 6;
-    ((S.gold += g), (S.skeinDay = S.day), (HW.skein = null), P.nc >= 5 && (lu({ silk: 1 }), hhQAdd("inv", "silk", 1)));
+    let g = 10 + P.nc * 6 + (P.cap - 4) * 12 + (P.start.length - P.nc < 2 ? 20 : 0);
+    ((S.f.skeinN = (S.f.skeinN || 0) + 1), (S.gold += g), (S.skeinDay = S.day), (HW.skein = null), P.nc >= 5 && (lu({ silk: 1 }), hhQAdd("inv", "silk", 1)));
     (vn(), (I.pause = !1), Pe.coin(), z.toast(`Neat skeins sell well in the village: +${g} gold${P.nc >= 5 ? ", and a Fine Moon silk thread left over" : ""}.`, 4500), hhMiniDone("Untangled a basket of skeins."), hhSkBasket(), z.hud());
   };
   function hhSkeinOpen() {
@@ -16117,26 +16197,32 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
           cl = el.cloneNode(!0),
           far = Math.max(innerWidth, innerHeight) * 1.15;
         ((cl.className = el.className + " wsgo"), (cl.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:99;pointer-events:none`), document.body.appendChild(cl), (el.style.visibility = "hidden"));
-        cl.animate(
-          [
-            { transform: "translate(0,0) scale(1)", filter: "brightness(1)" },
-            { transform: `translate(${-dc * 5}px,${-dr * 5}px) scale(1.14)`, filter: "brightness(1.4)", offset: 0.22 },
-            { transform: `translate(${dc * far}px,${dr * far}px) scale(.75)`, filter: "brightness(1.9)" },
-          ],
-          { duration: 700, easing: "cubic-bezier(.55,0,.85,.55)", fill: "forwards" },
-        );
+        // the rock-back pulse is half what it was (77ms, was 154ms); the slide itself keeps its old 546ms
+        let PULSE = 77,
+          SLIDE = 546;
+        (cl.animate([{ transform: "translate(0,0) scale(1)", filter: "brightness(1)" }, { transform: `translate(${-dc * 5}px,${-dr * 5}px) scale(1.14)`, filter: "brightness(1.4)" }], { duration: PULSE, easing: "ease-out", fill: "forwards" }).onfinish = () =>
+          cl.animate(
+            [
+              { transform: `translate(${-dc * 5}px,${-dr * 5}px) scale(1.14)`, filter: "brightness(1.4)" },
+              { transform: `translate(${dc * far}px,${dr * far}px) scale(.75)`, filter: "brightness(1.9)" },
+            ],
+            { duration: SLIDE, easing: "cubic-bezier(.55,0,.85,.55)", fill: "forwards" },
+          ));
         for (let k = 0; k < 7; k++)
           setTimeout(() => {
             let q = cl.getBoundingClientRect();
             q.width && hhBurst(q.left + q.width / 2, q.top + q.height / 2, ["#9cfff0", "#d8ccff", "#ffffff"], 3, 30);
-          }, 170 + k * 55);
-        setTimeout(() => cl.remove(), 760);
+          }, PULSE + 16 + k * 55);
+        setTimeout(() => cl.remove(), PULSE + SLIDE + 60);
       }
+      // the stone is out of the circle the moment it lifts, so a quick second tap can never bump into it;
+      // then a half-second breather before the next tap counts
+      P.g[i] = -1;
       setTimeout(
         () => {
-          HW.ward === P && ((P.g[i] = -1), (P.busy = 0), Wa() && wsShow());
+          HW.ward === P && ((P.busy = 0), Wa() && wsShow());
         },
-        el ? 430 : 0,
+        el ? 500 : 0,
       );
     } else {
       // it slides until it knocks the stone in its way, both shake, the circle sparks, and it slides home
@@ -17267,7 +17353,38 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (!c) {
       (Oe("#stage").insertAdjacentHTML("beforeend", '<button id="evchip" data-a="evcard" hidden></button>'), (c = Oe("#evchip")));
     }
-    ((c.hidden = !1), c.style.setProperty("--c", e.c), (c.innerHTML = `<i></i>${e.n} \xB7 <b>${me.pts}</b> \xB7 ${hhLeft(e.end - Date.now())}`));
+    let B = hhEvBoard(e),
+      rk = B.findIndex((r) => r.me) + 1,
+      [a1, a2] = hhEvArt(e),
+      html = `<span class="eva l">${a1}</span><span class="evm"><i></i>${e.n}</span><span class="evr" title="Your place in the coven">${rk === 1 ? "\u2605 " : ""}#${rk}<small>/${B.length}</small></span><span class="evp"><b>${me.pts}</b> ${e.tok}</span><span class="evt">${hhLeft(e.end - Date.now())}</span><span class="eva r">${a2}</span>`;
+    ((c.hidden = !1), c.style.setProperty("--c", e.c), c.classList.toggle("top", rk === 1), c.dataset.h !== html && ((c.dataset.h = html), (c.innerHTML = html)));
+  }
+  // two little emblems for each moon, one either side of the event blade
+  var HH_EVART = {
+    flower: `<svg viewBox="0 0 32 32"><g fill="var(--c)">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="16" cy="9" rx="4" ry="6.5" transform="rotate(${a} 16 16)"/>`).join("")}</g><circle cx="16" cy="16" r="3.6" fill="#fff4c8"/></svg>`,
+    tulip: `<svg viewBox="0 0 32 32"><path d="M16 29V15" stroke="#7ab060" stroke-width="2"/><path d="M10 17c-2 5 5 4 6 2 1 2 8 3 6-2" fill="#7ab060"/><path d="M9 6l3 4 4-6 4 6 3-4v6a7 7 0 0 1-14 0z" fill="var(--c)"/></svg>`,
+    berry: `<svg viewBox="0 0 32 32"><path d="M8 12c0-3 16-3 16 0 0 8-4 15-8 16-4-1-8-8-8-16z" fill="var(--c)"/><path d="M9 11l3-5 4 4 4-4 3 5z" fill="#5aa04a"/>${[[12, 15], [18, 14], [15, 20], [20, 20], [11, 21], [16, 25]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#ffe8a0"/>`).join("")}</svg>`,
+    spark: `<svg viewBox="0 0 32 32"><path d="M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="var(--c)"/><circle cx="16" cy="16" r="2.4" fill="#fff"/></svg>`,
+    antler: `<svg viewBox="0 0 32 32" fill="none" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round"><path d="M16 29c0-8-3-11-8-14M8 15c-3-3-3-7-2-10M8 15c-1-4 1-6 3-8M16 29c0-8 3-11 8-14M24 15c3-3 3-7 2-10M24 15c1-4-1-6-3-8"/></svg>`,
+    hoof: `<svg viewBox="0 0 32 32"><path d="M8 26c0-9 2-17 7-19v19zM24 26c0-9-2-17-7-19v19z" fill="var(--c)"/></svg>`,
+    fish: `<svg viewBox="0 0 32 32"><path d="M4 16c5-7 15-8 21 0-6 8-16 7-21 0zM25 16l5-5v10z" fill="var(--c)"/><circle cx="10" cy="14.5" r="1.4" fill="#0c1420"/><path d="M14 12c2 2 2 6 0 8" stroke="#0c1420" stroke-width="1" fill="none" opacity=".5"/></svg>`,
+    wave: `<svg viewBox="0 0 32 32" fill="none" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round"><path d="M3 12c4-4 6 4 10 0s6 4 10 0 4 0 6 0M3 20c4-4 6 4 10 0s6 4 10 0 4 0 6 0"/></svg>`,
+    sheaf: `<svg viewBox="0 0 32 32" stroke="var(--c)" stroke-width="2" stroke-linecap="round" fill="none"><path d="M16 29V8M16 20l-7-12M16 20l7-12M11 23h10"/><g fill="var(--c)" stroke="none"><ellipse cx="16" cy="6" rx="2" ry="4"/><ellipse cx="8" cy="7" rx="2" ry="4" transform="rotate(-30 8 7)"/><ellipse cx="24" cy="7" rx="2" ry="4" transform="rotate(30 24 7)"/></g></svg>`,
+    pumpkin: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="19" rx="12" ry="9" fill="var(--c)"/><path d="M16 10v9M10 12c-2 3-2 11 0 14M22 12c2 3 2 11 0 14" stroke="rgba(0,0,0,.25)" stroke-width="1.6" fill="none"/><path d="M16 10c0-3 2-5 4-6" stroke="#5aa04a" stroke-width="2.4" fill="none"/></svg>`,
+    arrow: `<svg viewBox="0 0 32 32" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M5 27L26 6M26 6h-8M26 6v8M5 27l2-6M5 27l6-2"/></svg>`,
+    flame: `<svg viewBox="0 0 32 32"><path d="M16 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 4 4-1-4-1-7 1-10z" fill="var(--c)"/><path d="M16 17c2 2 4 3 4 6a4 4 0 0 1-8 0c0-2 2-3 4-6z" fill="#fff4c8"/></svg>`,
+    leaf: `<svg viewBox="0 0 32 32"><path d="M6 26C6 12 14 5 27 5c0 13-7 21-21 21z" fill="var(--c)"/><path d="M6 26L22 10" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></svg>`,
+    snow: `<svg viewBox="0 0 32 32" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13M16 3l-3 3M16 3l3 3M16 29l-3-3M16 29l3-3"/></svg>`,
+    crystal: `<svg viewBox="0 0 32 32"><path d="M16 2l7 10-7 18-7-18z" fill="var(--c)"/><path d="M16 2v28M9 12h14" stroke="rgba(255,255,255,.5)" stroke-width="1"/></svg>`,
+    drop: `<svg viewBox="0 0 32 32"><path d="M16 3c4 8 10 12 10 18a10 10 0 0 1-20 0c0-6 6-10 10-18z" fill="var(--c)"/><path d="M11 21a5 5 0 0 0 4 5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/></svg>`,
+    dagger: `<svg viewBox="0 0 32 32"><path d="M16 2l3 16h-6z" fill="#e8e0ea"/><path d="M9 18h14v2H9z" fill="var(--c)"/><path d="M14.5 20h3v7h-3z" fill="#5a3a24"/><circle cx="16" cy="28.5" r="2" fill="var(--c)"/></svg>`,
+    moon: `<svg viewBox="0 0 32 32"><path d="M21 4a12 12 0 1 0 7 19A10 10 0 0 1 21 4z" fill="var(--c)"/><circle cx="25" cy="8" r="1.2" fill="#fff"/><circle cx="7" cy="9" r=".9" fill="#fff"/></svg>`,
+    star: `<svg viewBox="0 0 32 32"><path d="M16 3l3.8 8.2 9 1-6.7 6.1 1.9 8.8L16 22.6l-8 4.5 1.9-8.8-6.7-6.1 9-1z" fill="var(--c)"/></svg>`,
+  };
+  var HH_EVPAIR = { Flower: ["flower", "tulip"], Strawberry: ["berry", "spark"], Buck: ["antler", "hoof"], Sturgeon: ["fish", "wave"], Harvest: ["sheaf", "pumpkin"], "Hunter's": ["arrow", "flame"], Beaver: ["leaf", "wave"], Cold: ["snow", "crystal"], Blood: ["drop", "dagger"], Blue: ["moon", "star"] };
+  function hhEvArt(e) {
+    let k = HH_EVPAIR[e.n.split(" ")[0]] || ["moon", "star"];
+    return [HH_EVART[k[0]], HH_EVART[k[1]]];
   }
   // a moon mote now and then in the wheat
   function hhEvWheat(w) {
@@ -17302,7 +17419,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     MJ_SHELF = 5;
   // which pixels can a familiar reach: any next to the edge, or to a hole that opens to the edge
   function mjExposed(g) {
-    let n = MJ_N,
+    let n = Math.round(Math.sqrt(g.length)),
       out = new Uint8Array(n * n),
       open = new Uint8Array(n * n),
       st = [];
@@ -17326,7 +17443,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     return out;
   }
   // find a placing order that clears the picture, by playing it greedily with a little luck
-  function mjPlan(g0, jars0, R) {
+  function mjPlan(g0, jars0, R, SH = MJ_SHELF) {
     for (let tries = 0; tries < 40; tries++) {
       let g = g0.slice(),
         left = {},
@@ -17346,7 +17463,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       for (;;) {
         settle();
         if (!g.some(Boolean)) return order;
-        if (shelf.length >= MJ_SHELF) break;
+        if (shelf.length >= SH) break;
         let ex = mjExposed(g),
           cnt = {};
         g.forEach((c, i) => c && ex[i] && (cnt[c] = (cnt[c] || 0) + 1));
@@ -17360,19 +17477,67 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     }
     return null;
   }
+  // difficulty: the shelf starts a slot shorter than it used to (4, was 5), jars get bigger, then the shelf
+  // shrinks to 3. Climbs with every shelf you finish and every few days.
+  // a finer picture: every pixel becomes f x f motes, and where two colours meet the border is frayed
+  // at random so a pixel never comes out as a perfect square block of 4 or 16
+  function mjUpscale(g0, f, R) {
+    if (f < 2) return g0;
+    let n0 = MJ_N,
+      n = n0 * f,
+      g = new Array(n * n),
+      at0 = (r, c) => (r < 0 || c < 0 || r >= n0 || c >= n0 ? null : g0[r * n0 + c]);
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        let r0 = Math.floor(r / f),
+          c0 = Math.floor(c / f),
+          me = g0[r0 * n0 + c0],
+          v = me,
+          // which edges of its pixel is this mote on, and what colour is across them
+          opts = [];
+        r % f === 0 && opts.push(at0(r0 - 1, c0));
+        r % f === f - 1 && opts.push(at0(r0 + 1, c0));
+        c % f === 0 && opts.push(at0(r0, c0 - 1));
+        c % f === f - 1 && opts.push(at0(r0, c0 + 1));
+        opts = opts.filter((x) => x && x !== me);
+        opts.length && R() < (f > 2 ? 0.1 : 0.08) && (v = opts[Math.floor(R() * opts.length)]);
+        // on the big pictures, now and then the fray reaches one mote further in
+        f > 2 && v === me && (r % f === 1 || r % f === f - 2 || c % f === 1 || c % f === f - 2) && R() < 0.02 && (v = [at0(r0 - 1, c0), at0(r0 + 1, c0), at0(r0, c0 - 1), at0(r0, c0 + 1)].filter((x) => x && x !== me)[0] || me);
+        g[r * n + c] = v;
+      }
+    return g;
+  }
+  function mjLevel(S) {
+    return ((S.f && S.f.jarN) || 0) + Math.floor((S.day - 2) / 3);
+  }
   function mjNew() {
     let S = I.S,
       R = hhRand((S.world ? S.world.seed : 1) + S.day * 977),
       A = MJ_ART[(S.day + Math.floor(R() * 3)) % MJ_ART.length],
-      g = A[1].join("").split(""),
+      L = mjLevel(S),
+      // [shelf slots, motes per jar at 12x12, resolution: each picture pixel split into f x f motes]
+      [SH, CAP, F] = L < 2 ? [4, 6, 1] : L < 4 ? [4, 6, 2] : L < 6 ? [4, 7, 2] : L < 8 ? [4, 6, 4] : [3, 7, 4],
+      g = mjUpscale(A[1].join("").split(""), F, R),
       cnt = {};
+    CAP *= F * F;
     g.forEach((c) => (cnt[c] = (cnt[c] || 0) + 1));
-    let jars = [];
-    for (let c in cnt) for (let k = cnt[c]; k > 0; k -= MJ_CAP) jars.push({ c, cap: Math.min(MJ_CAP, k) });
-    let order = mjPlan(g, jars, R) || jars;
+    let order = null,
+      jars;
+    // try the hard shelf first; fall back a slot if no clean order turns up
+    for (let sh of [SH, SH + 1, MJ_SHELF]) {
+      jars = [];
+      for (let c in cnt) for (let k = cnt[c]; k > 0; k -= CAP) jars.push({ c, cap: Math.min(CAP, k) });
+      if ((order = mjPlan(g, jars, R, sh))) {
+        SH = sh;
+        break;
+      }
+    }
+    order = order || ((SH = MJ_SHELF), jars);
+    // deal the working order into the three columns at random (it used to go round-robin, which gave the answer away);
+    // each column keeps the order, so the puzzle stays solvable
     let cols = [[], [], []];
-    order.forEach((J, i) => cols[i % 3].push({ c: J.c, cap: J.cap }));
-    return { name: A[0], g, start: g.slice(), cols, start2: cols.map((q) => q.map((J) => Object.assign({}, J))), shelf: [], done: 0, jam: 0 };
+    order.forEach((J) => cols[Math.floor(R() * 3)].push({ c: J.c, cap: J.cap }));
+    return { name: A[0], g, start: g.slice(), cols, start2: cols.map((q) => q.map((J) => Object.assign({}, J))), shelf: [], done: 0, jam: 0, sh: SH, lv: L, f: F, n: MJ_N * F };
   }
   var mjReady = () => !!I.S && I.mode === "home" && I.S.day >= 2 && (I.S.jarDay || 0) < I.S.day && I.S.clock >= 7;
   var mjTimer = null;
@@ -17381,7 +17546,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     if (!P) return;
     I.pause = !0;
     ci(
-      `<p class="kick">The jar shelf on the porch</p><h2>Mote jars: ${P.name}</h2><p class="dim">Tap a jar to set it on the shelf. Its familiar gathers every mote of its colour that it can reach from the edges of the sigil, until the jar is full. The shelf holds five. Fill it with jars that can reach nothing and it jams.</p><div class="mjpic">${P.g.map((c, i) => `<i data-i="${i}" ${c ? `style="--c:${MJ_COL[c]}"` : 'class="gone"'}></i>`).join("")}</div><div class="mjshelf" id="mjshelf"></div><div class="mjcols" id="mjcols"></div><p class="mmmsg" id="mjmsg"></p><div class="row" id="mjrow"></div>`,
+      `<p class="kick">The jar shelf on the porch</p><h2>Mote jars: ${P.name}</h2><p class="dim">Tap a jar to set it on the shelf. Its familiar gathers every mote of its colour that it can reach from the edges of the sigil, until the jar is full. The shelf holds ${["", "one", "two", "three", "four", "five"][P.sh || 5]}. Fill it with jars that can reach nothing and it jams.</p><div class="mjpic ${P.f > 1 ? "f" + P.f : ""}" style="grid-template-columns:repeat(${P.n || MJ_N},var(--ms))">${P.g.map((c, i) => `<i data-i="${i}" ${c ? `style="--c:${MJ_COL[c]}"` : 'class="gone"'}></i>`).join("")}</div><div class="mjshelf" id="mjshelf"></div><div class="mjcols" id="mjcols"></div><p class="mmmsg" id="mjmsg"></p><div class="row" id="mjrow"></div>`,
       () => Ye.mjx(),
       "low",
     );
@@ -17398,7 +17563,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       let v = J.vn ?? J.n ?? 0;
       return `<b class="mjj ${extra} ${v ? "" : "mt"}" style="--c:${MJ_COL[J.c]};--f:${(v / J.cap).toFixed(2)}"><i class="orb"></i><span>${v}/${J.cap}</span></b>`;
     };
-    sh.innerHTML = Array.from({ length: MJ_SHELF }, (_, k) => (P.shelf[k] ? `<div class="mjslot" data-k="${k}">${jar(P.shelf[k], P.shelf[k].full ? "full" : "")}<small>${MJ_NAME[P.shelf[k].c]}</small></div>` : '<div class="mjslot empty"></div>')).join("");
+    sh.innerHTML = Array.from({ length: P.sh || MJ_SHELF }, (_, k) => (P.shelf[k] ? `<div class="mjslot" data-k="${k}">${jar(P.shelf[k], P.shelf[k].full ? "full" : "")}<small>${MJ_NAME[P.shelf[k].c]}</small></div>` : '<div class="mjslot empty"></div>')).join("");
     co.innerHTML = P.cols
       .map((q, k) => `<div class="mjcol">${q[0] ? `<button data-a="mjtake" data-v="${k}" ${P.done || P.jam ? "disabled" : ""}>${jar(q[0])}<small>${MJ_NAME[q[0].c]}</small></button>` : '<span class="mjempty"></span>'}${q[1] ? `<div class="mjnext">${jar(q[1])}</div>` : ""}${q.length > 2 ? `<em>+${q.length - 2}</em>` : ""}</div>`)
       .join("");
@@ -17420,29 +17585,49 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       let cand = [];
       for (let i = 0; i < P.g.length; i++) ex[i] && P.g[i] === J.c && cand.push(i);
       if (!cand.length) continue;
-      let i = cand[Math.floor(ye() * cand.length)];
-      ((P.g[i] = ""), J.n++, (moved = 1), (ex = mjExposed(P.g)));
-      // the mote is spoken for now; a wisp goes out to fetch it, and the jar fills when it gets back
-      ((P.fly = (P.fly || 0) + 1), mjWisp(P, J, i));
+      // one wisp per jar per beat; on the finer pictures it scoops up a handful of neighbouring motes at once
+      let i = cand[Math.floor(ye() * cand.length)],
+        take = [i],
+        want = Math.min(J.cap - J.n, P.f > 2 ? 6 : P.f > 1 ? 3 : 1);
+      ((P.g[i] = ""), (ex = mjExposed(P.g)));
+      for (let t = 1; t < want; t++) {
+        let best = -1,
+          bd = 1e9,
+          nn = P.n || MJ_N;
+        for (let j = 0; j < P.g.length; j++)
+          if (ex[j] && P.g[j] === J.c) {
+            let d = Math.abs(Math.floor(j / nn) - Math.floor(i / nn)) + Math.abs((j % nn) - (i % nn));
+            d < bd && ((bd = d), (best = j));
+          }
+        if (best < 0) break;
+        ((P.g[best] = ""), take.push(best), (ex = mjExposed(P.g)));
+      }
+      ((J.n += take.length), (moved = 1));
+      // the motes are spoken for now; a wisp goes out to fetch them, and the jar fills when it gets back
+      ((P.fly = (P.fly || 0) + 1), mjWisp(P, J, i, take));
       J.n >= J.cap && (J.full = 1);
     }
     if (P.fly || P.leaving) return;
     if (!P.g.some(Boolean)) ((P.done = 1), Pe.bless(), mjDraw());
     else if (!moved) {
-      let canAdd = P.shelf.length < MJ_SHELF && P.cols.some((q) => q.length);
+      let canAdd = P.shelf.length < (P.sh || MJ_SHELF) && P.cols.some((q) => q.length);
       canAdd || (P.shelf.length && ((P.jam = 1), Pe.fail(), mjDraw()));
     }
   }
   // one wisp: out of the jar, through the gap at the bottom of the sigil, to the mote, and back the same way
-  function mjWisp(P, J, i) {
+  function mjWisp(P, J, i, take = [i]) {
     let pic = Oe(".mjpic"),
       cell = pic && pic.querySelector(`[data-i="${i}"]`),
       jarEl = () => Oe(`#mjshelf [data-k="${P.shelf.indexOf(J)}"] .mjj`),
       back = () => {
-        (P.fly--, (J.vn = (J.vn || 0) + 1), mjJarTick(P, J));
+        (P.fly--, (J.vn = (J.vn || 0) + take.length), mjJarTick(P, J));
       },
       j0 = jarEl();
-    if (!cell || !j0) return (cell && (cell.className = "gone"), back());
+    let goneAll = () => take.forEach((q) => {
+      let el = pic && pic.querySelector(`[data-i="${q}"]`);
+      el && (el.className = "gone");
+    });
+    if (!cell || !j0) return (goneAll(), back());
     let b = j0.getBoundingClientRect(),
       pr = pic.getBoundingClientRect(),
       a = cell.getBoundingClientRect(),
@@ -17464,7 +17649,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         { duration: 460, easing: "ease-in-out", fill: "forwards" },
       );
     out.onfinish = () => {
-      ((cell.className = "gone"), w.classList.add("got"));
+      (goneAll(), w.classList.add("got"));
       let j1 = jarEl(),
         q = j1 ? j1.getBoundingClientRect() : b,
         kx = q.left + q.width / 2,
@@ -17499,7 +17684,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   Ye.mjtake = (v) => {
     let P = HW.mj,
       q = P && P.cols[+v];
-    if (!q || !q.length || P.shelf.length >= MJ_SHELF || P.done || P.jam) return Pe.fail();
+    if (!q || !q.length || P.shelf.length >= (P.sh || MJ_SHELF) || P.done || P.jam) return Pe.fail();
     (P.shelf.push(Object.assign({ n: 0, vn: 0 }, q.shift())), Pe.ui(), mjDraw());
   };
   Ye.mjreset = () => {
@@ -17516,9 +17701,9 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       S = I.S;
     if (!P) return;
     clearInterval(mjTimer);
-    let g = 14 + (P.filled || 0) * 2,
+    let g = 14 + (P.filled || 0) * 2 + (5 - (P.sh || 5)) * 10,
       e = hhEvNow();
-    ((S.gold += g), (S.jarDay = S.day), (HW.mj = null), e && (hhEvMine(e).pts += 5), bi());
+    ((S.f.jarN = (S.f.jarN || 0) + 1), (S.gold += g), (S.jarDay = S.day), (HW.mj = null), e && (hhEvMine(e).pts += 5), bi());
     (vn(), (I.pause = !1), Pe.coin(), z.toast(`The cunning-folk pay ${g} gold for jars of sorted moon motes${e ? `, and five more ${e.tok} go to the coven` : ""}.`, 4500), hhMiniDone("Filled the mote jars."), hhJarModel(), z.hud());
   };
   function hhJarOpen() {
@@ -17540,9 +17725,816 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
   function hhP7Stations(D0) {
     hhJarModel();
     mjReady() && D0.push({ id: "jars", x: HH_JARS.x, z: HH_JARS.z + 0.9, r: 1.1, kind: "tap", name: "Mote jars" });
+    hhDefStations(D0);
   }
   HH_P5ST.jars = "Sort";
-  var HH_BUILD = "hh-2612052310";
+
+  // =====================================================================
+  //  BUILD: home defences by mail order. Order from the Curse & Effect
+  //  catalogue ("Hex Appeal"), the parcel turns up on the porch a day or
+  //  two later, you carry it to where you want it and set it down. They
+  //  fight the torches at night and can be upgraded. A sink for gold.
+  // =====================================================================
+  var HH_DEF = {
+    scare: {
+      n: "Murder-of-Crows Scarecrow",
+      p: 140,
+      tag: "Ranged \xB7 light damage",
+      d: "Straw on the outside, spite on the inside. Comes with two crows who peck at anyone carrying a torch.",
+      up: ["Talk a third crow into it", "A fourth crow, and sharper beaks", "A proper murder: five crows"],
+      st: (lv) => `${2 + lv} crows \xB7 reach ${(6 + lv * 0.8).toFixed(1)} \xB7 peck ${(0.35 + lv * 0.12).toFixed(2)}`,
+    },
+    bog: {
+      n: "Bog-Standard Swamp Puddle",
+      p: 160,
+      tag: "Close range \xB7 grabs and slows",
+      d: "An ordinary puddle with an extraordinary grip. Whatever lives in it grabs ankles, holds on, and nibbles. Do not let children paddle.",
+      up: ["Longer tentacles", "Hungrier tentacles: longer hold", "Something much bigger moves in"],
+      st: (lv) => `reach ${(2.2 + lv * 0.5).toFixed(1)} \xB7 hold ${(0.9 + lv * 0.4).toFixed(1)}s \xB7 nibble ${(0.3 + lv * 0.15).toFixed(2)}`,
+    },
+    salt: {
+      n: "A-Salt Line",
+      p: 70,
+      tag: "Area \xB7 slows",
+      d: "Kitchen salt, consecrated by a very tired priest. Torch-bearers slow to a shuffle crossing it. Cheap, and it never misses.",
+      up: ["Coarser salt", "Rock salt, blessed twice", "Salt from the Dead Sea (allegedly)"],
+      st: (lv) => `radius ${(2.4 + lv * 0.4).toFixed(1)} \xB7 slows to ${Math.round((0.55 - lv * 0.08) * 100)}% pace`,
+    },
+    cat: {
+      n: "Bad-Luck Black Cat",
+      p: 190,
+      tag: "Area \xB7 trips and stuns",
+      d: "Crosses paths professionally. Not responsible for sprained ankles, dropped torches or lost nerve. Does not come when called.",
+      up: ["A longer tail to trip over", "Two cats (they do not get on)", "The cat of ill omen itself"],
+      st: (lv) => `radius ${(4 + lv * 0.5).toFixed(1)} \xB7 ${Math.round((0.18 + lv * 0.07) * 100)}% a second to trip someone`,
+    },
+    bottle: {
+      n: "Witch-Bottle Tree",
+      p: 210,
+      tag: "Area \xB7 breaks nerve",
+      d: "Blue glass, bent nails and something we are not legally allowed to list. It rattles in the wind and rattles nerves for yards around.",
+      up: ["More bottles", "Bottles with things in them", "The bottles start to whisper"],
+      st: (lv) => `radius ${(4.5 + lv * 0.5).toFixed(1)} \xB7 ${(0.25 + lv * 0.12).toFixed(2)} dread a second`,
+    },
+  };
+  var HH_DEFK = ["scare", "bog", "salt", "cat", "bottle"],
+    HH_DEF_UPC = [0.6, 0.9, 1.3],
+    HH_DEF_POST = 20,
+    HH_PORCH = { x: 2.7, z: 6.4 };
+  var HH_DEFSVG = {
+    scare: `<svg viewBox="0 0 40 40"><path d="M20 8v30M8 17h24" stroke="#8a6040" stroke-width="2.4" stroke-linecap="round"/><path d="M13 16h14l-2 12h-10z" fill="#6a4a8a"/><circle cx="20" cy="11" r="4.5" fill="#d8b860"/><path d="M13 9l7-7 7 7z" fill="#2a2230"/><path d="M29 6c2-2 5-2 7 0-2 0-3 1-4 2zM4 26c2-2 5-2 7 0-2 0-3 1-4 2z" fill="#16141c"/></svg>`,
+    bog: `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="31" rx="17" ry="6" fill="#2e3a22"/><ellipse cx="20" cy="31" rx="12" ry="4" fill="#5a7a2a"/><path d="M12 31c-1-8 3-12 1-18M20 31c0-9-2-13 1-20M28 31c1-7-3-10 0-16" stroke="#7ab040" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="13" cy="13" r="1.8" fill="#c8ff6a"/><circle cx="21" cy="11" r="1.8" fill="#c8ff6a"/><circle cx="28" cy="15" r="1.8" fill="#c8ff6a"/></svg>`,
+    salt: `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="28" rx="16" ry="7" fill="none" stroke="#f4f4ff" stroke-width="2.4" stroke-dasharray="3 2.4"/><path d="M15 26V13a5 5 0 0 1 10 0v13z" fill="#c8d0d8"/><path d="M15 15h10" stroke="#8a96a4" stroke-width="1.6"/><circle cx="18" cy="9" r="1" fill="#5a6470"/><circle cx="22" cy="9" r="1" fill="#5a6470"/></svg>`,
+    cat: `<svg viewBox="0 0 40 40"><path d="M8 34c0-9 4-15 12-15s12 6 12 15z" fill="#121016"/><circle cx="20" cy="15" r="7" fill="#121016"/><path d="M13 12l1-8 5 5zM27 12l-1-8-5 5z" fill="#121016"/><circle cx="17" cy="15" r="1.6" fill="#f3e04a"/><circle cx="23" cy="15" r="1.6" fill="#f3e04a"/><path d="M32 32c5-1 6-6 3-10" stroke="#121016" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`,
+    bottle: `<svg viewBox="0 0 40 40"><path d="M20 38V16M20 22l-9-9M20 19l8-10M20 26l7-3" stroke="#6a5240" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M9 13h4v6a2 2 0 0 1-4 0zM26 8h4v6a2 2 0 0 1-4 0zM25 22h4v6a2 2 0 0 1-4 0z" fill="#3a7ae8"/><circle cx="11" cy="17" r="1" fill="#bfd8ff"/><circle cx="28" cy="12" r="1" fill="#bfd8ff"/></svg>`,
+  };
+  var hhDefUpCost = (it) => (it.lv >= 3 ? 0 : Math.round(HH_DEF[it.k].p * HH_DEF_UPC[it.lv]));
+  function hhDefS() {
+    let S = I.S;
+    S.def || (S.def = { ord: [], porch: [], carry: null, put: [], n: 0 });
+    return S.def;
+  }
+  // ---------- the 3D bits ----------
+  function hhDefModel(k, lv) {
+    let g = new ie.Group(),
+      U = (g.userData = { k, crows: [], arms: [] }),
+      wood = K("#5a3a24"),
+      straw = K("#d8b860");
+    if (k === "scare") {
+      Ct(
+        g,
+        D(b.cyl(0.05, 0.06, 1.9, 5), wood, 0, 0.95, 0),
+        D(b.box(1.2, 0.07, 0.07), wood, 0, 1.45, 0),
+        D(b.cyl(0.22, 0.34, 0.75, 6), K("#6a4a8a"), 0, 1.15, 0),
+        D(b.box(1.05, 0.17, 0.17), K("#6a4a8a"), 0, 1.45, 0),
+        D(b.cone(0.08, 0.22, 5), straw, -0.6, 1.4, 0, 0, 0, 1.6),
+        D(b.cone(0.08, 0.22, 5), straw, 0.6, 1.4, 0, 0, 0, -1.6),
+        D(b.ico(0.25, 1), K("#d8b860"), 0, 1.82, 0),
+        D(b.cone(0.34, 0.5, 7), K("#2a2230"), 0, 2.16, 0),
+        D(b.cyl(0.46, 0.46, 0.03, 10), K("#2a2230"), 0, 1.98, 0),
+      );
+      for (let i = 0; i < 2 + lv; i++) {
+        let c = new ie.Group();
+        Ct(c, D(b.ico(0.11, 0), K("#16141c"), 0, 0, 0), D(b.cone(0.03, 0.1, 4), K("#e8a83a"), 0, 0, 0.12, Math.PI / 2, 0, 0), D(b.box(0.34, 0.02, 0.1), K("#22202a"), 0, 0.02, -0.02));
+        (g.add(c), U.crows.push({ m: c, ph: (i / (2 + lv)) * Math.PI * 2, t: 0, cd: 0.6 * i }));
+      }
+    } else if (k === "bog") {
+      let r = 1 + lv * 0.18;
+      Ct(g, D(b.disc(1.1 * r, 18), K("#2e3a22"), 0, 0.03, 0), D(b.disc(0.8 * r, 16), ke("#5a7a2a", 0.7), 0, 0.04, 0), D(b.ico(0.12, 0), K("#4a5a2a"), 0.5 * r, 0.06, 0.3));
+      for (let i = 0; i < 3 + lv; i++) {
+        let a = new ie.Group(),
+          ang = (i / (3 + lv)) * Math.PI * 2;
+        (Ct(a, D(b.cone(0.09, 0.8, 5), K("#3e5a2a"), 0, 0.4, 0), D(b.ico(0.06, 0), ke("#c8ff6a", 1.2), 0, 0.82, 0)), a.position.set(Math.cos(ang) * 0.45 * r, 0, Math.sin(ang) * 0.45 * r), (a.scale.y = 0.35), g.add(a), U.arms.push(a));
+      }
+      let L = yn("#a8e86a", 1.6 * r, 0.35);
+      ((L.position.y = 0.2), g.add(L));
+    } else if (k === "salt") {
+      let r = 1.6 + lv * 0.3;
+      for (let i = 0; i < 28; i++) {
+        let a = (i / 28) * Math.PI * 2;
+        g.add(D(b.box(0.28, 0.05, 0.1), ke("#f4f4ff", 0.9 + lv * 0.15), Math.cos(a) * r, 0.03, Math.sin(a) * r, 0, -a, 0));
+      }
+      g.add(D(b.cyl(0.14, 0.18, 0.32, 8), K("#c8d0d8"), 0, 0.16, 0));
+    } else if (k === "cat") {
+      let fur = K("#121016");
+      Ct(
+        g,
+        D(b.ico(0.28, 1), fur, 0, 0.3, 0, 0, 0, 0, 1, 0.85, 1.25),
+        D(b.ico(0.19, 1), fur, 0, 0.56, 0.3),
+        D(b.cone(0.07, 0.14, 4), fur, -0.1, 0.74, 0.3),
+        D(b.cone(0.07, 0.14, 4), fur, 0.1, 0.74, 0.3),
+        D(b.ico(0.035, 0), ke("#f3e04a", 2), -0.07, 0.6, 0.47),
+        D(b.ico(0.035, 0), ke("#f3e04a", 2), 0.07, 0.6, 0.47),
+        D(b.cyl(0.035, 0.03, 0.6 + lv * 0.12, 5), fur, 0, 0.5, -0.4, -0.6, 0, 0),
+      );
+      lv >= 2 && Ct(g, D(b.ico(0.22, 1), fur, 0.7, 0.24, -0.3, 0, 0, 0, 1, 0.8, 1.2), D(b.ico(0.15, 1), fur, 0.7, 0.44, -0.08));
+    } else {
+      // the bottle tree: a dead little tree hung with blue bottles
+      let bark = K("#4a3a2e");
+      Ct(g, D(b.cyl(0.08, 0.14, 1.6, 6), bark, 0, 0.8, 0), D(b.cyl(0.04, 0.06, 0.8, 5), bark, 0.25, 1.3, 0, 0, 0, -0.8), D(b.cyl(0.04, 0.06, 0.8, 5), bark, -0.25, 1.4, 0.05, 0, 0, 0.9), D(b.cyl(0.035, 0.05, 0.7, 5), bark, 0, 1.45, 0.25, 0.8, 0, 0));
+      let pts = [[0.5, 1.5, 0], [-0.52, 1.62, 0.05], [0, 1.66, 0.5], [0.15, 1.2, -0.2], [-0.2, 1.1, 0.2], [0.35, 1.0, 0.25], [-0.4, 1.3, -0.25], [0.05, 1.85, -0.1]];
+      for (let i = 0; i < Math.min(pts.length, 4 + lv); i++) {
+        let [x, y, zz] = pts[i],
+          bt = new ie.Group();
+        (Ct(bt, D(b.cyl(0.07, 0.07, 0.2, 6), ke("#3a7ae8", 1.1, { transparent: !0, opacity: 0.85 }), 0, 0, 0), D(b.cyl(0.025, 0.04, 0.08, 5), ke("#3a7ae8", 1.1), 0, 0.13, 0)), bt.position.set(x, y - 0.1, zz), (bt.rotation.x = Math.PI), g.add(bt), U.arms.push(bt));
+      }
+      let L = yn("#5a9aff", 1.8, 0.3 + lv * 0.08);
+      ((L.position.y = 1.3), g.add(L));
+    }
+    return g;
+  }
+  function hhParcelModel() {
+    let g = new ie.Group();
+    Ct(g, D(b.box(0.62, 0.42, 0.5), K("#a87a4a"), 0, 0.21, 0), D(b.box(0.64, 0.06, 0.08), K("#5a2a6a"), 0, 0.3, 0), D(b.box(0.08, 0.44, 0.52), K("#5a2a6a"), 0, 0.22, 0), D(b.ico(0.08, 0), ke("#c83a3a", 1.2), 0, 0.46, 0));
+    return g;
+  }
+  // keep the meshes in step with the save: placed defences, parcels on the porch, the one in your arms
+  var HH_DEFM = new Map();
+  function hhDefSync() {
+    if (!G.group || !I.S) return;
+    let P = hhDefS(),
+      want = new Map();
+    P.put.forEach((it) => want.set("d" + it.id, [it, "def"]));
+    P.porch.forEach((it, i) => want.set("p" + it.id, [it, "porch", i]));
+    P.carry && want.set("c" + P.carry.id, [P.carry, "carry"]);
+    for (let [key, M] of HH_DEFM)
+      if (!want.has(key) || M.m.parent !== G.group || (M.it.lv || 0) !== (want.get(key)[0].lv || 0)) (M.m.parent && M.m.parent.remove(M.m), HH_DEFM.delete(key));
+    for (let [key, [it, kind, i]] of want) {
+      let M = HH_DEFM.get(key);
+      if (!M) {
+        let m = kind === "def" ? hhDefModel(it.k, it.lv) : hhParcelModel();
+        (G.group.add(m), (M = { m, it, kind }), HH_DEFM.set(key, M));
+      }
+      M.it = it;
+      kind === "def" ? M.m.position.set(it.x, 0, it.z) : kind === "porch" && M.m.position.set(HH_PORCH.x + (i % 3) * 0.72, 0.5, HH_PORCH.z + Math.floor(i / 3) * 0.6);
+    }
+  }
+  // per-frame idle life: crows circle, tentacles sway, the parcel rides on your head
+  var hhDefLast = 0;
+  function hhDefFrame() {
+    let now = performance.now() / 1e3,
+      dt = Math.min(0.1, now - (hhDefLast || now));
+    hhDefLast = now;
+    for (let [, M] of HH_DEFM) {
+      let U = M.m.userData;
+      if (M.kind === "carry") {
+        (M.m.position.set(E.x, 2.05 + Math.sin(now * 6) * 0.03, E.z), (M.m.rotation.y = E.face || 0));
+        continue;
+      }
+      if (M.kind !== "def") continue;
+      if (U.k === "scare")
+        U.crows.forEach((c, i) => {
+          c.ph += dt * 0.9;
+          let hx = Math.cos(c.ph) * 0.9,
+            hz = Math.sin(c.ph) * 0.9,
+            hy = 2.2 + Math.sin(now * 2 + i) * 0.15;
+          if (c.t > 0) {
+            c.t = Math.max(0, c.t - dt);
+            let f = Math.sin((1 - c.t / 0.7) * Math.PI);
+            c.m.position.set(hx + (c.tx - M.it.x - hx) * f, hy + (1.3 - hy) * f, hz + (c.tz - M.it.z - hz) * f);
+          } else c.m.position.set(hx, hy, hz);
+          c.m.rotation.y = -c.ph;
+          c.m.children[2] && (c.m.children[2].rotation.z = Math.sin(now * 18 + i) * 0.5);
+        });
+      else if (U.k === "bog")
+        U.arms.forEach((a, i) => {
+          U.grab > 0 ? (a.scale.y = Math.min(1.4, a.scale.y + dt * 6)) : (a.scale.y += (0.35 + Math.sin(now * 1.5 + i) * 0.08 - a.scale.y) * Math.min(1, dt * 3));
+          a.rotation.z = Math.sin(now * 2 + i * 1.7) * 0.25;
+        });
+      else if (U.k === "bottle") U.arms.forEach((a, i) => (a.rotation.z = Math.PI + Math.sin(now * 2.2 + i) * 0.12));
+      else if (U.k === "cat") M.m.rotation.y = Math.sin(now * 0.4) * 0.8;
+      U.grab > 0 && (U.grab -= dt);
+    }
+  }
+  // ---------- during a raid: the defences fight ----------
+  function hhDefRaid(dt) {
+    if (!I.S || !I.S.def) return;
+    let foes = Ml();
+    if (!foes.length) return;
+    let near = (x, z, r) => foes.filter((o) => !o.gone && o.st !== "flee" && nt(o.x, o.z, x, z) < r);
+    for (let it of I.S.def.put) {
+      let M = HH_DEFM.get("d" + it.id),
+        U = M ? M.m.userData : {},
+        lv = it.lv || 0;
+      it.cd = (it.cd || 0) - dt;
+      if (it.k === "scare") {
+        for (let c of U.crows || []) {
+          if (((c.cd -= dt), c.cd > 0 || c.t > 0)) continue;
+          let o = near(it.x, it.z, 6 + lv * 0.8).sort((a, q) => nt(a.x, a.z, it.x, it.z) - nt(q.x, q.z, it.x, it.z))[0];
+          if (!o) continue;
+          ((c.cd = 1.6 + ye() * 0.4), (c.t = 0.7), (c.tx = o.x), (c.tz = o.z));
+          setTimeout(() => {
+            W && !o.gone && o.st !== "flee" && (as(o, 0.35 + lv * 0.12, "crow"), at({ p: [o.x, 1.4, o.z], c: ["#16141c", "#3a3440"], n: 5, sp: 1.4, up: 1.4, s: 0.12, life: 0.5 }), ye() < 0.25 && tn(Me(o.x, 2.5, o.z), At(["Caw!", "peck", "Ow, my ear!"]), "#d8d0e8"));
+          }, 350);
+        }
+      } else if (it.k === "bog") {
+        let R = 2.2 + lv * 0.5,
+          hit = near(it.x, it.z, R);
+        for (let o of hit) o.slowK = Math.min(o.slowK, 0.45);
+        if (it.cd <= 0 && hit.length) {
+          let o = hit[0];
+          ((it.cd = Math.max(1.6, 3.2 - lv * 0.3)), (U.grab = 0.9 + lv * 0.4));
+          o.st === "walk" && ((o.st = "stun"), (o.tm = 0.9 + lv * 0.4));
+          (as(o, 0.3 + lv * 0.15, "bog"), Pe.puff(), tn(Me(o.x, 2.5, o.z), At(["grabbed!", "Something has my boot!", "stuck!"]), "#a8e86a"), at({ p: [o.x, 0.3, o.z], c: ["#5a7a2a", "#a8e86a"], n: 10, sp: 1, up: 1.2, s: 0.18, life: 0.6 }));
+        }
+      } else if (it.k === "salt") {
+        let k0 = 0.55 - lv * 0.08;
+        for (let o of near(it.x, it.z, 2.4 + lv * 0.4)) ((o.slowK = Math.min(o.slowK, k0)), ye() < dt * 3 && at({ p: [o.x, 0.15, o.z], c: "#f4f4ff", n: 2, sp: 0.4, up: 0.6, s: 0.1, life: 0.5 }));
+      } else if (it.k === "cat") {
+        if (it.cd > 0) continue;
+        it.cd = 1;
+        for (let o of near(it.x, it.z, 4 + lv * 0.5))
+          o.st === "walk" && ye() < 0.18 + lv * 0.07 && ((o.st = "stun"), (o.tm = 1), as(o, 0.2, "cat"), Pe.hit(), tn(Me(o.x, 2.5, o.z), At(["trips over the cat!", "A black cat! Bad luck!", "Mrrow."]), "#f3e04a"));
+      } else if (it.k === "bottle") {
+        if (it.cd > 0) continue;
+        it.cd = 1;
+        let hit = near(it.x, it.z, 4.5 + lv * 0.5);
+        for (let o of hit) as(o, 0.25 + lv * 0.12, "dread");
+        hit.length && (at({ p: [it.x, 1.4, it.z], c: ["#3a7ae8", "#bfd8ff"], n: 6, sp: 1.2, up: 0.8, s: 0.15, life: 0.8 }), ye() < 0.2 && tn(Me(it.x, 2.6, it.z), "the bottles whisper", "#9ac0ff"));
+      }
+    }
+  }
+  // ---------- the post: parcels arrive on the porch in the morning ----------
+  function hhDefPost() {
+    let S = I.S,
+      P = hhDefS();
+    if (!P.ord.length || S.clock < 8) return;
+    let come = P.ord.filter((o) => S.day >= o.due);
+    if (!come.length) return;
+    ((P.ord = P.ord.filter((o) => S.day < o.due)), come.forEach((o) => P.porch.push({ id: o.id, k: o.k, lv: 0 })));
+    (hhDefSync(), Pe.door(), z.toast(come.length > 1 ? `${come.length} parcels from Curse & Effect are on your porch.` : `A parcel from Curse & Effect is on your porch: ${HH_DEF[come[0].k].n}.`, 4200));
+  }
+  // where may a defence go: in the yard, out of the cottage, off the doorstep, not on top of another
+  function hhDefSpotBad(x, z) {
+    if (hhInWild() || Math.abs(x) > 27.5 || Math.abs(z) > 27.5) return "Carry it home first. Defences only work in your own yard.";
+    if (Math.abs(x) < 6.6 && z < 5.4 && z > -6) return "Not inside the cottage. Somewhere out in the yard.";
+    if (nt(x, z, HH_DOOR.x, HH_DOOR.z) < 2) return "Not on the doorstep: visitors need to reach the door.";
+    if (I.S.def.put.some((it) => nt(it.x, it.z, x, z) < 1.8)) return "Too close to another defence. Give it some room.";
+    if ((G.stations || []).some((t) => nt(t.x, t.z, x, z) < 1.1)) return "Something is already there. Try a step to the side.";
+    return "";
+  }
+  // stations: parcels to pick up, the spot you are standing on while carrying one, defences to tend
+  function hhDefStations(D0) {
+    if (!I.S) return;
+    let P = hhDefS();
+    (hhDefPost(), hhDefSync(), hhDefFrame());
+    if (P.carry && nt(E.x, E.z, HH_DOOR.x, HH_DOOR.z) > 2.6) return void D0.push({ id: "defput", x: E.x, z: E.z, r: 9, kind: "tap", name: "Set down: " + HH_DEF[P.carry.k].n });
+    P.porch.forEach((it, i) => D0.push({ id: "defpkg", it, x: HH_PORCH.x + (i % 3) * 0.72, z: HH_PORCH.z + Math.floor(i / 3) * 0.6 + 0.5, r: 0.9, kind: "tap", name: "Parcel: " + HH_DEF[it.k].n }));
+    W && W.rt && W.phase !== "lost" && za.forEach((r, i) => nt(E.x, E.z, r.x, r.z) < 2 && D0.push({ id: "wring", i, x: r.x, z: r.z, r: 1.3, kind: "tap", name: "Ward ring" }));
+    P.put.forEach((it) => D0.push({ id: "defit", it, x: it.x, z: it.z, r: 1.3, kind: "tap", name: HH_DEF[it.k].n }));
+  }
+  HH_P5ST.defpkg = "Pick up";
+  HH_P5ST.defput = "Set down";
+  HH_P5ST.defit = "Tend";
+  HH_P5ST.wring = "Set ward";
+  // a sudden rush now and then: they do not all just walk
+  function hhLunge(n, dt) {
+    if (n.st !== "walk" || n.T.boss) return 1;
+    n.lgT = (n.lgT == null ? pe(3, 8) : n.lgT) - dt;
+    n.lgT <= 0 && ((n.lgT = pe(5, 11)), (n.lg = 0.7), n.T.hound || ye() < 0.3 && tn(Me(n.x, 2.6, n.z), At(["Charge!", "At her!", "Burn it!"]), "#ffb08a"));
+    return (n.lg = Math.max(0, (n.lg || 0) - dt)) > 0 ? 2.4 : 1;
+  }
+  function hhDefAct(t) {
+    let P = hhDefS();
+    if (t.id === "defpkg") {
+      if (P.carry) return z.toast("Your arms are full already.");
+      ((P.porch = P.porch.filter((x) => x !== t.it)), (P.carry = t.it), hhDefSync(), Pe.ui(), z.toast(`You heft the parcel: ${HH_DEF[t.it.k].n}. Walk to where you want it and set it down.`, 4200));
+    } else if (t.id === "defput") {
+      let bad = hhDefSpotBad(E.x, E.z);
+      if (bad) return (Pe.fail(), z.toast(bad, 3200));
+      let it = P.carry;
+      ((it.x = +E.x.toFixed(2)), (it.z = +E.z.toFixed(2)), (it.lv = it.lv || 0), P.put.push(it), (P.carry = null), hhDefSync(), Pe.bless(), at({ p: [it.x, 0.6, it.z], c: ["#d8ccff", "#ffd27a"], n: 18, sp: 1.6, up: 2, s: 0.18, life: 0.8 }));
+      z.toast(`${HH_DEF[it.k].n} set. It will see to any torches that come close.`, 3600);
+      (wl(null), (G.at = null));
+    } else if (t.id === "defit") hhDefCard(t.it);
+  }
+  function hhDefCard(it) {
+    let Df = HH_DEF[it.k],
+      c = hhDefUpCost(it),
+      S = I.S;
+    ((I.pause = !0),
+      ci(
+        `<p class="kick">Curse & Effect \xB7 in your yard</p><h2>${Df.n}</h2><p class="dim">${Df.d}</p><p class="defst"><b>${["Standard", "Mk II", "Mk III", "Deluxe"][it.lv]}</b> \xB7 ${Df.st(it.lv)}</p>${it.lv < 3 ? `<p class="hint">Next: ${Df.up[it.lv]} (${Df.st(it.lv + 1)})</p>` : '<p class="hint">Fully upgraded. Curse & Effect have nothing left to sell you for it, and they are upset about that.</p>'}<div class="row">${it.lv < 3 ? `<button class="go" data-a="defup" data-v="${it.id}" ${S.gold < c ? "disabled" : ""}>Upgrade \xB7 ${c}g</button>` : ""}<button class="ghost" data-a="defmove" data-v="${it.id}">Pick it up and move it</button><button class="ghost" data-a="defx">Leave it</button></div>`,
+        () => Ye.defx(),
+        "low",
+      ));
+  }
+  Ye.defx = () => (vn(), (I.pause = !1));
+  Ye.defup = (v) => {
+    let S = I.S,
+      it = hhDefS().put.find((x) => x.id === +v);
+    if (!it || it.lv >= 3) return;
+    let c = hhDefUpCost(it);
+    if (S.gold < c) return Pe.fail();
+    ((S.gold -= c), it.lv++, hhDefSync(), Pe.coin(), Pe.bless(), at({ p: [it.x, 1, it.z], c: ["#ffd27a", "#d8ccff"], n: 20, sp: 1.8, up: 2.4, s: 0.2, life: 0.9 }), z.hud());
+    Wa() && Oe("#card .defst") ? hhDefCard(it) : z.tab === "build" && z.refresh();
+    z.toast(`${HH_DEF[it.k].n}: ${HH_DEF[it.k].up[it.lv - 1]}.`, 3e3);
+  };
+  Ye.defmove = (v) => {
+    let P = hhDefS(),
+      it = P.put.find((x) => x.id === +v);
+    if (!it) return;
+    if (P.carry) return z.toast("Your arms are full already. Set that down first.");
+    if (I.mode !== "home") return z.toast("Not now. It is busy.");
+    ((P.put = P.put.filter((x) => x !== it)), (P.carry = it), hhDefSync(), vn(), z.tab && z.close(), (I.pause = !1), z.toast("You pull it up. Walk to a new spot and set it down.", 3200));
+  };
+  Ye.deford = (v) => {
+    let [k, fast] = String(v).split(":"),
+      S = I.S,
+      P = hhDefS(),
+      Df = HH_DEF[k];
+    if (!Df) return;
+    let c = Df.p + (fast === "1" ? HH_DEF_POST : 0);
+    if (S.gold < c) return (Pe.fail(), z.toast("Curse & Effect do not do credit. Not since the incident."));
+    ((S.gold -= c), P.n++, P.ord.push({ id: P.n, k, due: S.day + (fast === "1" ? 1 : 2) }), Pe.coin(), z.hud(), z.refresh());
+    z.toast(fast === "1" ? `Ordered by Broom Post. ${Df.n} will be on your porch tomorrow morning.` : `Ordered. ${Df.n} will be on your porch the day after tomorrow.`, 4200);
+  };
+  Ye.defcancel = (v) => {
+    let S = I.S,
+      P = hhDefS(),
+      o = P.ord.find((x) => x.id === +v);
+    if (!o) return;
+    let back = Math.round(HH_DEF[o.k].p * 0.8);
+    ((P.ord = P.ord.filter((x) => x !== o)), (S.gold += back), Pe.coin(), z.hud(), z.refresh(), z.toast(`Cancelled. Curse & Effect keep a fifth "for the owl". ${back}g back.`, 3600));
+  };
+  Ye.defgo = (v) => {
+    let it = hhDefS().put.find((x) => x.id === +v);
+    it && hhDefCard(it);
+  };
+  // the Build sheet: the catalogue, the post, and what you have out in the yard
+  function hhBuildSheet() {
+    let S = I.S,
+      P = hhDefS(),
+      icon = (k) => `<i class="defic ${k}">${HH_DEFSVG[k]}</i>`,
+      days = (d) => (d - S.day <= 0 ? "arrives this morning" : d - S.day === 1 ? "arrives tomorrow" : `arrives in ${d - S.day} days`),
+      post =
+        (P.carry ? `<div class="defrow carry">${icon(P.carry.k)}<span><b>${HH_DEF[P.carry.k].n}</b><small>In your arms. Walk somewhere in the yard and press Set down.</small></span></div>` : "") +
+        P.porch.map((it) => `<div class="defrow porch">${icon(it.k)}<span><b>${HH_DEF[it.k].n}</b><small>On the porch, waiting for you to pick it up.</small></span></div>`).join("") +
+        P.ord.map((o) => `<div class="defrow ord">${icon(o.k)}<span><b>${HH_DEF[o.k].n}</b><small>On its way \xB7 ${days(o.due)}</small></span><button class="mini" data-a="defcancel" data-v="${o.id}">Cancel</button></div>`).join(""),
+      yard = P.put
+        .map((it) => {
+          let c = hhDefUpCost(it);
+          return `<div class="defrow">${icon(it.k)}<span><b>${HH_DEF[it.k].n} <em>${["", "Mk II", "Mk III", "Deluxe"][it.lv]}</em></b><small>${HH_DEF[it.k].st(it.lv)}</small></span>${it.lv < 3 ? `<button class="mini" data-a="defup" data-v="${it.id}" ${S.gold < c ? "disabled" : ""}>Upgrade ${c}g</button>` : '<button class="mini" disabled>Deluxe</button>'}<button class="mini" data-a="defmove" data-v="${it.id}">Move</button></div>`;
+        })
+        .join("");
+    return `<div class="mag"><p class="magk">The Curse & Effect catalogue</p><h3 class="magt">Hex Appeal</h3><p class="mags">Home defence for the discerning witch. Est. shortly after the last burning.</p></div>
+<p class="hint">Order here and it comes by post: the parcel turns up on your porch in two days, or tomorrow by Broom Post for ${HH_DEF_POST}g more. Pick it up, carry it to where the torches come up the hill, and set it down. Defences fight the torches at night, and you can upgrade them in the yard or here.</p>
+${post ? `<h3>The post</h3>${post}` : ""}
+<h3>Catalogue <small>prices include the curse</small></h3>
+<div class="defcat">${HH_DEFK.map((k) => {
+      let Df = HH_DEF[k];
+      return `<div class="defc">${icon(k)}<div><b>${Df.n}</b><small class="tag">${Df.tag}</small><p>${Df.d}</p><small class="st">${Df.st(0)}</small><div class="row"><button class="go" data-a="deford" data-v="${k}:0" ${S.gold < Df.p ? "disabled" : ""}>Order \xB7 ${Df.p}g</button><button class="ghost" data-a="deford" data-v="${k}:1" ${S.gold < Df.p + HH_DEF_POST ? "disabled" : ""}>Broom Post \xB7 ${Df.p + HH_DEF_POST}g</button></div></div></div>`;
+    }).join("")}</div>
+<h3>In your yard <small>${P.put.length ? P.put.length + " set" : "nothing yet"}</small></h3>${yard || '<p class="hint">Nothing out yet. The torches will be pleased.</p>'}`;
+  }
+
+
+  // =====================================================================
+  //  REAL-TIME RAIDS. No prep screen, no Bar the door, no separate mode:
+  //  at dusk you are told when they will arrive, you see the torches
+  //  coming down from the village, and the night simply goes on while
+  //  they climb the hill. Inside the cottage the door is barred; outside
+  //  it is not, and it does not matter much. How long they keep coming
+  //  is different every night.
+  //
+  //  And the Dash button is now an Action button: Blink (tap where),
+  //  Toad hex (free hexes, then mana), potion traps, wards, faery bait.
+  // =====================================================================
+  var hhRTP = { procs: [] };
+  var hhRaidOn = () => !!(W && W.rt && W.phase === "raid");
+  function hhRaidAtPick(S) {
+    // between 9 and about 11:45, on the quarter hour
+    return 21 + Math.floor(ye() * 12) * 0.25;
+  }
+  // set the night up: W exists from the warning on, so wards can be set while you wait
+  function hhRTArm() {
+    let S = I.S;
+    if (!S || !S.raidTonight || S.raidDone || I.mode !== "home") return;
+    S.raidAt == null && (S.raidAt = 21);
+    if (W && W.rt) return;
+    (py(), (W.rt = 1), (W.phase = "wait"), (W.prepT = 0));
+    // tonight's length: stretch or squeeze how far apart they come
+    let k = pe(0.75, 1.7);
+    (W.q.forEach((q) => (q.at *= k)), (W.len = k));
+    W.scout && (W.scout.forEach(vi), (W.scout = null));
+    hhRTRingVis();
+    S.clock >= S.raidAt && hhRTGo();
+  }
+  function hhRTGo() {
+    let S = I.S;
+    if (!W || !W.rt || W.phase !== "wait") return;
+    ((W.phase = "raid"), (W.t = 0), S.stats.raids++, Pe.bell(), Ii("raid"), hhEncFlee(), HW.ff && hhBenchStop(""));
+    HW.vis && HW.vis.st !== "leave" && (HW.vis.st = "leave");
+    hhRTProcClear();
+    let far = Math.hypot(E.x, E.z) > 30;
+    z.banner(
+      W.boss2 ? "Varn comes himself" : W.varn ? "Varn's captain comes" : `Night ${S.day}: they are here`,
+      far ? "Torches are on the hill and you are far from home." : "Torches on the hill. Your door is barred while you are inside.",
+      { free: 1 },
+    );
+  }
+  function hhRTRingVis() {
+    G.wardRings && G.wardRings.forEach((r, i) => (r.visible = !!(W && W.rt) && (W.phase === "wait" || !!W.wards[i])));
+  }
+  // the torches gathering in the village and coming down the lanes, the last hour and a half before they arrive
+  function hhRTProcs(dt) {
+    let S = I.S,
+      left = S.raidAt - S.clock;
+    if (!(left > 0 && left < 1.5) || hhInWild()) return hhRTProcClear();
+    if (!hhRTP.procs.length)
+      for (let l = 0; l < Os.length; l++) {
+        let a = Rr(Os[l], 0),
+          b0 = Rr(Os[l], 3),
+          dx = a.x - b0.x,
+          dz = a.z - b0.z,
+          d = Math.hypot(dx, dz) || 1;
+        for (let k = 0; k < 4 + (l === 1 ? 2 : 0); k++) {
+          let o = yn("#ff9a3a", 1.2, 0.9);
+          (G.group.add(o), hhRTP.procs.push({ o, l, ux: dx / d, uz: dz / d, a, k, ph: ye() * 6 }));
+        }
+      }
+    let f = 1 - left / 1.5;
+    for (let P of hhRTP.procs) {
+      let back = 34 - f * 30 + P.k * 1.6;
+      ((P.ph += dt * 9), P.o.position.set(P.a.x + P.ux * back + Math.sin(P.k * 2.1) * 0.8, 1.6 + Math.sin(P.ph) * 0.08, P.a.z + P.uz * back), (P.o.material.opacity = 0.6 + Math.sin(P.ph * 1.7) * 0.25));
+    }
+  }
+  function hhRTProcClear() {
+    hhRTP.procs.forEach((P) => P.o.parent && P.o.parent.remove(P.o));
+    hhRTP.procs = [];
+  }
+  // the door: barred while you are inside during a raid, and you can see the bar
+  function hhRTDoor() {
+    let on = hhRaidOn() && vl(E.x, E.z);
+    if (!G.hhBar) {
+      let g = new ie.Group();
+      (g.add(D(b.box(1.5, 0.16, 0.12), K("#5a3a24"), 0, 1.1, 0)), g.add(D(b.box(0.12, 0.3, 0.16), K("#3a2a1c"), -0.6, 1.1, 0.04), D(b.box(0.12, 0.3, 0.16), K("#3a2a1c"), 0.6, 1.1, 0.04)));
+      (g.position.set(Cr.x, 0, Cr.z + 0.1), G.group.add(g), (G.hhBar = g));
+    }
+    G.hhBar.parent !== G.group && G.group.add(G.hhBar);
+    if (on !== !!HW.barred) {
+      ((HW.barred = on), on ? (Pe.door(), tn(Me(Cr.x, 2.4, Cr.z), "door barred", "#f3d07a")) : HW.barT && Pe.door());
+      HW.barT = 1;
+    }
+    let tgt = on ? 0 : 1.2;
+    G.hhBar.position.y += (tgt - G.hhBar.position.y) * 0.2;
+    G.hhBar.visible = on || G.hhBar.position.y < 1.1;
+  }
+  // the whole raid, run inside ordinary play
+  function hhRT(dt, t) {
+    let S = I.S;
+    if (!S) return;
+    if (S.raidTonight && !S.raidDone && !(W && W.rt) && (S.raidAt != null || S.clock >= 19.5)) hhRTArm();
+    hhTrapTick(dt);
+    if (!W || !W.rt) return;
+    if (W.phase === "wait") {
+      hhRTProcs(dt);
+      S.clock >= S.raidAt && hhRTGo();
+      hhRTRingTick(dt, t);
+      return;
+    }
+    hhRTDoor();
+    if (W.phase !== "raid") return;
+    W.t += dt;
+    hhRTRingTick(dt, t);
+    y2(dt, t);
+    for (; W.q.length && W.q[0].at <= W.t; ) g2(W.q.shift());
+    for (let i of W.wards) v2(i, dt, t);
+    hhDefRaid(dt);
+    for (let i of W.rs) b2(i, dt, t);
+    // the witch still looses bolts at anyone in reach
+    if (((W.boltT -= dt), W.boltT <= 0)) {
+      let i = nm(E.x, E.z, 12 + hhRange());
+      i ? ((W.boltT = su()), yy(i, E.x, E.z), hhDoubleRoll() && setTimeout(() => !i.gone && W && yy(i, E.x, E.z, !1), 120)) : (W.boltT = 0.1);
+    }
+    let live = W.rs.filter((i) => !i.gone && i.st !== "flee");
+    z.edges(live.map((i) => ({ p: Me(i.x, 1, i.z), boss: i.T.boss })));
+    W.boss && z.bossBar(W.boss);
+    if (S.hp <= 0) {
+      ((W.phase = "lost"), (N.shake = 1.2), Pe.lose(), z.toast("The thatch catches. It is over.", 4e3));
+      return void setTimeout(() => {
+        (z.edges([]), wu(!0), (W = null), _n.endRun(!1, !1, !0));
+      }, 2400);
+    }
+    if (!W.q.length && W.rs.every((i) => i.gone)) hhRTDone();
+  }
+  function hhRTRingTick(dt, t) {
+    hhRTRingVis();
+    G.wardRings.forEach((r, s) => {
+      let m = r.userData.ring;
+      m && ((m.material.opacity = W.wards[s] ? 0.2 : 0.38 + Math.sin(t * 3 + s) * 0.14), (m.rotation.y += dt * 0.5));
+    });
+  }
+  function hhRTDone() {
+    // Z2 does the bookkeeping and opens the recap; here the night keeps going, so the recap is a note instead
+    (z.edges([]), hhRTProcClear());
+    let S = I.S,
+      st = W.st;
+    Z2();
+    let card = Oe("#card .dim"),
+      txt = card ? card.textContent : "";
+    (vn(), (I.pause = !1), (W = null), hhRTRingVis(), (HW.barred = !1), Ii(hhMusic()), z.controls("home"), wl(G.at));
+    z.banner("The torches are gone", txt || `${st.fled} broke and ran.`, { free: 1 });
+    hhSaveNow();
+  }
+  // panel for the night: before and during
+  function hhRTPanel() {
+    let S = I.S;
+    if (!W || !W.rt || !S) return null;
+    if (W.phase === "wait") {
+      let s = Ut.filter((a) => Re[a].cat === "ward").reduce((a, o) => a + (S.pot[o] || 0), 0);
+      return `<div class="rp"><b>Torches at ${hhFmt(S.raidAt)}</b><span>${s} ward potion${s === 1 ? "" : "s"} \xB7 set them on the glowing rings</span></div>`;
+    }
+    if (W.phase !== "raid") return null;
+    let n = W.q.length + W.rs.filter((i) => !i.gone && i.st !== "flee").length;
+    return `<div class="rp"><b>${W.boss2 || W.varn ? "Varn's night " + S.day : "Night " + S.day}</b><span>${n} still coming \xB7 ${W.hex} free hex${W.hex === 1 ? "" : "es"}${vl(E.x, E.z) ? " \xB7 door barred" : ""}</span></div>`;
+  }
+
+  // ---------- the Action button ----------
+  var hhTool = { i: 0, armed: null, cd: 0 },
+    HH_TRAPS = [];
+  function hhTools() {
+    let S = I.S,
+      L = [{ id: "blink", n: "Blink", ic: "✦" }];
+    if (!S) return L;
+    hhRaidOn() && L.push({ id: "hex", n: "Toad hex", ic: "\u{1F438}", sub: W.hex > 0 ? `${W.hex} free` : "3 mana" });
+    Ut.filter((k) => Re[k].cat === "throw" && S.pot[k] > 0)
+      .slice(0, 3)
+      .forEach((k) => L.push({ id: "trap", k, n: "Trap: " + Re[k].n, ic: "⊗", sub: `${S.pot[k]} left`, c: Re[k].c }));
+    W && W.rt && W.phase !== "lost" && L.push({ id: "ward", n: "Ward", ic: "❂", sub: "on a ring" });
+    (S.inv.fae || 0) > 0 && L.push({ id: "bait", n: "Faery bait", ic: "✧", sub: `${S.inv.fae} dust` });
+    return L;
+  }
+  function hhToolCur() {
+    let L = hhTools();
+    hhTool.i >= L.length && (hhTool.i = 0);
+    return L[hhTool.i];
+  }
+  // draw the button (and the small "next" button beside it)
+  function hhToolBtn() {
+    let i = Oe("#sec");
+    if (!i) return;
+    let T = hhToolCur(),
+      sig = T.id + (T.k || "") + (T.sub || "") + (hhTool.armed ? 1 : 0);
+    if (i.dataset.k !== "tool" || i.dataset.sig !== sig) {
+      ((i.dataset.k = "tool"), (i.dataset.sig = sig));
+      i.innerHTML = `<i class="tic" ${T.c ? `style="color:${T.c}"` : ""}>${T.ic}</i><span>${T.n.replace(/^Trap: /, "Trap")}</span>${T.sub ? `<small>${T.sub}</small>` : ""}<i class="cd"></i>`;
+      i.classList.toggle("armed", !!hhTool.armed);
+      i.title = hhTool.armed ? "Tap the ground to use it (tap here again to cancel)" : `${T.n}: tap, then tap where`;
+    }
+    let nx = Oe("#toolnx");
+    if (!nx) {
+      i.insertAdjacentHTML("afterend", '<button id="toolnx" aria-label="Next action" title="Next action (R)">↻</button>');
+      nx = Oe("#toolnx");
+      nx.addEventListener("pointerdown", (e) => {
+        (e.preventDefault(), e.stopPropagation(), hhToolNext());
+      });
+    }
+    nx.hidden = i.hidden || hhTools().length < 2;
+  }
+  function hhToolNext() {
+    let L = hhTools();
+    ((hhTool.i = (hhTool.i + 1) % L.length), (hhTool.armed = null), Pe.ui(), hhToolBtn(), z.toast(`${L[hhTool.i].n}${L[hhTool.i].sub ? " \xB7 " + L[hhTool.i].sub : ""}`, 1500));
+  }
+  // pressing the button arms it; the next tap on the ground fires it there
+  function hhToolPress() {
+    if (I.mode !== "home") return;
+    let T = hhToolCur();
+    if (hhTool.armed) return ((hhTool.armed = null), hhToolBtn(), document.body.classList.remove("aiming"));
+    if (hhTool.cd > 0 && T.id === "blink") return Pe.fail();
+    ((hhTool.armed = T), document.body.classList.add("aiming"), Pe.ui(), hhToolBtn());
+  }
+  // returns true if the tap was used
+  function hhToolTap(sx, sy) {
+    let T = hhTool.armed;
+    if (!T) return !1;
+    ((hhTool.armed = null), document.body.classList.remove("aiming"));
+    let p = Ip(sx, sy);
+    hhToolBtn();
+    if (!p) return !0;
+    let d = nt(E.x, E.z, p.x, p.z);
+    if (T.id === "blink") {
+      if (d > 11) return (Pe.fail(), z.toast("Too far to blink. Somewhere closer.", 1800), !0);
+      let C0 = hhCellAt ? hhCellAt(E.x, E.z) : null,
+        q = { x: E.x, z: E.z },
+        px = HW.px,
+        pz = HW.pz,
+        st = Math.max(1, Math.ceil(d / 0.4));
+      at({ p: [E.x, 1, E.z], c: ["#bfaaf7", "#ffffff"], n: 16, sp: 1.6, up: 1, s: 0.2, life: 0.5 });
+      for (let k = 0; k < st; k++) {
+        let r = { x: q.x + ((p.x - E.x) / st), z: q.z + ((p.z - E.z) / st) };
+        ((HW.px = q.x), (HW.pz = q.z), hhCollide(r));
+        if (Math.hypot(r.x - q.x, r.z - q.z) < 0.05 || (HW.built && C0 && hhCellAt(r.x, r.z) !== C0)) break;
+        q = r;
+      }
+      ((HW.px = px), (HW.pz = pz), (E.face = Math.atan2(q.x - E.x, q.z - E.z)), (E.x = q.x), (E.z = q.z), E.obj.position.set(E.x, 0, E.z), (E.inv = Math.max(E.inv, 0.35)), (vt.tgt = null), (hhTool.cd = 1.8 / hhFatMul()));
+      (at({ p: [E.x, 1, E.z], c: ["#bfaaf7", "#ffffff"], n: 20, sp: 1.8, up: 1.2, s: 0.2, life: 0.6 }), Pe.dash());
+      return !0;
+    }
+    if (T.id === "hex") {
+      if (!hhRaidOn()) return !0;
+      let S = I.S,
+        o = nm(p.x, p.z, 4);
+      if (!o) return (Pe.fail(), z.toast("No one there to hex.", 1600), !0);
+      if (nt(E.x, E.z, o.x, o.z) > 15) return (Pe.fail(), z.toast("Too far. Get closer.", 1600), !0);
+      if (W.hex > 0) W.hex--;
+      else if ((S.mp || 0) >= 3) ((S.mp -= 3), hhMeRings());
+      else return (Pe.fail(), z.toast("No free hexes left, and not enough mana (3).", 2200), !0);
+      ((E.cast = 1.5), Pe.toad(), at({ p: [E.x, 1.6, E.z], c: ["#bfaaf7", "#9ef07a"], n: 16, sp: 2, up: 2, s: 0.25, life: 0.5 }));
+      o.T.captain || o.T.boss ? (as(o, 5, "hex"), tn(Me(o.x, 3, o.z), "the hag-stone turns your hex", "#bfaaf7")) : gy(o);
+      return !0;
+    }
+    if (T.id === "trap") {
+      let S = I.S;
+      if (!(S.pot[T.k] > 0)) return !0;
+      if (d > 12) return (Pe.fail(), z.toast("Too far. Set traps nearer to you.", 1800), !0);
+      S.pot[T.k]--;
+      let C = HW.cur,
+        g = new ie.Group(),
+        col = Re[T.k].c;
+      (g.add(D(b.cyl(0.16, 0.2, 0.3, 7), ke(col, 1.4, { transparent: !0, opacity: 0.9 }), 0, 0.15, 0), D(b.ring(0.5, 0.62, 18), ke(col, 1.2, { transparent: !0, opacity: 0.55, depthWrite: !1 }), 0, 0.04, 0)), g.position.set(p.x, 0, p.z));
+      let L = yn(col, 1.4, 0.4);
+      ((L.position.y = 0.5), g.add(L));
+      ((C && C.sk !== "H" && C.g ? C.g : G.group).add(g), HH_TRAPS.push({ k: T.k, x: p.x, z: p.z, o: g, C, arm: 0.8, life: 600 }));
+      (Pe.ward(), at({ p: [p.x, 0.4, p.z], c: [col, "#ffffff"], n: 14, sp: 1.2, up: 1.4, s: 0.2, life: 0.6 }), z.hud());
+      return !0;
+    }
+    if (T.id === "ward") {
+      let best = -1,
+        bd = 4.5;
+      za.forEach((r, i) => {
+        let q = nt(p.x, p.z, r.x, r.z);
+        q < bd && ((bd = q), (best = i));
+      });
+      if (best < 0) return (Pe.fail(), z.toast("Wards go on the glowing rings by the roads. Tap one.", 2400), !0);
+      return ((I.pause = !0), z.wardPick(best), !0);
+    }
+    if (T.id === "bait") {
+      let S = I.S;
+      if (!((S.inv.fae || 0) > 0)) return !0;
+      if (d > 12) return (Pe.fail(), z.toast("Too far to throw.", 1600), !0);
+      (S.inv.fae--, hhQTake && hhQTake("inv", "fae", 1));
+      (Pe.bless(), at({ p: [p.x, 0.8, p.z], c: ["#ff9fe6", "#fff4c8", "#9cfff0"], n: 40, sp: 2.4, up: 2.2, s: 0.18, life: 1.4 }));
+      let lured = 0;
+      if (W && W.phase === "raid")
+        for (let o of Ml())
+          nt(o.x, o.z, p.x, p.z) < 5.5 &&
+            (o.st === "walk" && ((o.st = "stun"), (o.tm = 3.5)),
+            ye() < 0.3 && !o.T.boss && !o.T.captain ? (as(o, 99, "lure"), W.st.lured++, tn(Me(o.x, 2.6, o.z), "follows the fairy lights", "#ff9fe6")) : tn(Me(o.x, 2.6, o.z), "ooh, lights...", "#ff9fe6"), lured++);
+      let C = HW.cur;
+      if (C && C.mobs) for (let m of C.mobs) !m.dead && nt(m.x, m.z, p.x, p.z) < 6 && ((m.st = "idle"), (m.tm = 4), (m.cd = Math.max(m.cd || 0, 4)), lured++);
+      lured || z.toast("The dust settles, glittering. Nothing came to look.", 2000);
+      z.hud();
+      return !0;
+    }
+    return !0;
+  }
+  // traps: torch-bearers at home, beasts in the wilds
+  function hhTrapTick(dt) {
+    hhTool.cd > 0 && ((hhTool.cd -= dt), z.cd(Dt(1 - hhTool.cd / 1.8, 0, 1), "#sec"));
+    if (!HH_TRAPS.length) return;
+    for (let T of HH_TRAPS) {
+      if (((T.arm -= dt), (T.life -= dt), T.arm > 0)) continue;
+      T.o.rotation.y += dt * 1.2;
+      let th = Re[T.k].th || { k: "bolt", rad: 2, dmg: 1 },
+        hit = !1;
+      if (W && W.phase === "raid" && (!T.C || T.C.sk === "H")) hit = Ml().some((o) => nt(o.x, o.z, T.x, T.z) < 1.5);
+      let mobs = T.C && T.C.mobs ? T.C.mobs.filter((m) => !m.dead && nt(m.x, m.z, T.x, T.z) < 1.6) : [];
+      if (!hit && !mobs.length && T.life > 0) continue;
+      T.done = 1;
+      T.o.parent && T.o.parent.remove(T.o);
+      if (T.life <= 0 && !hit && !mobs.length) continue;
+      if (hit) {
+        T2(T.k, th, T.x, T.z);
+        // knocked about: everyone in the blast is thrown back down the road
+        for (let o of Ml()) nt(o.x, o.z, T.x, T.z) < th.rad + 0.5 && ((o.s = Math.max(0, o.s - 1.8)), o.st === "walk" && ((o.st = "stun"), (o.tm = Math.max(o.tm || 0, 0.5))));
+      }
+      if (T.C && T.C.mobs) {
+        let prev = re;
+        re = T.C;
+        for (let m of T.C.mobs.filter((m) => !m.dead && nt(m.x, m.z, T.x, T.z) < (th.rad || 2) + 0.4))
+          (th.k === "stun" ? ((m.st = "idle"), (m.tm = th.t || 2)) : d2(m, Math.max(1, th.dmg || 1) * 1.5), th.slow && (m.cd = Math.max(m.cd || 0, 2)));
+        re = prev;
+        hit || (Pe.shatter(), at({ p: [T.x, 0.4, T.z], c: [Re[T.k].c, "#ffffff"], n: 40, sp: (th.rad || 2) * 1.2, up: 3, grav: 6, s: 0.3, life: 0.9 }));
+      }
+    }
+    for (let i = HH_TRAPS.length - 1; i >= 0; i--) HH_TRAPS[i].done && HH_TRAPS.splice(i, 1);
+  }
+
+
+  // =====================================================================
+  //  WHERE IS EVERYONE: landmarks in the yard, a hand-drawn yard map in
+  //  the Journal, and "by the market stall" on the waiting list.
+  // =====================================================================
+  var HH_LMK = [
+    ["the cottage door", 1.15, 6],
+    ["the pantry crate", -3.6, 6.9],
+    ["the porch bench", 3.6, 6.3],
+    ["the market stall", 9, 5.5],
+    ["the notice board", 11.6, 8.7],
+    ["the workbench", 13.9, 4.7],
+    ["the garden beds", -12, -5],
+    ["the Wayring", 12, -9],
+    ["the ward stones", -6.6, 9.4],
+    ["the mote-jar shelf", 5.9, 7.6],
+    ["the path to the village", 1.5, 22],
+  ];
+  function hhWhere(x, z) {
+    let best = null,
+      bd = 7;
+    for (let L of HH_LMK) {
+      let d = nt(x, z, L[1], L[2]);
+      d < bd && ((bd = d), (best = L[0]));
+    }
+    if (best) return "by " + best;
+    let a = Math.atan2(x - 0.5, -(z - 1)),
+      dirs = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
+      k = Math.round(((a + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
+    return `${Math.hypot(x, z) > 22 ? "far " : ""}${dirs[k]} of the cottage`;
+  }
+  // the yard map: ink on parchment, a little wobbly on purpose
+  function hhYardMapSvg() {
+    let S = I.S;
+    if (!S || !S.world) return "";
+    let K5 = 5,
+      X = (x) => (x + 36) * K5,
+      Y = (z) => (z + 36) * K5,
+      ink = "#4a3424",
+      red = "#9a2a1e",
+      o = "",
+      lab = (x, z, t, cls = "") => `<text x="${X(x)}" y="${Y(z)}" class="ylab ${cls}">${t}</text>`;
+    // the road down to the village
+    o += `<path d="M${X(1.15)} ${Y(6.2)} C${X(1.4)} ${Y(14)} ${X(0.6)} ${Y(24)} ${X(1.5)} ${Y(36)}" stroke="${ink}" stroke-width="7" fill="none" opacity=".18" stroke-linecap="round"/><path d="M${X(1.15)} ${Y(6.2)} C${X(1.4)} ${Y(14)} ${X(0.6)} ${Y(24)} ${X(1.5)} ${Y(36)}" stroke="${ink}" stroke-width="1.2" fill="none" stroke-dasharray="5 4"/>`;
+    o += `<path d="M${X(1.5) - 7} ${Y(32)} l7 10 l7 -10" stroke="${ink}" stroke-width="1.6" fill="none"/>` + lab(7, 34.2, "to the village", "sm");
+    // the cottage
+    o += `<rect x="${X(-5)}" y="${Y(-3.5)}" width="${10 * K5}" height="${8.8 * K5}" fill="#c8a878" stroke="${ink}" stroke-width="1.8"/>`;
+    for (let i = 1; i < 9; i++) o += `<path d="M${X(-5) + i * 5.6} ${Y(-3.5)} l-5 ${8.8 * K5}" stroke="${ink}" stroke-width=".6" opacity=".35"/>`;
+    o += `<rect x="${X(0.6)}" y="${Y(4.6)}" width="6" height="6" fill="${ink}"/>` + lab(0, 0.8, "cottage", "big");
+    // garden beds
+    [[-10.5, -3.5], [-10.5, -0.4], [-13.6, -3.5], [-13.6, -0.4], [-10.5, -6.9], [-13.6, -6.9], [-10.5, -10.1], [-13.6, -10.1]].slice(0, Math.max(4, (S.garden || []).length)).forEach(([x, z]) => (o += `<rect x="${X(x) - 6}" y="${Y(z) - 6}" width="12" height="12" fill="#8a7a4a" stroke="${ink}" stroke-width="1"/><path d="M${X(x) - 4} ${Y(z) - 2}h8M${X(x) - 4} ${Y(z) + 2}h8" stroke="${ink}" stroke-width=".7"/>`));
+    o += lab(-12, (S.garden || []).length > 4 ? -13 : -6.6, "garden");
+    // the stall, board, bench and things on the porch
+    o += `<rect x="${X(9) - 10}" y="${Y(5.5) - 6}" width="20" height="12" fill="#f0e4c8" stroke="${ink}" stroke-width="1.2"/><path d="M${X(9) - 6} ${Y(5.5) - 6}v12M${X(9) - 1} ${Y(5.5) - 6}v12M${X(9) + 4} ${Y(5.5) - 6}v12" stroke="${red}" stroke-width="2.4"/>` + lab(9, 2.4, "stall", "sm");
+    o += `<rect x="${X(11.6) - 6}" y="${Y(8.7) - 4}" width="12" height="8" fill="#e8dcc0" stroke="${ink}" stroke-width="1"/>` + lab(11.6, 12, "notices", "sm");
+    o += `<rect x="${X(13.9) - 7}" y="${Y(4.7) - 3}" width="14" height="6" fill="#a87a4a" stroke="${ink}" stroke-width="1"/>` + lab(15.5, 1.9, "workbench", "sm");
+    o += `<rect x="${X(3.6) - 6}" y="${Y(6.3) - 2}" width="12" height="4" fill="#a87a4a" stroke="${ink}"/><rect x="${X(-3.6) - 4}" y="${Y(6.9) - 4}" width="8" height="8" fill="#a87a4a" stroke="${ink}"/>` + lab(-9.4, 7.4, "pantry", "sm");
+    // the stone circles
+    let ring = (x, z, r, n) => Array.from({ length: n }, (_, i) => `<rect x="${X(x) + Math.cos((i / n) * 6.28) * r - 2}" y="${Y(z) + Math.sin((i / n) * 6.28) * r - 3}" width="4" height="6" fill="#8a8a80" stroke="${ink}" stroke-width=".8"/>`).join("");
+    o += ring(12, -9, 13, 9) + lab(12, -13.4, "Wayring") + ring(-6.6, 9.4, 9, 7) + lab(-6.6, 13.2, "ward stones", "sm");
+    // ward rings on a raid night
+    W && W.rt && za.forEach((r, i) => (o += `<circle cx="${X(r.x)}" cy="${Y(r.z)}" r="6" fill="${W.wards[i] ? "#bfaaf7" : "none"}" stroke="#6a4ab0" stroke-width="1.4" stroke-dasharray="3 2"/>`));
+    // defences you have set
+    S.def && S.def.put.forEach((it) => (o += `<circle cx="${X(it.x)}" cy="${Y(it.z)}" r="5" fill="#6a4a8a" stroke="${ink}"/><text x="${X(it.x)}" y="${Y(it.z) + 3}" class="ylab tiny" fill="#fff">${HH_DEF[it.k].n[0]}</text>`));
+    S.def && S.def.porch.length && (o += `<rect x="${X(2.7) - 5}" y="${Y(6.4) + 4}" width="10" height="8" fill="#a87a4a" stroke="${ink}"/>`);
+    // the ways out: arrows and names, nothing more
+    for (let e of S.world.edges) {
+      if (e.a !== "H" && e.b !== "H") continue;
+      let sk = e.a === "H" ? e.b : e.a,
+        B = Fn.find((f) => f.id === S.world.slots[sk]),
+        seen = !!(S.visited && B && S.visited[B.id]),
+        name = seen ? B.n.replace("The ", "") : "unexplored",
+        p = e.pos || 0,
+        ax,
+        ay,
+        rot;
+      sk === "N" ? ((ax = X(p)), (ay = 14), (rot = 0)) : sk === "W" ? ((ax = 14), (ay = Y(p)), (rot = -90)) : sk === "E" ? ((ax = 360 - 14), (ay = Y(p)), (rot = 90)) : ((ax = X(p)), (ay = 346), (rot = 180));
+      o += `<g transform="translate(${ax} ${ay}) rotate(${rot})"><path d="M0 -10 L9 4 L3 4 L3 12 L-3 12 L-3 4 L-9 4 Z" fill="${e.open ? ink : "none"}" stroke="${e.open ? ink : red}" stroke-width="1.6"/>${e.open ? "" : `<path d="M-7 -6 L7 8 M7 -6 L-7 8" stroke="${red}" stroke-width="2.4"/>`}</g>`;
+      let tx = sk === "W" ? ax - 6 : sk === "E" ? ax + 6 : ax,
+        ty = sk === "N" ? ay + 30 : sk === "S" ? ay - 18 : ay + 26,
+        an = sk === "W" ? "start" : sk === "E" ? "end" : "middle";
+      o += `<text x="${tx}" y="${ty}" class="ylab ${seen ? "" : "q"}" text-anchor="${an}">${name}${e.open ? "" : ` <tspan class="blk">(${HH_BLOCKS[e.kind] ? HH_BLOCKS[e.kind].n.toLowerCase() : "blocked"})</tspan>`}</text>`;
+    }
+    // people: the one at the door, the ones about the yard, and you
+    let who = (x, z, n, c) => `<circle cx="${X(x)}" cy="${Y(z)}" r="5" fill="${c}" stroke="${ink}" stroke-width="1.2" class="mpulse"/><text x="${X(x) + 8}" y="${Y(z) + 4}" class="ylab who" text-anchor="start">${n}</text>`;
+    HW.vis && HW.vis.st !== "leave" && (o += who(HW.vis.x, HW.vis.z, HW.vis.v.who + (HW.vis.st === "wait" ? " (at the door)" : ""), "#f3d07a"));
+    for (let q of HW.enc) q.st === "idle" && (o += who(q.x, q.z, q.def.who, q.def.cat === "angry" || q.def.cat === "dark" ? "#e8604a" : q.def.cat === "light" ? "#ff9fe6" : "#9ad08a"));
+    if (!hhInWild()) o += `<circle cx="${X(E.x)}" cy="${Y(E.z)}" r="6" fill="#8a6ad8" stroke="#fff" stroke-width="1.6"/><text x="${X(E.x)}" y="${Y(E.z) - 10}" class="ylab sm">you</text>`;
+    // compass
+    o += `<g transform="translate(330 330)" stroke="${ink}" fill="none"><circle r="13" stroke-width=".8"/><path d="M0 -17 L4 0 L0 4 L-4 0 Z" fill="${ink}"/><path d="M0 17 L4 0 L-4 0 Z" stroke-width=".8"/></g><text x="330" y="309" class="ylab tiny">N</text>`;
+    return `<div class="ymap"><h4>Hollow Hill <small>your yard, drawn from memory</small></h4><svg viewBox="0 0 360 360"><defs><filter id="ywob"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><radialGradient id="yparch" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#efe0b8"/><stop offset=".8" stop-color="#d8c08a"/><stop offset="1" stop-color="#b8985a"/></radialGradient></defs><rect x="2" y="2" width="356" height="356" rx="10" fill="url(#yparch)" filter="url(#ywob)"/><g filter="url(#ywob)">${o}</g></svg></div>`;
+  }
+
+  var HH_BUILD = "hh-2612060330";
 
   // =====================================================================
   //  RECIPE PACK ONE: 36 potions and 6 breads drafted with Copilot,
@@ -17900,9 +18892,132 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     ui: z,
     gov: () => ({ ...HH_GOV, lv: N.lv, rs: N.rs, dpr: N.dpr, samples: N.comp ? N.comp.renderTarget1.samples : 0 }),
     lv: (v) => hhLvSet(v),
+    def: { S: () => hhDefS(), order: (v) => Ye.deford(v), act: (t) => hhDefAct(t), raid: (d) => hhDefRaid(d), sync: () => hhDefSync(), DEFM: HH_DEFM },
+    bench: () => hhBench(),
+    rt: { arm: () => hhRTArm(), go: () => hhRTGo(), tools: () => hhTools(), press: () => hhToolPress(), tap: (x, y) => hhToolTap(x, y), next: () => hhToolNext(), traps: HH_TRAPS, T: hhTool },
+    plan: () => hhPlanVisitors(),
     mini: (k) => ({ skein: hhSkeinOpen, ward: hhWardOpen, jars: hhJarOpen, morris: () => mmStart(), kids: () => kidsStart(), riddle: () => rdStart() })[k](),
   };
   O2();
 })();
 </script>
+<style id="hh-v7">
+/* ===== v7 HEARTHSIDE: the floating UI dressed to match the stage. Carved dark wood, gilt hairlines,
+   candle-glass glows. Everything that floats over the 3D world now looks like it came out of the cottage. ===== */
+:root{--wood1:#3b2a1d;--wood2:#24180f;--wood3:#160f09;--gilt:rgba(217,181,106,.55);--gilt2:rgba(217,181,106,.22);--candle:#ffcf7a}
+/* top bar: a carved lintel instead of a black fade */
+#hud{background:linear-gradient(180deg,rgba(30,20,12,.92),rgba(24,16,10,.72) 72%,rgba(24,16,10,0));border-bottom:0;box-shadow:none}
+#hud::after{content:"";position:absolute;left:8%;right:8%;bottom:4px;height:1px;background:linear-gradient(90deg,transparent,var(--gilt),transparent);pointer-events:none}
+#dayl b{color:var(--bone);text-shadow:0 1px 0 #000,0 0 12px rgba(255,190,110,.25)}
+#gold{background:linear-gradient(var(--wood1),var(--wood2));border:1px solid var(--gilt2);box-shadow:inset 0 1px 0 rgba(255,230,180,.12),0 2px 6px rgba(0,0,0,.45)}
+#menu,#fsb{background:linear-gradient(var(--wood1),var(--wood2))!important;border:1px solid var(--gilt2);box-shadow:inset 0 1px 0 rgba(255,230,180,.1),0 2px 6px rgba(0,0,0,.4)}
+.m span{background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(217,181,106,.18)}
+#hp{border-color:var(--gilt2)!important;background:linear-gradient(var(--wood2),var(--wood3))!important}
+/* bottom bar: a wooden shelf with brass-capped ends, the open tab lit like a candle */
+#nav{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(20,13,8,.6) 22%,rgba(20,13,8,.96) 40%),repeating-linear-gradient(90deg,rgba(255,220,170,.025) 0 2px,transparent 2px 9px)!important}
+#nav::before{content:"";position:absolute;left:4%;right:4%;top:32%;height:1px;background:linear-gradient(90deg,transparent,var(--gilt),transparent);pointer-events:none}
+#nav button{color:#c8b89a;text-shadow:0 1px 0 #000}
+#nav button svg{filter:drop-shadow(0 1px 0 #000)}
+#nav button[aria-pressed=true]{color:#fff3d8;background:radial-gradient(70% 80% at 50% 100%,rgba(255,190,100,.32),rgba(255,190,100,.06) 70%,transparent)!important}
+#nav button[aria-pressed=true] svg{color:var(--candle);filter:drop-shadow(0 0 6px rgba(255,190,100,.7))}
+#nav button[aria-pressed=true]::after{background:var(--candle)!important;box-shadow:0 0 8px var(--candle)!important;left:34%!important;right:34%!important}
+@media (orientation:landscape) and (max-height:520px){#nav{background:linear-gradient(90deg,rgba(20,13,8,.95),rgba(30,20,12,.88))!important;border:1px solid var(--gilt2);border-left:0}#nav::before{display:none}}
+/* name plates over people and things: little carved plaques */
+.lbl:not(.nerve){background:linear-gradient(180deg,rgba(59,42,29,.92),rgba(30,20,12,.92));border:1px solid var(--gilt2);box-shadow:inset 0 1px 0 rgba(255,230,180,.12),0 2px 6px rgba(0,0,0,.5);color:#f4ead4;text-shadow:0 1px 0 #000}
+.lbl:not(.nerve) b{font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:14px;letter-spacing:.01em}
+.lbl.st-vis{border-color:rgba(243,208,122,.7);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 14px rgba(243,208,122,.35)}
+.lbl.scout{background:linear-gradient(rgba(120,30,30,.9),rgba(70,16,16,.9))}
+/* toasts: a scrap of night-parchment with gilt corners */
+#toast{background:var(--hhc-tl) top 3px left 3px/18px 18px no-repeat,var(--hhc-br) bottom 3px right 3px/18px 18px no-repeat,linear-gradient(180deg,rgba(46,33,22,.96),rgba(26,18,11,.96));border:1px solid var(--gilt2);box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,180,.08);color:#f4ead4;padding:10px 22px}
+/* the door bell: a brass plaque; the yard list: a quieter one beneath it */
+#doorbell{background:linear-gradient(180deg,rgba(70,50,22,.95),rgba(36,24,10,.95));border-color:rgba(243,208,122,.85);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,200,.18)}
+#doorbell b{font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:15px}
+#yardchip{position:fixed;z-index:9;top:calc(var(--sat) + 68px);right:10px;max-width:min(270px,70vw);padding:7px 11px 8px;border-radius:12px;background:linear-gradient(180deg,rgba(40,30,20,.9),rgba(22,15,9,.9));border:1px solid var(--gilt2);box-shadow:0 6px 16px rgba(0,0,0,.45);color:var(--ink);pointer-events:none}
+#yardchip.below{top:calc(var(--sat) + 124px)}
+#yardchip h6{margin:0 0 4px;font:400 12px/1 'IM Fell English',Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gild,#d9b56a)}
+#yardchip p{margin:2px 0;display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:7px;align-items:center}
+#yardchip b{font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yardchip small{grid-column:2;font-size:11px;color:#cbbd9c;white-space:nowrap}
+#yardchip .yc{grid-row:span 2;width:8px;height:8px;border-radius:50%;background:#e9ecdf}
+#yardchip .yc.light{background:#ff9fe6}#yardchip .yc.dark,#yardchip .yc.angry{background:#ff6a5a}#yardchip .yc.kind{background:#86b97f}#yardchip .yc.quiet{background:#9ab0ff}#yardchip .yc.walk{background:#f3d07a}
+@media (orientation:landscape) and (max-height:520px){#yardchip{top:calc(var(--sat) + 48px)}#yardchip.below{top:calc(var(--sat) + 100px)}}
+/* the moon chip and other pills along the top */
+.evchip,#evchip,.moonchip{background:linear-gradient(var(--wood1),var(--wood2))!important;border-color:var(--gilt2)!important}
+/* the big action buttons: candle-glass */
+#act.big:not(.dash):not(.hex):not(.ward){box-shadow:0 6px 0 #6a2a0e,0 0 0 2px rgba(255,220,160,.25),0 10px 24px rgba(0,0,0,.5),0 0 22px rgba(255,150,60,.25)}
+/* the skein spools grow when the thread gets longer */
+.spools.c5 .spool{height:178px!important}
+
+/* ---------- Build: the Curse & Effect catalogue ---------- */
+.mag{position:relative;margin:4px 0 10px;padding:14px 16px 12px;border-radius:14px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,rgba(191,170,247,.16),transparent 60%),linear-gradient(160deg,#2a1838,#140c1c);border:1px solid rgba(191,170,247,.35);box-shadow:inset 0 0 0 4px rgba(0,0,0,.25),inset 0 0 0 5px rgba(217,181,106,.18)}
+.mag .magk{margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d8ccff}
+#sheetin .mag .magt{display:block;margin:2px 0 0;font-size:40px;letter-spacing:.02em;background:linear-gradient(#fff3d8,#e8a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mag .mags{margin:2px 0 0;font-style:italic;color:#cbbde8;font-size:14px}
+.defcat{display:grid;gap:10px}
+@media(min-width:620px){.defcat{grid-template-columns:1fr 1fr}}
+.defc{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(59,42,29,.55),rgba(30,20,12,.55));border:1px solid rgba(217,181,106,.2)}
+.defc b{display:block;font:400 18px/1.1 'IM Fell English',Georgia,serif;color:#f4ead4}
+.defc .tag{display:inline-block;margin:3px 0 2px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#1b0e06;background:var(--gild,#d9b56a)}
+.defc p{margin:4px 0;font-size:14px;color:#d8ccb4;line-height:1.35}
+.defc .st{display:block;font-size:12px;color:#a8b8a9}
+.defc .row{margin-top:8px;gap:6px;flex-wrap:wrap}.defc .row button{flex:1 1 auto;min-height:38px;padding:6px 10px;font-size:14px}
+.defic{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#2c3a33,#101814);box-shadow:0 0 0 1px rgba(217,181,106,.35),0 0 0 3px rgba(10,14,12,.6)}
+.defc .defic{width:56px;height:56px}
+.defic svg{width:80%;height:80%}
+.defrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:10px;align-items:center;margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.defrow b{display:block;font-size:15px}.defrow b em{font-style:normal;font-size:12px;color:var(--gild,#d9b56a);margin-left:4px}
+.defrow small{display:block;font-size:12px;color:var(--dim)}
+.defrow.porch{border-color:rgba(243,208,122,.35);background:rgba(243,208,122,.06)}
+.defrow.carry{border-color:rgba(191,170,247,.5);background:rgba(191,170,247,.08)}
+.defst{margin:8px 0 2px;color:#e8dcc0}
+
+/* ---------- the event blade: emblems either side, your place in the coven; it sits on top ---------- */
+#evchip{z-index:12;top:calc(env(safe-area-inset-top,0px) + 66px)!important;padding:4px 6px!important;gap:8px!important;border-radius:999px!important;font:600 12px/1.15 'Alegreya Sans',system-ui,sans-serif!important;box-shadow:0 4px 14px rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--c) 25%,transparent),inset 0 1px 0 rgba(255,230,180,.12)!important;border:1px solid color-mix(in srgb,var(--c) 55%,var(--gilt2))!important}
+#evchip .eva{display:grid;place-items:center;width:30px;height:30px;margin:-7px 0;border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 30%,#1a1228),#0e0a16 75%);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent),0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
+#evchip .eva svg{width:20px;height:20px;filter:drop-shadow(0 0 3px var(--c))}
+#evchip .eva.l{animation:evbob 3.2s ease-in-out infinite}#evchip .eva.r{animation:evbob 3.2s ease-in-out -1.6s infinite}
+@keyframes evbob{50%{transform:translateY(-2px) rotate(-6deg)}}
+#evchip .evm{display:flex;align-items:center;gap:5px;font:400 14px/1 'IM Fell English',Georgia,serif;color:#f4ead4}
+#evchip .evr{padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font-weight:800}
+#evchip .evr small{font-weight:600;opacity:.7}
+#evchip.top .evr{background:var(--c);color:#1a1008}
+#evchip .evp b{color:var(--c)}#evchip .evt{color:#cbbd9c}
+@media(max-width:520px){#evchip .evp,#evchip .evt{display:none}#evchip .eva{width:26px;height:26px}}
+/* everything that tells you what to do sits a little lower, under the blade */
+#mpanel{top:calc(var(--sat) + 112px)!important}
+#toast{top:calc(var(--sat) + 112px)}
+body.boss #toast{top:calc(var(--sat) + 150px)}
+@media(max-width:640px){#mpanel{top:calc(var(--sat) + 124px)!important}#toast{top:auto}}
+@media (orientation:landscape) and (max-height:520px){#evchip{top:calc(env(safe-area-inset-top,0px) + 50px)!important}#mpanel{top:calc(var(--sat) + 92px)!important}}
+#mpanel .bar{position:relative;z-index:1}
+/* finer mote pictures */
+.mjpic{--ms:19px}
+.mjpic.f2{--ms:9px;gap:1px!important;padding:6px!important}.mjpic.f2 i{border-radius:2px!important;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)!important}
+.mjpic.f4{--ms:4px;gap:1px!important;padding:6px!important}.mjpic.f4 i{border-radius:1px!important;box-shadow:none!important;animation:none!important}
+.mjpic.f4 i.gone{animation:none!important;transition:opacity .25s,transform .25s}
+@media (max-width:420px){.mjpic{--ms:17px}.mjpic.f2{--ms:8px}.mjpic.f4{--ms:3.6px}}
+
+/* ---------- the Action button (it used to be Dash) ---------- */
+#sec[data-k=tool]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;padding:0}
+#sec[data-k=tool] .tic{font-style:normal;font-size:20px;line-height:1;color:#3a2a6a;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+#sec[data-k=tool] span{font-size:11px;font-weight:800;margin-top:1px}
+#sec[data-k=tool] small{font-size:9px;font-weight:700;opacity:.75}
+#sec.armed{animation:secarm .7s ease-in-out infinite alternate;box-shadow:0 6px 0 #3a2a6a,0 0 0 3px #fff4c8,0 0 24px rgba(255,240,200,.8)!important}
+@keyframes secarm{to{transform:scale(1.07)}}
+#toolnx{position:relative;align-self:flex-start;margin:-14px 0 0 -26px;pointer-events:auto;z-index:2;flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(#3b2a1d,#24180f);border:1px solid rgba(217,181,106,.55);color:#f3d07a;font-size:15px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+body.aiming #touch{cursor:crosshair}
+body.aiming #stage::after{content:"Tap where";position:absolute;left:50%;bottom:calc(var(--sab) + 96px);transform:translateX(-50%);z-index:9;padding:5px 14px;border-radius:999px;background:rgba(30,20,12,.88);border:1px solid rgba(217,181,106,.5);color:#fff4c8;font:600 13px/1.2 'Alegreya Sans',sans-serif;pointer-events:none}
+
+/* the yard map, drawn by hand */
+.ymap{margin:6px 0 14px}
+.ymap h4{margin:0 0 6px}.ymap h4 small{font:italic 13px 'IM Fell English',serif;color:var(--dim);margin-left:6px}
+.ymap svg{display:block;width:100%;max-width:520px;margin:0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.ylab{font:400 11px 'IM Fell English',Georgia,serif;fill:#3a2818;text-anchor:middle}
+.ylab.big{font-size:15px}.ylab.sm{font-size:9.5px}.ylab.tiny{font-size:7px;font-weight:700}
+.ylab.q{font-style:italic;fill:#6a5038}.ylab .blk{fill:#9a2a1e;font-size:9px}
+.ylab.who{font-size:10px;font-weight:700;fill:#2a1a10;paint-order:stroke;stroke:#efe0b8;stroke-width:3px}
+.vmh{margin:4px 0 6px}
+#yardchip{pointer-events:auto!important;cursor:pointer}
+#yardchip h6 em{float:right;font-style:normal;font-size:10px;letter-spacing:.06em;color:#f3d07a;opacity:.85;margin-left:10px}
+</style>
 </body></html>
