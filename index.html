@@ -21523,6 +21523,18 @@ ${(() => {
   //  turn it on from the pause menu). Also here: calmer visits, animals
   //  that wander up to you in the wilds, and buttons you can move.
   // =====================================================================
+  // ---------- build tag ----------
+  // HH_REV is the little "(rev N)" in the bottom-left corner. Add 1 to it every
+  // time the game changes (and bump VERSION in sw.js too), so testers can say
+  // which build they are on.
+  var HH_REV = 1;
+  (function hhRevTag() {
+    let t = document.createElement("div");
+    ((t.id = "hhrev"), (t.textContent = `(rev${HH_REV})`), document.body.appendChild(t));
+    let st = document.createElement("style");
+    st.textContent = "#hhrev{position:fixed;z-index:40;left:calc(4px + env(safe-area-inset-left,0px));bottom:calc(2px + env(safe-area-inset-bottom,0px));font:500 9px/1 system-ui,sans-serif;color:rgba(243,230,200,.45);pointer-events:none;user-select:none}";
+    document.head.appendChild(st);
+  })();
   var HH_CALM = { meters: 2, garden: 2, journal: 2, bless: 2, yard: 2, raids: 3, spells: 3, traps: 3, frame: 3, board: 4, tasks: 4, path: 4, craft: 5, bake: 5, build: 6, wards: 6, cottage: 6, games: 7, furnish: 7, wardrobe: 7, dungeons: 8, coven: 9, jars: 10 };
   var HH_CALMN = {
     2: "the garden, the Fear, Trust and Need meters, the journal, blessings, and callers in the yard and the wilds",
