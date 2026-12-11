@@ -11664,7 +11664,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     (HW.keepPos && !build ? (HW.keepPos = !1) : ((HW.keepPos = !1), Di(1.5, 6.5, 0)), (HW.px = E.x), (HW.pz = E.z), (HW.cur = null), hhTrack(), rs(!0), wn(), bu(), Ii(hhMusic()), ml(0.12), Ca(1, Me(E.x, 0, E.z), 1, !0), Ra(hhPalette(), 1), wl(null));
     let i = `Day ${t.day}`;
     (t.day === 1 && n && !e
-      ? (z.banner("Day 1", "Hold the cottage as long as you can. The wilds lie past the trees: follow the arrow. Sleep when you can."), Ds("Day 1. The valley watches."))
+      ? (z.banner("Day 1", hhCalmOn() ? "Gather herbs past the trees (follow the arrow), brew them in the cauldron and sell at the stall. More of the valley opens as you level up." : "Hold the cottage as long as you can. The wilds lie past the trees: follow the arrow. Sleep when you can."), Ds("Day 1. The valley watches."))
       : z.banner(i, t.mornMsg || ""),
       (t.mornMsg = ""),
       hhBlessDay(t.day) && !t.f["bl" + t.day] ? ((I.pause = !0), setTimeout(() => z.bless(Dx()), 900)) : (hhSnap(), Np()));
@@ -14036,11 +14036,11 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     return q;
   }
   function hhEncDone(q, harm) {
-    ((q.st = "gone"), G.group.remove(q.g), vi(q.lb), kn({ p: [q.x, 1, q.z], c: "#d8d8dc", n: 8, sp: 0.8, up: 1, s: 0.8, grow: 1, life: 0.9, a: 0.4 }));
+    ((q.st = "gone"), q.g.parent && q.g.parent.remove(q.g), vi(q.lb), kn({ p: [q.x, 1, q.z], c: "#d8d8dc", n: 8, sp: 0.8, up: 1, s: 0.8, grow: 1, life: 0.9, a: 0.4 }));
     HW.enc = HW.enc.filter((r) => r !== q);
   }
   function hhEncClear() {
-    for (let q of HW.enc) (G.group.remove(q.g), vi(q.lb));
+    for (let q of HW.enc) (q.g.parent && q.g.parent.remove(q.g), vi(q.lb));
     HW.enc = [];
   }
   function hhEncFlee() {
@@ -14058,12 +14058,12 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
         angry: (S.fear * 0.7 + Math.max(0, 40 - S.trust)) * (eve ? 1.4 : 0.8),
       },
       cat = Lp(w),
-      pool = HH_ENC.filter((d) => d.cat === cat && (d.when === "any" || (d.when === "night") === night) && !HW.enc.some((q) => q.def === d));
+      pool = HH_ENC.filter((d) => d.cat === cat && (d.when === "any" || (d.when === "night") === night) && !HW.enc.some((q) => q.def === d) && !((d.cat === "angry" || d.harm) && hhCalmOff("raids")) && !(d.id === "riddler" && hhCalmOff("games")));
     return pool.length ? At(pool) : null;
   }
   function hhEncNight() {
     let S = I.S;
-    if (!(S.raidTonight && !S.raidDone)) {
+    if (!(S.raidTonight && !S.raidDone) && !hhCalmOff("yard") && !hhInWild() && ye() < 0.5) {
       let pool = HH_ENC.filter((d) => d.cat === "quiet" && !d.quiet);
       pool.length && hhEncSpawn(At(pool));
     }
@@ -14072,13 +14072,13 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
     let S = I.S;
     if (((HW.encT -= n), HW.encT <= 0)) {
       HW.encT = pe(14, 26);
-      let cap = 2 + (S.day > 3 ? 1 : 0);
-      if (HW.enc.length < cap && S.clock > 7 && ye() < 0.75) {
+      let cap = 1 + (S.day > 3 ? 1 : 0);
+      if (!hhCalmOff("yard") && HW.enc.filter((q) => !q.wild).length < cap && S.clock > 7 && ye() < (hhInWild() ? 0.08 : 0.225)) {
         let d = hhEncPick();
         d && hhEncSpawn(d);
       }
       // dark things come out of the trees at night, more the more feared you are
-      if (hhNight() && !(S.raidTonight && !S.raidDone) && ye() < 0.25 + S.fear / 140 + tu("dark") * 0.05 && HW.home.mobs.length < 4) {
+      if (hhNight() && !hhCalmOff("raids") && !(S.raidTonight && !S.raidDone) && ye() < (0.25 + S.fear / 140 + tu("dark") * 0.05) * 0.5 && HW.home.mobs.length < 4) {
         let prev = re;
         re = HW.home;
         let C = HW.home,
@@ -14089,7 +14089,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       }
     }
     for (let q of HW.enc.slice()) {
-      ((q.ph += n), q.g.position.y = q.def.model === "bird" ? Math.abs(Math.sin(q.ph * 6)) * 0.05 : 0);
+      ((q.ph += n), q.g.position.y = (q.gy || 0) + (q.def.model === "bird" ? Math.abs(Math.sin(q.ph * 6)) * 0.05 : 0));
       let U = q.g.userData;
       U.swarm && U.swarm.forEach((s, i) => s.position.set(Math.cos(q.ph * 1.7 + i * 0.7) * (0.5 + (i % 3) * 0.3), 1.2 + Math.sin(q.ph * 2.3 + i) * 0.5, Math.sin(q.ph * 1.3 + i * 0.9) * (0.5 + (i % 2) * 0.4)));
       U.body && fl(q.g, n, 0, N.t);
@@ -14589,6 +14589,7 @@ if(vXD<uD-1.2){float q=distance(gl_FragCoord.xy,uP);if(q<uR){float t=q/uR;float 
       V && V.st === "come" && rows.push(`<p><i class="yc walk"></i><b>${V.v.who}</b><small>coming up the path to the door</small></p>`);
       for (let q of HW.enc)
         q.st === "idle" &&
+          !q.wild &&
           nt(E.x, E.z, q.x, q.z) > 9 &&
           rows.push(`<p><i class="yc ${q.def.cat}"></i><b>${q.def.who}</b><small>${hhWhere(q.x, q.z)} \u00B7 gone about ${hhFmt(q.until)}</small></p>`);
     }
@@ -19395,7 +19396,7 @@ ${post ? `<h3>The post</h3>${post}` : ""}
     // people: the one at the door, the ones about the yard, and you
     let who = (x, z, n, c) => `<circle cx="${X(x)}" cy="${Y(z)}" r="5" fill="${c}" stroke="${ink}" stroke-width="1.2" class="mpulse"/><text x="${X(x) + 8}" y="${Y(z) + 4}" class="ylab who" text-anchor="start">${n}</text>`;
     HW.vis && HW.vis.st !== "leave" && (o += who(HW.vis.x, HW.vis.z, HW.vis.v.who + (HW.vis.st === "wait" ? " (at the door)" : ""), "#f3d07a"));
-    for (let q of HW.enc) q.st === "idle" && (o += who(q.x, q.z, q.def.who, q.def.cat === "angry" || q.def.cat === "dark" ? "#e8604a" : q.def.cat === "light" ? "#ff9fe6" : "#9ad08a"));
+    for (let q of HW.enc) q.st === "idle" && !q.wild && (o += who(q.x, q.z, q.def.who, q.def.cat === "angry" || q.def.cat === "dark" ? "#e8604a" : q.def.cat === "light" ? "#ff9fe6" : "#9ad08a"));
     if (!hhInWild()) o += `<circle cx="${X(E.x)}" cy="${Y(E.z)}" r="6" fill="#8a6ad8" stroke="#fff" stroke-width="1.6"/><text x="${X(E.x)}" y="${Y(E.z) - 10}" class="ylab sm">you</text>`;
     // compass
     o += `<g transform="translate(330 330)" stroke="${ink}" fill="none"><circle r="13" stroke-width=".8"/><path d="M0 -17 L4 0 L0 4 L-4 0 Z" fill="${ink}"/><path d="M0 17 L4 0 L-4 0 Z" stroke-width=".8"/></g><text x="330" y="309" class="ylab tiny">N</text>`;
@@ -21515,6 +21516,431 @@ ${(() => {
   var v9Dbg = window.__HH && window.__HH.v8;
   v9Dbg && (v9Dbg.fog = () => v8Dun.fog, (v9Dbg.mons = () => v8Dun.mons));
 
+  // =====================================================================
+  //  GENTLE START: the valley opens up over the first ten witch levels.
+  //  Nothing is removed. Things just wait until you are ready for them.
+  //  Players who had a save before this keep everything open (they can
+  //  turn it on from the pause menu). Also here: calmer visits, animals
+  //  that wander up to you in the wilds, and buttons you can move.
+  // =====================================================================
+  var HH_CALM = { meters: 2, garden: 2, journal: 2, bless: 2, yard: 2, raids: 3, spells: 3, traps: 3, frame: 3, board: 4, tasks: 4, path: 4, craft: 5, bake: 5, build: 6, wards: 6, cottage: 6, games: 7, furnish: 7, wardrobe: 7, dungeons: 8, coven: 9, jars: 10 };
+  var HH_CALMN = {
+    2: "the garden, the Fear, Trust and Need meters, the journal, blessings, and callers in the yard and the wilds",
+    3: "raids at night, the cottage's health, spells, traps and the toad hex",
+    4: "the notice board with orders and errands, daily tasks, the daily gift and the Moon Path",
+    5: "the workbench and baking at the hearth",
+    6: "defences by mail order, ward stones and cottage upgrades",
+    7: "the little games, furnishing and the wardrobe",
+    8: "caves and towers out in the wilds",
+    9: "moon gatherings with the coven",
+    10: "the mote jars. Everything is open now",
+  };
+  var hhCalmC = () => (I.M && I.M.calm) || null;
+  var hhCalmOn = () => !!(hhCalmC() && hhCalmC().on);
+  var hhCalmLv = () => (hhCalmOn() ? Math.max(hhCalmC().best || 1, (I.S && I.mode !== "title" && I.S.lvl) || 1) : 99);
+  var hhCalmOff = (k) => !!k && hhCalmLv() < (HH_CALM[k] || 0);
+  // new players start gentle; anyone with an older save keeps everything open
+  var hhCalmMx0 = Mx;
+  Mx = function () {
+    let had = !1;
+    try {
+      had = !!localStorage.getItem(bx);
+    } catch {}
+    let M = hhCalmMx0();
+    M && !M.calm && (M.calm = { on: had ? 0 : 1, best: 1 });
+    return M;
+  };
+  function hhCalmSync() {
+    let B = document.body;
+    if (!B) return;
+    for (let k in HH_CALM) B.classList.toggle("lock-" + k, hhCalmOff(k));
+    let C = hhCalmC();
+    C && C.on && I.S && I.mode !== "title" && (I.S.lvl || 1) > (C.best || 1) && ((C.best = I.S.lvl), bi());
+  }
+  setInterval(hhCalmSync, 400);
+  // the level-up banner is followed by what just opened
+  var hhCalmXP0 = hhXP;
+  hhXP = function (n, why) {
+    let S = I.S,
+      C = hhCalmC(),
+      was = Math.max((C && C.best) || 1, (S && S.lvl) || 1);
+    hhCalmXP0(n, why);
+    if (!S || !C || !C.on) return;
+    let now = S.lvl || 1;
+    if (now <= was) return;
+    let news = [];
+    for (let L = was + 1; L <= now; L++) HH_CALMN[L] && news.push(HH_CALMN[L]);
+    ((C.best = now), bi(), hhCalmSync());
+    news.length && setTimeout(() => z.banner("Something new", `Now open: ${news.join("; ")}.`), 4400);
+    news.length && Ds(`Now open: ${news.join("; ")}.`);
+  };
+  var hhCalmNext = () => {
+    let L = hhCalmLv();
+    for (let k = L + 1; k <= 10; k++) if (HH_CALMN[k]) return `Level ${k} opens ${HH_CALMN[k]}.`;
+    return "";
+  };
+  var hhCalmLvB0 = hhLvlBlock;
+  hhLvlBlock = function () {
+    let h = hhCalmLvB0(),
+      nx = hhCalmOn() ? hhCalmNext() : "";
+    return nx ? h + `<p class="dim calmnext">Gentle start: ${nx}</p>` : h;
+  };
+  // tabs that are still waiting
+  var HH_CALMTAB = { garden: "garden", journal: "journal", build: "build" };
+  var HH_CALMTN = { garden: "The garden", journal: "The journal", build: "Defences" };
+  var hhCalmGa0 = Ga;
+  Ga = function (n) {
+    if (HH_CALMTAB[n] && hhCalmOff(HH_CALMTAB[n])) return void z.toast(`${HH_CALMTN[n]} opens at witch level ${HH_CALM[HH_CALMTAB[n]]}.`, 2600);
+    return hhCalmGa0(n);
+  };
+  z.open = Ga;
+  var hhCalmN20 = N2;
+  N2 = function () {
+    (z.jtab === "cottage" && hhCalmOff("cottage")) || (z.jtab === "tasks" && hhCalmOff("board")) ? (z.jtab = "village") : 0;
+    let h = hhCalmN20();
+    hhCalmOff("cottage") && (h = h.replace(/<button data-a="jtab" data-v="cottage"[^>]*>[^<]*<\/button>/, ""));
+    hhCalmOff("board") && (h = h.replace(/<button data-a="jtab" data-v="tasks"[^>]*>[^<]*<\/button>/, ""));
+    return h;
+  };
+  // stations that are still waiting: no prompt, and one quiet word the first time you walk up
+  var HH_CALMST = { board: "board", craft: "craft", furnish: "furnish", pad: "furnish", bed: "garden", enc: "yard", skein: "games", ward: "wards", wring: "wards", wardrobe: "wardrobe", bake: "bake", jars: "jars", defpkg: "build", defput: "build", defit: "build" };
+  var HH_CALMSN = { board: "The notice board", craft: "The workbench", furnish: "Furnishing", bed: "The garden beds", bake: "Baking at the hearth", wardrobe: "The wardrobe" };
+  var hhCalmSaid = {};
+  ly = function () {
+    let n = null,
+      e = 1,
+      lk = null,
+      le = 1;
+    let see = (t) => {
+      let i = Math.hypot(E.x - t.x, E.z - t.z) / t.r;
+      if (hhCalmOff(HH_CALMST[t.id])) {
+        i < le && ((le = i), (lk = t));
+        return;
+      }
+      i < e && ((e = i), (n = t));
+    };
+    for (let t of G.stations) {
+      if (t.id === "pad" && !(G.padOn && G.padOn[t.item])) continue;
+      if (t.id === "bed" && I.S && t.i >= I.S.garden.length) continue;
+      see(t);
+    }
+    for (let t of HW.dyn) see(t);
+    if (!n && lk && HH_CALMSN[lk.id] && le < 0.8 && I.S) {
+      let key = I.S.day + lk.id;
+      hhCalmSaid[lk.id] !== key && ((hhCalmSaid[lk.id] = key), z.toast(`${HH_CALMSN[lk.id]} opens at witch level ${HH_CALM[HH_CALMST[lk.id]]}.`, 2600));
+    }
+    return n;
+  };
+  var hhCalmSk0 = skReady,
+    hhCalmWs0 = wsReady,
+    hhCalmMj0 = mjReady;
+  skReady = () => !hhCalmOff("games") && hhCalmSk0();
+  wsReady = () => !hhCalmOff("wards") && hhCalmWs0();
+  mjReady = () => !hhCalmOff("jars") && hhCalmMj0();
+  var hhCalmTools0 = hhTools;
+  hhTools = function () {
+    return hhCalmTools0().filter((T) => !((T.id === "trap" || T.id === "bait" || T.id === "hex") && hhCalmOff("traps")) && !(T.id === "pour" && hhCalmOff("wards")));
+  };
+  var hhCalmBless0 = hhBlessDay,
+    hhCalmBoss0 = hhBossKind,
+    hhCalmVarn0 = hhVarnVisit,
+    hhCalmAu0 = au;
+  hhBlessDay = (d) => !hhCalmOff("bless") && hhCalmBless0(d);
+  hhBossKind = (d) => (hhCalmOff("raids") ? null : hhCalmBoss0(d));
+  hhVarnVisit = (d) => (hhCalmOff("raids") ? null : hhCalmVarn0(d));
+  au = function () {
+    return hhCalmOff("raids") ? 0 : hhCalmAu0();
+  };
+  var hhCalmOrd0 = hhPostOrders;
+  hhPostOrders = function () {
+    if (!hhCalmOff("board")) return hhCalmOrd0();
+    ((I.S.orders = []), hhBoardRefresh());
+  };
+  // daily tasks and the Moon Path still count while they wait, just quietly
+  if (hhEvGo) {
+    let ev0 = hhEvGo;
+    hhEvGo = (k, n = 1) => {
+      if (!hhCalmOff("tasks")) return ev0(k, n);
+      let t0 = z.toast;
+      z.toast = () => {};
+      try {
+        ev0(k, n);
+      } finally {
+        z.toast = t0;
+      }
+    };
+  }
+  var hhCalmEv0 = hhEvNow,
+    hhCalmDun0 = v8DunRoll;
+  hhEvNow = (t) => (hhCalmOff("coven") ? null : hhCalmEv0(t));
+  v8DunRoll = function () {
+    if (!hhCalmOff("dungeons")) return hhCalmDun0();
+  };
+  var hhCalmSpt0 = Ye.sptray;
+  Ye.sptray = () => (hhCalmOff("spells") ? hhSpTray(!1) : hhCalmSpt0());
+
+  // ---------- visits: about a third as many, fewer still while you are out in the wilds ----------
+  var HH_VISKEEP = 0.3,
+    HH_VISWILD = 0.35;
+  var hhVisStory = (id) => id === "tobin" || id === "wil" || id === "varn" || ((id === "aldous" || id === "kids") && !hhCalmOff("games"));
+  var hhCalmPlan0 = hhPlanVisitors;
+  hhPlanVisitors = function () {
+    hhCalmPlan0();
+    let S = I.S;
+    S && S.visQ && (S.visQ = S.visQ.filter((q) => ((q.id === "aldous" || q.id === "kids") && hhCalmOff("games") ? !1 : hhVisStory(q.id) || ye() < HH_VISKEEP)));
+  };
+  var hhCalmVis0 = hhVisSpawn;
+  hhVisSpawn = function (q) {
+    if (hhInWild() && !hhVisStory(q.id) && ye() > HH_VISWILD) return;
+    return hhCalmVis0(q);
+  };
+
+  // ---------- now and then something wanders up to you out in the wilds ----------
+  var HH_WILDENC = ["hart", "hog", "moths", "bluebird", "bcat", "gcrow", "toads", "riddler"],
+    hhWildEncT = 25;
+  function hhWildEncTick(dt) {
+    if (I.mode !== "home" || !I.S || HW.ff) return;
+    for (let q of HW.enc.slice()) q.wild && (!hhInWild() || nt(E.x, E.z, q.x, q.z) > 45) && hhEncDone(q);
+    if (!hhInWild() || hhCalmOff("yard") || (v8Dun && v8Dun.on)) return;
+    if ((hhWildEncT -= dt) > 0) return;
+    hhWildEncT = pe(40, 70);
+    if (HW.enc.some((q) => q.wild) || ye() > 0.3) return;
+    let C = HW.cur,
+      night = hhNight(),
+      pool = HH_ENC.filter((d) => HH_WILDENC.includes(d.id) && (d.when === "any" || (d.when === "night") === night) && (d.id !== "riddler" || !hhCalmOff("games")) && !HW.enc.some((q) => q.def === d));
+    if (!C || !C.solid || !pool.length) return;
+    for (let t = 0; t < 30; t++) {
+      let a = pe(0, 6.283),
+        d = pe(7, 12),
+        x = E.x + Math.cos(a) * d,
+        z0 = E.z + Math.sin(a) * d;
+      if (Math.abs(x - C.ox) > 27 || Math.abs(z0 - C.oz) > 27 || C.solid.some((s) => Math.hypot(s[0] - x, s[1] - z0) < s[2] + 1.6)) continue;
+      let def = At(pool),
+        q = hhEncSpawn(def);
+      (q.g.parent && q.g.parent.remove(q.g), N.scene.add(q.g));
+      ((q.x = x), (q.z = z0), (q.gy = hhGY(x, z0)), (q.wild = 1), (q.until = I.S.clock + pe(1.5, 2.6)));
+      (q.g.position.set(x, q.gy, z0), (q.g.rotation.y = Math.atan2(E.x - x, E.z - z0)), q.lb.p.set(x, q.gy + (def.model === "hart" || def.model === "fae" ? 3 : 2.3), z0));
+      at({ p: [x, q.gy + 1, z0], c: def.light || "#e9ecdf", n: 12, sp: 1, up: 1.5, s: 0.2, life: 0.8 });
+      z.toast(`Nearby: ${def.who.charAt(0).toLowerCase() + def.who.slice(1)}.`, 2600);
+      return;
+    }
+  }
+  var hhCalmSys0 = hhSysTick;
+  hhSysTick = function (dt) {
+    hhCalmSys0(dt);
+    try {
+      hhWildEncTick(dt);
+    } catch (er) {}
+  };
+
+  // ---------- menus ----------
+  var hhCalmMenu0 = Ye.menu;
+  Ye.menu = () => {
+    hhCalmMenu0();
+    if (I.mode === "title" || Oe("#modal").hidden) return;
+    let ch = Oe("#card .choices");
+    if (!ch) return;
+    hhCalmOff("path") && ch.querySelectorAll('[data-a="path"],[data-a="gift"]').forEach((b) => b.remove());
+    hhCalmOff("frame") && ch.querySelectorAll('[data-a="frame"]').forEach((b) => b.remove());
+    let after = ch.querySelector('[data-a="help"]') || ch.firstElementChild,
+      C = hhCalmC(),
+      html =
+        (I.mode === "home" ? `<button class="choice" data-a="hhmove"><span>Move buttons</span><small>Drag the buttons and panels to where your thumbs like them</small></button>` : "") +
+        (C ? `<button class="choice" data-a="hhcalm"><span>Gentle start: ${C.on ? "on" : "off"}</span><small>${C.on ? (hhCalmLv() >= 10 ? "Everything is open." : "New things open as you level up. " + hhCalmNext()) : "Everything is shown from the start."}</small></button>` : "");
+    after ? after.insertAdjacentHTML("afterend", html) : ch.insertAdjacentHTML("beforeend", html);
+  };
+  Ye.hhcalm = () => {
+    let C = hhCalmC();
+    if (!C) return;
+    C.on ? (C.on = 0) : ((C.on = 1), (C.best = (I.S && I.S.lvl) || 1));
+    (bi(), hhCalmSync(), z.toast(C.on ? "Gentle start is on: new things open as you level up." : "Gentle start is off: everything is shown.", 3e3), Ye.menu());
+  };
+  var hhCalmTitle0 = z.title;
+  z.title = () => {
+    if (hhCalmOff("path"))
+      try {
+        hhM2().shownDay = hhCalKey("d");
+      } catch {}
+    hhCalmTitle0();
+    hhCalmSync();
+    let ch = Oe("#card .choices");
+    if (!ch) return;
+    hhCalmOff("tasks") && ch.querySelectorAll('[data-a="caltasks"]').forEach((b) => b.remove());
+    hhCalmOff("path") && ch.querySelectorAll('[data-a="path"],[data-a="gift"]').forEach((b) => b.remove());
+    hhCalmOff("coven") && ch.querySelectorAll('[data-a="evcard"]').forEach((b) => b.remove());
+  };
+
+  // ---------- move the buttons ----------
+  var HH_MV = [
+    ["#act", "Action button"],
+    ["#sec", "Tool button"],
+    ["#homeb", "Home button"],
+    ["#spw", "Spells"],
+    ["#throws", "Quick throws"],
+    ["#nav", "Tab bar"],
+    ["#me", "Witch"],
+    ["#doorbell", "Door bell"],
+    ["#yardchip", "Around the house"],
+    ["#mpanel", "Errand panel"],
+    ["#evchip", "Moon gathering"],
+    ["#v8q", "Cave quest"],
+    ["#hhkid", "Kids"],
+  ];
+  var hhLayO = () => (innerWidth > innerHeight ? "l" : "p");
+  var hhLayGet = () => {
+    let L = null;
+    try {
+      L = JSON.parse(localStorage.getItem("hh.lay") || "null");
+    } catch {}
+    return L && typeof L === "object" ? L : {};
+  };
+  var hhLay = hhLayGet();
+  function hhLaySave() {
+    try {
+      localStorage.setItem("hh.lay", JSON.stringify(hhLay));
+    } catch {}
+  }
+  function hhLayApply() {
+    let st = Oe("#hhlaycss");
+    st || ((st = document.createElement("style")), (st.id = "hhlaycss"), document.head.appendChild(st));
+    let P = hhLay[hhLayO()] || {},
+      css = "";
+    for (let [sel] of HH_MV) {
+      let o = P[sel];
+      o && (o.dx || o.dy) && (css += `${sel}{translate:${Math.round(o.dx)}px ${Math.round(o.dy)}px!important}`);
+    }
+    st.textContent !== css && (st.textContent = css);
+  }
+  hhLayApply();
+  addEventListener("resize", () => setTimeout(hhLayApply, 60));
+  var HHMV = null;
+  Ye.hhmove = () => {
+    (vn(), hhMoveOn());
+  };
+  function hhMvEls() {
+    let L = [];
+    for (let [sel, name] of HH_MV) {
+      let el = Oe(sel);
+      el && L.push({ sel, name, el });
+    }
+    return L;
+  }
+  function hhMoveOn() {
+    if (HHMV || I.mode !== "home") return;
+    ((I.pause = !0), document.body.classList.add("hhmove"));
+    let bar = document.createElement("div");
+    bar.id = "hhmvbar";
+    bar.innerHTML = `<span>Drag a button or panel to move it. It stays put, and phones remember upright and sideways separately.</span><div><button data-hm="reset">Reset all</button><button data-hm="done" class="go">Done</button></div>`;
+    document.body.appendChild(bar);
+    let M = (HHMV = { bar, els: hhMvEls(), ph: [], tags: [], drag: null });
+    for (let it of M.els) {
+      let el = it.el;
+      if (el.hidden) (M.ph.push(el), (el.hidden = !1), el.classList.add("hhmv-ph"));
+      el.classList.add("hhmv-el");
+      el.dataset.hhl = it.name;
+      let tg = document.createElement("div");
+      ((tg.className = "hhmvtag"), (tg.textContent = it.name), document.body.appendChild(tg), M.tags.push([tg, it]));
+    }
+    let stop = (e) => {
+        if (e.target && e.target.closest && e.target.closest("#hhmvbar")) return !1;
+        (e.stopImmediatePropagation(), e.cancelable && e.preventDefault());
+        return !0;
+      },
+      down = (e) => {
+        if (!stop(e)) return;
+        let best = null,
+          ba = 1e9;
+        for (let it of M.els) {
+          let r = it.el.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          if (e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) {
+            let a = r.width * r.height;
+            a < ba && ((ba = a), (best = { it, r }));
+          }
+        }
+        if (!best) return;
+        let P = (hhLay[hhLayO()] = hhLay[hhLayO()] || {}),
+          o = (P[best.it.sel] = P[best.it.sel] || { dx: 0, dy: 0 });
+        M.drag = { id: e.pointerId, it: best.it, o, x0: e.clientX, y0: e.clientY, dx0: o.dx, dy0: o.dy, r: best.r };
+        best.it.el.classList.add("hhmv-on");
+      },
+      move = (e) => {
+        if (!stop(e)) return;
+        let D = M.drag;
+        if (!D || e.pointerId !== D.id) return;
+        let bl = D.r.left - D.dx0,
+          bt = D.r.top - D.dy0,
+          w = D.r.width,
+          h = D.r.height,
+          nx = D.dx0 + e.clientX - D.x0,
+          ny = D.dy0 + e.clientY - D.y0;
+        ((nx = Math.max(-bl, Math.min(innerWidth - w - bl, nx))), (ny = Math.max(-bt, Math.min(innerHeight - h - bt, ny))));
+        ((D.o.dx = Math.round(nx)), (D.o.dy = Math.round(ny)), hhLayApply());
+      },
+      up = (e) => {
+        if (!stop(e)) return;
+        let D = M.drag;
+        D && e.pointerId === D.id && (D.it.el.classList.remove("hhmv-on"), (M.drag = null), hhLaySave());
+      },
+      key = (e) => {
+        (e.stopImmediatePropagation(), e.preventDefault(), e.key === "Escape" && hhMoveOff());
+      },
+      bar0 = (e) => {
+        let b = e.target.closest("[data-hm]");
+        if (!b) return;
+        (e.stopPropagation(), b.dataset.hm === "done" ? hhMoveOff() : (delete hhLay[hhLayO()], hhLaySave(), hhLayApply()));
+      };
+    M.on = [
+      ["pointerdown", down],
+      ["pointermove", move],
+      ["pointerup", up],
+      ["pointercancel", up],
+      ["click", stop],
+      ["mousedown", stop],
+      ["touchstart", stop],
+      ["contextmenu", stop],
+      ["keydown", key],
+    ];
+    for (let [k, f] of M.on) addEventListener(k, f, { capture: !0, passive: !1 });
+    bar.addEventListener("click", bar0);
+    let tick = () => {
+      if (HHMV !== M) return;
+      for (let el of M.ph) el.hidden && (el.hidden = !1);
+      for (let [tg, it] of M.tags) {
+        let r = it.el.getBoundingClientRect();
+        tg.hidden = !r.width;
+        ((tg.style.left = Math.max(4, Math.min(innerWidth - 120, r.left)) + "px"), (tg.style.top = Math.max(4, r.top - 20) + "px"));
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function hhMoveOff() {
+    let M = HHMV;
+    if (!M) return;
+    HHMV = null;
+    for (let [k, f] of M.on) removeEventListener(k, f, { capture: !0 });
+    for (let el of M.ph) ((el.hidden = !0), el.classList.remove("hhmv-ph"));
+    for (let it of M.els) it.el.classList.remove("hhmv-el", "hhmv-on");
+    for (let [tg] of M.tags) tg.remove();
+    (M.bar.remove(), document.body.classList.remove("hhmove"), hhLaySave(), (I.pause = !!z.tab || Wa()), z.toast("Buttons saved where you put them. Reset them from the pause menu any time.", 3200));
+  }
+  (function () {
+    let st = document.createElement("style");
+    st.textContent =
+      "body.lock-meters #hud .meters,body.lock-raids #hp,body.lock-garden #nav [data-tab=garden],body.lock-journal #nav [data-tab=journal],body.lock-build #nav [data-tab=build],body.lock-spells #spw,body.lock-spells #sptray,body.lock-spells #me .mpR,body.lock-coven #evchip,body.lock-dungeons #v8q,body.lock-frame #hhframe{display:none!important}" +
+      ".calmnext{color:#cdbbff}" +
+      "body.hhmove,body.hhmove *{touch-action:none!important;user-select:none!important}" +
+      "body.hhmove .hhmv-el{outline:2px dashed rgba(243,208,122,.9)!important;outline-offset:3px;cursor:grab;pointer-events:auto!important}" +
+      "body.hhmove .hhmv-on{outline-style:solid!important;cursor:grabbing}" +
+      "body.hhmove .hhmv-ph{display:flex!important;min-width:110px;min-height:34px;opacity:.75}" +
+      "body.hhmove .hhmv-ph:empty::after{content:attr(data-hhl);margin:auto;padding:6px 10px;font:600 12px system-ui,sans-serif;color:#f3e6c8}" +
+      ".hhmvtag{position:fixed;z-index:60;pointer-events:none;padding:2px 7px;border-radius:8px;background:rgba(36,24,10,.92);border:1px solid rgba(243,208,122,.8);color:#f3e6c8;font:600 11px system-ui,sans-serif;white-space:nowrap}" +
+      "#hhmvbar{position:fixed;z-index:61;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);width:min(560px,94vw);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(14,12,8,.94);border:1px solid rgba(243,208,122,.8);color:#f3e6c8;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}" +
+      "#hhmvbar div{display:flex;gap:8px;flex:none}#hhmvbar button{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font-weight:700}#hhmvbar button.go{background:#f3d07a;color:#1b0e06;border-color:#f3d07a}";
+    document.head.appendChild(st);
+  })();
+  window.__HH && (window.__HH.calm = { on: hhCalmOn, lv: hhCalmLv, off: hhCalmOff, sync: hhCalmSync, move: hhMoveOn, moveOff: hhMoveOff, lay: () => hhLay, wild: () => ((hhWildEncT = 0), hhWildEncTick(0.01)), xp: (n) => hhXP(n) });
   z_ = z;
   O2();
 })();
