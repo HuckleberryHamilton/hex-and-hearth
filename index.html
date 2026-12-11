@@ -21527,7 +21527,7 @@ ${(() => {
   // HH_REV is the little "(rev N)" in the bottom-left corner. Add 1 to it every
   // time the game changes (and bump VERSION in sw.js too), so testers can say
   // which build they are on.
-  var HH_REV = 1;
+  var HH_REV = 2;
   (function hhRevTag() {
     let t = document.createElement("div");
     ((t.id = "hhrev"), (t.textContent = `(rev${HH_REV})`), document.body.appendChild(t));
@@ -21950,6 +21950,227 @@ ${(() => {
       ".hhmvtag{position:fixed;z-index:60;pointer-events:none;padding:2px 7px;border-radius:8px;background:rgba(36,24,10,.92);border:1px solid rgba(243,208,122,.8);color:#f3e6c8;font:600 11px system-ui,sans-serif;white-space:nowrap}" +
       "#hhmvbar{position:fixed;z-index:61;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);width:min(560px,94vw);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(14,12,8,.94);border:1px solid rgba(243,208,122,.8);color:#f3e6c8;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}" +
       "#hhmvbar div{display:flex;gap:8px;flex:none}#hhmvbar button{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font-weight:700}#hhmvbar button.go{background:#f3d07a;color:#1b0e06;border-color:#f3d07a}";
+    document.head.appendChild(st);
+  })();
+  // =====================================================================
+  //  NAME PLATES, THE WORD ABOVE THE BUTTON, AND THE NEXT-STEP TAB (rev2)
+  //  Everything you can use gets a little plaque when you are close to it,
+  //  or when it is the thing you are standing at. The plaque you are at
+  //  lights up and shows the word the big button will do, and the same
+  //  words sit above the button, where a thumb on a phone does not cover
+  //  them. A tab under the top bar keeps the "what to do next" line up for
+  //  as long as you leave it open (open to begin with; it remembers).
+  // =====================================================================
+  // stations the older plates missed: [name (null: use its own), plate height, how near before it shows (0: only when you are at it)]
+  var HH_NP = {
+    bake: ["Hearth", 1.9, 3.4],
+    wardrobe: ["Wardrobe", 2.3, 3.2],
+    skein: ["Tangled skeins", 1.7, 6],
+    ward: ["Ward stones", 2.1, 7],
+    jars: ["Mote jars", 2.0, 6],
+    defpkg: [null, 1.2, 3],
+    defit: [null, 1.6, 0],
+    bed: [null, 1.1, 0],
+  };
+  var hhNP = new Map(),
+    hhNPMark = null;
+  var hhNPSame = (a, b) => !!a && !!b && (a === b || (a.id === b.id && a.x === b.x && a.z === b.z && a.i === b.i && a.it === b.it));
+  function hhNPName(t) {
+    if (t.id !== "bed") return HH_NP[t.id][0] || t.name || "";
+    let r = I.S && I.S.garden[t.i];
+    if (!r || !r.k) return r && r.burn ? "Scorched bed" : "Empty bed";
+    let h = (et[r.k] && et[r.k].n) || "Herbs";
+    return r.ready ? `${h}, ripe` : `${h}, growing`;
+  }
+  function hhNPTick() {
+    let S = I.S,
+      at = G.at,
+      inH = vl(E.x, E.z),
+      seen = new Set(),
+      list = [];
+    if (S) {
+      for (let t of G.stations) t.id === "bed" && t.i < S.garden.length && list.push(t);
+      for (let t of HW.dyn) HH_NP[t.id] && list.push(t);
+    }
+    for (let t of list) {
+      if (HH_CALMST[t.id] && hhCalmOff(HH_CALMST[t.id])) continue;
+      let c = HH_NP[t.id],
+        d = Math.hypot(E.x - t.x, E.z - t.z);
+      if (!(hhNPSame(t, at) || (c[2] > 0 && d < c[2] && vl(t.x, t.z) === inH))) continue;
+      let k = t.it || t.id + (t.i == null ? "" : t.i);
+      seen.add(k);
+      let L = hhNP.get(k);
+      L || ((L = ll("<b></b>", "st-np st-" + t.id)), hhNP.set(k, L));
+      let nm = hhNPName(t);
+      L.el.firstChild.textContent !== nm && (L.el.firstChild.textContent = nm);
+      (L.p.set(t.x, c[1], t.z), (L.s2 = t), (L.on = !0));
+    }
+    for (let [k, L] of hhNP) seen.has(k) || (L === hhNPMark && (hhNPMark = null), vi(L), hhNP.delete(k));
+  }
+  function hhNPClear() {
+    for (let L of hhNP.values()) vi(L);
+    (hhNP.clear(), hhNPLight(null, ""));
+  }
+  // the plate that stands for the thing you are at
+  function hhNPFor(at) {
+    if (!at) return null;
+    if (at.id === "visitor") return HW.vis && HW.vis.lb;
+    if (at.id === "enc") return at.q && at.q.lb;
+    if (at.id === "block") return at.bl && at.bl.lb;
+    if (at.id === "ring") return at.C && at.C.lb;
+    for (let q of G.labels) if (q.s && hhNPSame(q.s, at)) return q;
+    for (let q of hhNP.values()) if (hhNPSame(q.s2, at)) return q;
+    return null;
+  }
+  function hhNPLight(L, verb) {
+    let el = L && L.el;
+    if (hhNPMark && hhNPMark !== L) (hhNPMark.el.classList.remove("hhnow"), delete hhNPMark.el.dataset.act);
+    hhNPMark = L || null;
+    if (!el) return;
+    el.classList.add("hhnow");
+    // no need to say "Brew" twice on a plate that already reads Brew
+    let same = verb && el.textContent.trim().toLowerCase().startsWith(verb.toLowerCase());
+    same ? delete el.dataset.act : el.dataset.act !== verb && (el.dataset.act = verb);
+    // a plate that is only shown up close stays up while you are at it
+    L.on = !0;
+  }
+  // ---------- the word above the action button ----------
+  function hhActChip() {
+    let act = Oe("#act");
+    if (!act) return;
+    let ch = Oe("#actchip");
+    ch || ((ch = document.createElement("div")), (ch.id = "actchip"), (ch.innerHTML = "<small></small><b></b>"));
+    ch.parentNode !== act && act.appendChild(ch);
+    let md = document.body.dataset.mode,
+      sp = act.querySelector(":scope > span"),
+      verb = !act.hidden && sp && (md === "home" || md === "prep") ? sp.textContent.trim() : "",
+      at = md === "home" ? G.at : null,
+      nm = verb && at ? (HH_NP[at.id] ? hhNPName(at) : at.name || "") : "";
+    let s = ch.firstChild,
+      b = ch.lastChild;
+    (s.textContent !== nm && (s.textContent = nm), b.textContent !== verb && (b.textContent = verb), ch.classList.toggle("on", !!verb));
+    return verb;
+  }
+  // ---------- what to do next ----------
+  function hhNextText() {
+    let S = I.S;
+    if (!S) return "";
+    if (I.mode === "raid") {
+      if (W && W.phase === "prep")
+        return Math.hypot(E.x, E.z) > 26 ? "Get home before the torches reach the yard. Follow the arrow." : "Walk onto the glowing rings by the roads to set wards, then bar the door.";
+      return "Hold the cottage. Toad-hex raiders with the big button and throw potions until they break and run.";
+    }
+    if (I.mode !== "home") return "";
+    if (HW.ff) return HW.ff === 20 ? "The day slips by on the porch." : "Waiting for the torches on the porch.";
+    let dh = Math.hypot(E.x, E.z),
+      far = dh >= 34,
+      wild = hhInWild();
+    if (S.carry.length)
+      return far ? (S.carry.length >= Pi() ? "Your haul is full. Carry it home to the pantry crate by the door." : "Gather what you need, then carry it home to the pantry crate by the door.") : "Unload your haul at the pantry crate by the door.";
+    if (HW.vis && HW.vis.st === "wait") return `${HW.vis.v.who || "Someone"} is waiting at your door. Go and answer.`;
+    if (S.tut && !S.f.tutWild && S.world) return "Head out past the trees to the wilds and gather herbs. Follow the arrow.";
+    if (S.tut && !S.stats.brewed && xn.some((k) => S.inv[k] > 1)) return "Brew your herbs in the cauldron inside the cottage.";
+    if ((S.awake || 0) >= HH_EXH && far) return "You are worn out. Head home and rest.";
+    if (S.raidTonight && !S.raidDone) return `Torches come tonight${S.raidAt != null ? ` at about ${hhFmt(S.raidAt)}` : " after dark"}. Have ward potions ready and be home before then.`;
+    if (S.clock >= 20 || S.raidDone) return "It is late. Sleep in your bed to start a new day.";
+    if ((S.awake || 0) >= HH_TIRED) return "You are tired. Sleep or nap in your bed.";
+    let garden = !hhCalmOff("garden");
+    if (Ly({ id: "stall" })) return "Sell your potions at the market stall by the road.";
+    if (garden && S.garden.some((r) => r && r.ready)) return "Your garden is ripe. Walk into a ripe bed to gather it.";
+    if (xn.some((k) => S.inv[k] > 0)) {
+      if (garden && S.garden.some((r) => r && !r.k && !r.burn && !r.ready)) return "Brew something in the cauldron, or plant a herb in an empty garden bed.";
+      return "Brew something in the cauldron, then sell it at the stall.";
+    }
+    return wild ? "Walk through herbs to gather them, then carry them home." : "Head out past the trees to the wilds and gather herbs.";
+  }
+  var hhNxOpen = (() => {
+    try {
+      return localStorage.getItem("hh.nx") !== "0";
+    } catch {
+      return !0;
+    }
+  })();
+  function hhNxEl() {
+    let el = Oe("#hhnext");
+    if (el) return el;
+    el = document.createElement("div");
+    ((el.id = "hhnext"), (el.hidden = !0));
+    el.innerHTML = '<button type="button" class="nxh" aria-expanded="true"><i class="nxic" aria-hidden="true"></i><span>Next</span><i class="nxch" aria-hidden="true"></i></button><p></p>';
+    let set = () => (el.classList.toggle("open", hhNxOpen), el.firstChild.setAttribute("aria-expanded", hhNxOpen ? "true" : "false"));
+    el.firstChild.addEventListener("click", (e) => {
+      (e.stopPropagation(), (hhNxOpen = !hhNxOpen), set(), e.currentTarget.blur());
+      try {
+        localStorage.setItem("hh.nx", hhNxOpen ? "1" : "0");
+      } catch {}
+    });
+    (el.addEventListener("pointerdown", (e) => e.stopPropagation()), set(), document.body.appendChild(el));
+    return el;
+  }
+  var hhNxT = 0;
+  function hhNxUI(force) {
+    let el = hhNxEl(),
+      md = document.body.dataset.mode,
+      show = !!I.S && (md === "home" || md === "prep" || md === "raid" || (I.mode === "home" && HW.ff));
+    el.hidden !== !show && (el.hidden = !show);
+    document.body.classList.toggle("hhmp", !Oe("#mpanel").hidden);
+    if (!show) return;
+    let now = performance.now();
+    if (!force && now - hhNxT < 250) return;
+    hhNxT = now;
+    let p = el.lastChild,
+      tx = hhNextText();
+    p.textContent !== tx && (p.textContent = tx);
+  }
+  // hook into the home tick: plates and the lit plate every frame
+  var hhNPH20 = H2;
+  H2 = function (n) {
+    hhNPH20(n);
+    try {
+      hhNPTick();
+      let verb = hhActChip();
+      hhNPLight(verb ? hhNPFor(G.at) : null, verb || "");
+      hhNxUI();
+    } catch (e) {
+      console.warn("rev2 plates", e);
+    }
+  };
+  // outside the home tick (raids, menus, the title) keep the tab and the chip right, and put the plates away
+  setInterval(() => {
+    try {
+      I.mode !== "home" && hhNP.size && hhNPClear();
+      (I.mode !== "home" || I.pause || z.tab || z.held || HW.ff) && (hhActChip(), I.mode !== "home" && hhNPLight(null, ""), hhNxUI());
+    } catch {}
+  }, 250);
+  HH_MV.push(["#hhnext", "Next step"]);
+  hhLayApply();
+  (function () {
+    let st = document.createElement("style");
+    st.id = "hh-rev2";
+    st.textContent =
+      // the plate you are at: a candle behind it, and the button's word on the end
+      ".lbl.hhnow:not(.nerve){border-color:rgba(255,207,122,.85)!important;box-shadow:inset 0 1px 0 rgba(255,230,180,.16),0 0 0 1px rgba(0,0,0,.4),0 0 16px rgba(255,170,80,.55)!important}" +
+      ".lbl[data-act]::after{content:attr(data-act);margin-left:2px;padding:2px 9px 3px;border-radius:999px;font:800 12px/1 system-ui,sans-serif;color:#1b0e06;background:radial-gradient(circle at 40% 30%,#ffd9a0,#ff8a3d 70%);box-shadow:0 1px 0 #6a2a0e}" +
+      ".lbl[data-act='']::after{content:none}" +
+      ".lbl.st-np b{font-size:13px}.lbl.st-bed{padding:2px 8px;opacity:.95}.lbl.st-bed b{font-size:12px}" +
+      // the word above the action button, clear of the thumb
+      "#actchip{position:absolute;right:-4px;bottom:calc(100% + 14px);display:none;flex-direction:column;align-items:flex-end;gap:1px;padding:4px 10px 5px;border-radius:10px;white-space:nowrap;pointer-events:none;text-align:right;" +
+      "background:linear-gradient(180deg,rgba(59,42,29,.94),rgba(30,20,12,.94));border:1px solid rgba(217,181,106,.45);box-shadow:inset 0 1px 0 rgba(255,230,180,.12),0 3px 10px rgba(0,0,0,.5);color:#f4ead4;text-shadow:0 1px 0 #000}" +
+      "#actchip.on{display:flex}#actchip small{font:400 12px/1.1 'IM Fell English',Georgia,serif;color:#e0cfa8}#actchip small:empty{display:none}#actchip b{font:800 14px/1.1 system-ui,sans-serif;color:var(--candle,#ffcf7a)}" +
+      ".big.down #actchip,.big:active #actchip{transform:translateY(-4px)}" +
+      // the next-step tab: a carved plaque under the top bar, on the left
+      "#hhnext{position:fixed;z-index:9;left:calc(8px + env(safe-area-inset-left,0px));top:calc(var(--sat) + 124px);max-width:min(270px,60vw);display:flex;flex-direction:column;align-items:flex-start;" +
+      "background:linear-gradient(180deg,rgba(59,42,29,.92),rgba(30,20,12,.92));border:1px solid var(--gilt2,rgba(217,181,106,.22));border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,230,180,.12),0 4px 14px rgba(0,0,0,.5);color:#f4ead4}" +
+      "#hhnext[hidden]{display:none}" +
+      "body.hhmp #hhnext{top:calc(var(--sat) + 174px)}" +
+      "#hhnext .nxh{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;min-height:30px;background:none;border:0;color:#e0cfa8;font:400 13px/1 'IM Fell English',Georgia,serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}" +
+      "#hhnext .nxic{width:8px;height:8px;border-radius:50%;background:var(--candle,#ffcf7a);box-shadow:0 0 8px var(--candle,#ffcf7a)}" +
+      "#hhnext .nxch{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-left:2px;transition:transform .2s}" +
+      "#hhnext.open .nxch{transform:rotate(135deg);margin-top:4px}" +
+      "#hhnext p{display:none;margin:0;padding:0 12px 9px 12px;font-size:14px;line-height:1.3;color:#f4ead4}" +
+      "#hhnext.open p{display:block}#hhnext.open p:empty{display:none}" +
+      "body.held #hhnext{opacity:.35}" +
+      "@media(min-width:641px){#hhnext{top:calc(var(--sat) + 112px)}body.hhmp #hhnext{top:calc(var(--sat) + 160px)}}" +
+      "@media (orientation:landscape) and (max-height:520px){#hhnext{top:calc(var(--sat) + 92px);left:calc(70px + env(safe-area-inset-left,0px));max-width:min(280px,40vw)}body.hhmp #hhnext{top:calc(var(--sat) + 138px)}#hhnext p{font-size:13px}}";
     document.head.appendChild(st);
   })();
   window.__HH && (window.__HH.calm = { on: hhCalmOn, lv: hhCalmLv, off: hhCalmOff, sync: hhCalmSync, move: hhMoveOn, moveOff: hhMoveOff, lay: () => hhLay, wild: () => ((hhWildEncT = 0), hhWildEncTick(0.01)), xp: (n) => hhXP(n) });
